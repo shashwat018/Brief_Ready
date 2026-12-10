@@ -1,31 +1,106 @@
 # BriefReady
 
-Paste a vague client request and get a draft brief that separates what is **Confirmed**, what is **Unclear** and what is **Missing**, with the client's own words as evidence, plus a deliverables checklist and client questions you can copy.
+Paste a vague client request and get a draft brief that separates what is **Confirmed**, what is **Unclear** and what is **Missing**, with the client's own words as evidence. You also get the questions to ask, a plan and a reply to send.
+
+Made for freelancers who get messages like "I need a modern website, budget around 25k".
 
 Team Codegasm: Siddhant, Gagandeepsingh, Suhan, Stuti, Shashwat (team leader).
 
-> This README is a stub. Siddhant completes it during the build.
+## What it promises
 
-## Run it locally
+- Nothing is Confirmed without a quote or an answer from the client.
+- A quote with another number, date, currency or "not" is rejected.
+- Advice from BriefReady and additions by the freelancer are never shown as the client's words.
+- BriefReady never sets a price.
 
-Needs Node 22 or newer.
+## Run it
+
+Needs Node 22.18 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
 ```
 
-Checks (the same ones CI runs on every pull request):
+It works without any key. To let an AI model help, copy `.env.example` to `.env.local` and follow the notes in it.
+
+## Checks
 
 ```bash
 npm run typecheck
 npm run lint
-npm test
+npm test          # rules, quotes, replies, reader, report checks
 npm run build
+npm run e2e       # browser and accessibility tests, after a build; uses your installed Chrome
+npm run check     # how many parts of whole messages the reader files right
 ```
 
-## Templates, libraries and AI use
+CI runs all of them except `npm run check` on every pull request, and `npm audit`.
 
-- The project was started from the official `create-next-app` template (Next.js 16, TypeScript, Tailwind CSS, ESLint).
-- Libraries are pinned in `package.json`; the full list will be summarised here.
-- AI assistance (Claude Code) was used during the build. Each use is recorded in `AI_NOTES.md` and summarised here before submission.
+| What | Result on 10 December 2026 |
+|---|---|
+| Tampered quotes rejected | 20 of 20 (`src/lib/evidence.test.ts`) |
+| Client replies matched to the right question, or to none | 15 of 15 (`src/lib/replies.test.ts`) |
+| Parts of unseen messages filed under the right topic | 134 of 187, 72% |
+| The same, where the reader was sure | 100 of 116, 86% |
+| Automatic accessibility check (axe, WCAG 2.1 A and AA) | No violations on 9 screens, at 1280 px and 360 px |
+
+The first two sets were written with AI help, together with the code they test. They show that the rules hold, not how the product does with real clients. An automatic accessibility check finds only part of all problems.
+
+## How it works
+
+1. **Read.** Our own small model runs in the browser. It cuts the message into parts and gives each part a topic. It knows English and Hinglish.
+2. **Check.** Rules look for every quote in the message and decide: Confirmed, Unclear or Missing.
+3. **Ask.** The freelancer ticks boxes for what is still open, or copies the questions for the client.
+4. **Finish.** The brief, the plan and the reply are there at once. If the AI is on, it adds a short summary and picks the advice that fits. Its words are checked too, and what cannot be traced to the client is left out.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the details, the decisions and the reasons.
+
+## Put it online
+
+Any host that runs Next.js works. It needs no database. Set one secret in the host's settings: `GROQ_API_KEY`. Never put it in the code. Without the key the site still works with its own reader and report.
+
+- Switch on Zero Data Retention in [Groq's data controls](https://console.groq.com/settings/data-controls) first.
+- The limits in `READS_PER_HOUR` and `READS_PER_DAY` are counted in the server's memory, so add the host's own rate limit on `/api/*` too.
+
+## Privacy
+
+- With the AI off, the message never leaves the browser.
+- With the AI on, emails, phone numbers and links are hidden first. Names and the rest of the message do reach the AI service.
+- BriefReady has no database and does not log messages. The draft stays in the browser, and Delete draft removes it.
+- A brief link holds the whole brief. It is packed, not encrypted: anyone who has the link can read it.
+- Groq says it does not keep requests by default, but may log some for up to 30 days to solve errors or look into abuse, unless that is switched off ([source](https://console.groq.com/docs/your-data)).
+
+## What we used
+
+| Kind | What |
+|---|---|
+| Template | `create-next-app` (Next.js, TypeScript, Tailwind CSS, ESLint) |
+| Libraries | Next.js, React, Tailwind CSS, three.js, zod, the Anthropic SDK |
+| Tests | Vitest, Playwright, axe-core |
+| Fonts | Italiana, Hanken Grotesk, Newsreader (Google Fonts) |
+| Our own model | Trained in this project with `npm run train` on `training/phrases.txt` |
+| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan |
+| Other AI it can use | Llama 3.1 8B (Meta) through Ollama, or Claude Haiku 5.5 and Sonnet 5.5 (Anthropic) |
+| Dataset | 39 messages in `training/check.json`. No outside dataset |
+| 3D logo | Made in Blender with a script |
+
+## AI disclosure
+
+Claude Code (Anthropic) wrote most of the code, tests, training phrases, advice notes and documents, directed by team members. Most check messages were written by a Llama model and labelled by Claude. [AI_NOTES.md](AI_NOTES.md) lists the uses and who reviews each. [CONTRIBUTIONS.md](CONTRIBUTIONS.md) says who did what.
+
+## Known limits
+
+- The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
+- The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
+- It has not been tested with freelancers yet. The sheet is ready: [docs/user-test.md](docs/user-test.md).
+- Typos are forgiven only in longer words, and in quotes of three words or more.
+- Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
+- The advice notes are general. They are not legal or tax advice.
+
+## Next
+
+1. Test with 5 to 8 freelancers and fix what stops them.
+2. Collect 30 real requests with permission, remove names, and let two people label them.
+3. Train the reader again and report the new score on messages it has not seen.
+4. Add more Indian languages after Hinglish.

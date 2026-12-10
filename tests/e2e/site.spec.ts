@@ -1,0 +1,90 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const REQUEST = "I run a small bakery in Pune and need a modern website with 5 pages so people can order cakes. Budget is ₹25,000. Maybe a blog later. Call me on 98470 12345.";
+
+/** WCAG 2.1 A and AA, and nothing wider than the screen */
+async function check(page: Page, where: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`), where).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${where} fits the screen`).toBeLessThanOrEqual(0);
+}
+
+async function review(page: Page) {
+  await page.goto("/workspace");
+  await page.locator("#request").fill(REQUEST);
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+}
+
+test("the landing page leads to the workspace", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("make it modern");
+  await check(page, "landing");
+  await page.getByRole("main").getByRole("link", { name: "Review a request" }).first().click();
+  await expect(page.locator("#request")).toBeVisible();
+});
+
+test("from a pasted message to a brief, without the AI", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/workspace");
+  await check(page, "paste");
+  await review(page);
+  await check(page, "step 1");
+
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  const details = page.getByRole("button", { name: "All details" });
+  await expect(details).toBeVisible();
+  await expect(page.getByText("The AI is not connected.")).toBeVisible();
+
+  const letter = page.getByRole("textbox", { name: "Your reply to the client" });
+  await expect(letter).toHaveValue(/25,000/);
+  // Never invented, never leaked
+  await expect(page.locator("main")).not.toContainText("WordPress");
+  expect(await letter.inputValue()).not.toContain("98470");
+  await check(page, "result");
+
+  await details.click();
+  for (const tab of ["Questions", "Brief", "Plan", "Review", "Reply"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await check(page, tab);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("the draft survives a reload, and one click deletes it", async ({ page }) => {
+  await review(page);
+  await page.reload();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  await page.getByRole("button", { name: "Delete draft" }).click();
+  await expect(page.locator("#request")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("briefready-draft"))).toBeNull();
+});
+
+test("the message can be sent with the keyboard alone", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have no Tab key");
+  await page.goto("/workspace");
+  await page.locator("#request").focus();
+  await page.keyboard.type(REQUEST);
+  const send = page.getByRole("button", { name: "Review this request" });
+  for (let i = 0; i < 15 && !(await send.evaluate((b) => b === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+});
+
+test("the AI routes refuse nonsense and other sites", async ({ request }) => {
+  for (const path of ["/api/analyse", "/api/report"]) {
+    expect((await request.post(path, { data: "{" })).status()).toBe(400);
+    expect((await request.post(path, { data: {}, headers: { "sec-fetch-site": "cross-site" } })).status()).toBe(403);
+  }
+});
+
+test("the security headers are sent", async ({ request }) => {
+  const h = (await request.get("/")).headers();
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["x-powered-by"]).toBeUndefined();
+});

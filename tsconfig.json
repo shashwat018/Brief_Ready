@@ -20,6 +20,7 @@
       }
     ],
     "paths": {
+      "@/public/*": ["./public/*"],
       "@/*": ["./src/*"]
     }
   },
@@ -31,5 +32,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "frontend"]
+  "exclude": ["node_modules"]
 }
