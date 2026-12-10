@@ -10,19 +10,25 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "train": "node training/train.ts",
-    "check": "node training/check.ts"
+    "check": "node training/check.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.19.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",

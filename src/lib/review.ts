@@ -1,4 +1,5 @@
 import { askedBy, askOf, ASSUME, CHECKLISTS, SECTIONS, SLOTS, TYPES } from "./checklists.ts";
+import { closeMatch, leftOutNot, saysMore } from "./evidence.ts";
 import { guideFor } from "./know.ts";
 import { approxAt, clauseAt, clientOnly, softWord } from "./lexicon.ts";
 import { slotFor, TOPICS } from "./topics.ts";
@@ -12,7 +13,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * Finds a quote in the request. Case, spacing and quote marks may differ; nothing else may.
  * Matches whole words only, so "25" never matches inside "250".
- * ponytail: no typo tolerance yet; the backend's Evidence Lock (I1) adds that.
+ * Use evidenceAt where the client's own text is shown afterwards: it also forgives a typo.
  */
 export function locate(quote: string, text: string): Span | null {
   // ponytail: a pattern this long overflows the stack in some engines, so a very long quote must match exactly.
@@ -25,6 +26,9 @@ export function locate(quote: string, text: string): Span | null {
   const m = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}]|[.,]\\d)`, "iu").exec(text);
   return m && { start: m.index, end: m.index + m[0].length };
 }
+
+/** Where the client wrote this, also when the quote was copied with a corrected typo. Show the text at this place, not the copy. */
+export const evidenceAt = (quote: string, text: string) => locate(quote, text) ?? closeMatch(quote, text);
 
 /** Hides personal data without changing any position, so spans still fit the original. */
 export const mask = (text: string) =>
@@ -46,7 +50,7 @@ export function createDraft(text: string, extraction: Extraction, quoted = clien
   let dropped = 0;
   const points: Point[] = [];
   for (const [i, p] of extraction.points.entries()) {
-    const spans = p.quotes.map((q) => locate(q, quoted)).filter((s) => s !== null);
+    const spans = p.quotes.map((q) => evidenceAt(q, quoted)).filter((s) => s !== null);
     if (!spans.length || !SECTIONS[sectionOf(p.slot)]) { dropped++; continue; }
     // Show the client's own text at that spot, never the copy we were given.
     const quotes = spans.map((s) => text.slice(s.start, s.end));
@@ -54,17 +58,19 @@ export function createDraft(text: string, extraction: Extraction, quoted = clien
     // Details outside the checklist each get a slot, so each can have its own question and answer.
     if ((extraction.engine === "model" || extraction.engine === "own") && !SLOTS[p.slot]) point.slot = `${p.slot}:${i}`;
     if (p.status === "confirmed") {
-      // A value with a figure the client did not write is replaced by their words.
-      if (!p.value || !sameFigures(p.value, quotes.join(" "))) point.value = quotes.join(", ");
-      const soft = quotes.map(softWord).find(Boolean);
+      // A value that says more than the client wrote is replaced by their words.
+      if (!p.value || !sameFigures(p.value, quotes.join(" ")) || saysMore(p.value, quotes.join(" "))) point.value = quotes.join(", ");
+      // The copy counts too, so a vague word with a typo is still a vague word.
+      const soft = [...quotes, ...p.quotes].map(softWord).find(Boolean), not = spans.map((s) => leftOutNot(quoted, s)).find(Boolean);
       if (spans.length < p.quotes.length) Object.assign(point, { status: "unclear", reason: "Part of the evidence is not in the request." });
       else if (soft) Object.assign(point, { status: "unclear", reason: `"${soft}" leaves this open.` });
+      else if (not) Object.assign(point, { status: "unclear", reason: `"${not}" stands right beside these words.` });
     }
     const rough = spans.map((s) => approxAt(text, s.start, s.end));
     if (point.status === "unclear" && spans.length === p.quotes.length && rough.every(Boolean)) point.approx = rough.join(", ");
     points.push(point);
   }
-  const found = (list: string[]) => list.map((q) => locate(q, quoted)).filter((s) => s !== null);
+  const found = (list: string[]) => list.map((q) => evidenceAt(q, quoted)).filter((s) => s !== null);
   const { guide, gaps, asides } = extraction;
   return syncQuestions({
     text, engine: extraction.engine, type: extraction.projectType, points, skipped: [], questions: [], sent: null, log: [], dropped,

@@ -152,8 +152,9 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
             <dl className="space-y-3">
               {s.lines.map((p) => (
                 <div key={p.id} className="grid gap-x-6 sm:grid-cols-[1fr_auto]">
-                  <div className="min-w-0"><dt className="text-sm text-olive">{p.label}</dt><dd className="break-words">{shown(tidy(p.value ?? ""))}</dd></div>
-                  <dd className={`text-sm sm:pt-5 ${p.source === "you" ? "text-plum" : "text-olive"}`}>{p.changed ? "Checked by you" : badge(p)}</dd>
+                  <dt className="min-w-0 text-sm text-olive">{p.label}</dt>
+                  <dd className="min-w-0 break-words">{shown(tidy(p.value ?? ""))}</dd>
+                  <dd className={`text-sm sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:pt-5 ${p.source === "you" ? "text-plum" : "text-olive"}`}>{p.changed ? "Checked by you" : badge(p)}</dd>
                 </div>
               ))}
             </dl>

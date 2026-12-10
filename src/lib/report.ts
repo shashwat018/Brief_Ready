@@ -3,7 +3,7 @@ import { MAX_INPUT } from "./checklists.ts";
 import { clientOnly, softWord } from "./lexicon.ts";
 import { lookUp, LIBRARY, terms, type Note } from "./library.ts";
 import { replyText } from "./reply.ts";
-import { factsKey, figures, freshReport, hash, knownOnly, locate, mask, missingPoints, sameFigures, type Style } from "./review.ts";
+import { evidenceAt, factsKey, figures, freshReport, hash, knownOnly, locate, mask, missingPoints, sameFigures, type Style } from "./review.ts";
 import { TYPE_IDS } from "./topics.ts";
 import type { Draft, Guide, Package, Report } from "./types.ts";
 
@@ -55,7 +55,7 @@ export const linesOf = (message: string) =>
   [...new Set(clientOnly(message).split(/(?<=[.!?])\s+|\n+|;\s+/).map((s) => s.trim().replace(/[.!]+$/, "")))].filter((s) => terms(s).length > 1 && s.length <= 300).slice(0, 30);
 
 // Words a summary needs that say nothing about the project
-const GLUE = new Set(terms("client clients they their wants needs asks would like run runs running project called owner business set given about within using through during looking able requires"));
+const GLUE = new Set(terms("client clients they their wants needs asks would like run runs running project called owner business set given about within using through during looking able requires currently view manage manages uses says"));
 const NOT = /\b(?:no|not|none|never|without|nothing|unclear|only|\w+n[’']t)\b(?:\s+\w+)?/gi;
 // They name the kind of job, so they do not show that a note fits: "need a website" is no sign of an old one to replace.
 const KIND = new Set(terms("website websites site web app apps application mobile logo logos brand branding video videos film content article articles blog marketing project work new"));
@@ -69,11 +69,12 @@ const same = (a: string, b: string) => a === b || (Math.min(a.length, b.length) 
 export function checkShort(d: Draft, raw: Short, input: ReportInput): Omit<Report, "key" | "reply"> | null {
   const said = clientOnly(input.message), plain = plainWords(input), known = [...new Set(terms(plain))], offered = notesFor(input, FREE_NOTES);
   const heard = (t: string) => known.some((k) => same(k, t));
-  const summary = raw.summary.replace(/[“”"]/g, "").split(/(?<=[.!?])(?<!\b(?:Dr|Mr|Mrs|Ms|Rs)\.)\s+/)
-    .filter((s) => /[.!]$/.test(s) && terms(s).every((t) => GLUE.has(t) || heard(t)) && terms(s).some(heard) && sameFigures(s, plain) && (s.match(NOT) ?? []).every((n) => plain.toLowerCase().includes(n.toLowerCase()))).join(" ");
+  const summary = raw.summary.replace(/[“”"]/g, "").replace(/‑/g, "-").replace(/[  ]/g, " ").split(/(?<=[.!?])(?<!\b(?:Dr|Mr|Mrs|Ms|Rs)\.)\s+/)
+    .filter((s) => /[.!]$/.test(s) && !/\b(?:I|my|we|our)\b/i.test(s) && terms(s).every((t) => GLUE.has(t) || heard(t)) && terms(s).some(heard) && sameFigures(s, plain) && (s.match(NOT) ?? []).every((n) => plain.toLowerCase().includes(n.toLowerCase()))).join(" ");
   const proof: Record<string, string> = {};
-  for (const { id, quote } of raw.picks) {
-    const at = locate(quote, said), words = at && d.text.slice(at.start, at.end), note = offered.find((n) => n.id === id);
+  for (const { id, quote: raised } of raw.picks) {
+    const quote = raised.replace(/^[-•]\s+/, "");
+    const at = evidenceAt(quote, said), words = at && d.text.slice(at.start, at.end), note = offered.find((n) => n.id === id);
     const about = note && terms(`${note.title} ${note.words ?? note.text}`);
     // The note has to speak of something in that line, and one line proves one or two things, not everything.
     if (words && about && !proof[id] && terms(words).some((t) => !KIND.has(t) && about.includes(t)) && Object.values(proof).filter((q) => q === mask(words)).length < 2) proof[id] = mask(words);
@@ -104,7 +105,7 @@ export function checkReport(d: Draft, raw: Written, input: ReportInput): Omit<Re
     plan: raw.plan.map((s) => ({ stage: honest(s.stage), tasks: lines(s.tasks) })).filter((s) => s.stage && s.tasks.length),
     needs: lines(raw.needs), excluded: lines(raw.excluded), checks: lines(raw.checks),
     risks: raw.risks.filter((r) => ![r.title, r.why, r.action].some(priced))
-      .map((r) => ({ title: honest(r.title), why: honest(r.why), action: honest(r.action), quotes: r.quotes.map((q) => locate(q, said)).filter((s) => s !== null).map((s) => d.text.slice(s.start, s.end)) })),
+      .map((r) => ({ title: honest(r.title), why: honest(r.why), action: honest(r.action), quotes: r.quotes.map((q) => evidenceAt(q, said)).filter((s) => s !== null).map((s) => d.text.slice(s.start, s.end)) })),
   };
   const letter = honest(raw.letter);
   const keeps = letter.length > 150 && !/[•<>{}]/.test(letter) && !/\[[^\]]+\]/.test(letter) && sameFigures(letter, known)
