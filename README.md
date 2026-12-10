@@ -51,8 +51,9 @@ The first two sets were written with AI help, together with the code they test. 
 
 1. **Read.** Our own small model runs in the browser. It cuts the message into parts and gives each part a topic. It knows English and Hinglish.
 2. **Check.** Rules look for every quote in the message and decide: Confirmed, Unclear or Missing.
-3. **Ask.** The freelancer ticks boxes for what is still open, or copies the questions for the client.
+3. **Ask.** The freelancer ticks boxes for what is still open, or sends the questions to the client.
 4. **Finish.** The brief, the plan and the reply are there at once. If the AI is on, it adds a short summary and picks the advice that fits. Its words are checked too, and what cannot be traced to the client is left out.
+5. **Send.** One click opens the reply or the questions in WhatsApp, Gmail or another app, already written. The freelancer chooses the client and presses Send. BriefReady sends nothing itself.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) has the details, the decisions and the reasons.
 
@@ -60,6 +61,7 @@ The first two sets were written with AI help, together with the code they test. 
 
 Any host that runs Next.js works. It needs no database. Set one secret in the host's settings: `GROQ_API_KEY`. Never put it in the code. Without the key the site still works with its own reader and report.
 
+- `GEMINI_API_KEY` is optional. Gemini 3.5 Flash-Lite then steps in when both Groq models are busy or fail. On its free plan Google may use the text to improve its products, people may read it, and Google says not to send personal or confidential information ([source](https://aistudio.google.com/docs/terms)). The site tells visitors when this key is set. A project with billing turned on does not have this problem.
 - Switch on Zero Data Retention in [Groq's data controls](https://console.groq.com/settings/data-controls) first.
 - The limits in `READS_PER_HOUR` and `READS_PER_DAY` are counted in the server's memory, so add the host's own rate limit on `/api/*` too.
 
@@ -80,7 +82,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 | Tests | Vitest, Playwright, axe-core |
 | Fonts | Italiana, Hanken Grotesk, Newsreader (Google Fonts) |
 | Our own model | Trained in this project with `npm run train` on `training/phrases.txt` |
-| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan |
+| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan. Gemini 3.5 Flash-Lite (Google) as an optional third |
 | Other AI it can use | Llama 3.1 8B (Meta) through Ollama, or Claude Haiku 5.5 and Sonnet 5.5 (Anthropic) |
 | Dataset | 39 messages in `training/check.json`. No outside dataset |
 | 3D logo | Made in Blender with a script |

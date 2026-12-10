@@ -45,6 +45,15 @@ test("from a pasted message to a brief, without the AI", async ({ page }) => {
   // Never invented, never leaked
   await expect(page.locator("main")).not.toContainText("WordPress");
   expect(await letter.inputValue()).not.toContain("98470");
+  // The whole text goes along to the freelancer's own app. The last row belongs to the reply, the first to the questions.
+  const sent = async (n: number) => new URL((await page.getByRole("link", { name: "WhatsApp" }).nth(n).getAttribute("href"))!).searchParams.get("text");
+  expect(await sent(0)).toContain("1. ");
+  expect(await sent(1)).toBe(await letter.inputValue());
+  await page.context().route(/wa.me/, (r) => r.fulfill({ body: "WhatsApp" }));
+  const [app] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "WhatsApp" }).last().click()]);
+  await expect(app.locator("body")).toHaveText("WhatsApp");
+  await app.close();
+  await expect(page.getByText("Opening WhatsApp.")).toBeVisible();
   await check(page, "result");
 
   await details.click();

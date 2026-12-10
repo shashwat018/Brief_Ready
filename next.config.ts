@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
     ],
   }],
+  // Only says that a key is set, so that the page can tell visitors about Google.
+  env: { GOOGLE_STEPS_IN: process.env.GEMINI_API_KEY ? "yes" : "" },
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,

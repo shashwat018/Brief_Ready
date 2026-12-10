@@ -221,24 +221,43 @@ async function writeFree(input: ReportInput, signal: AbortSignal, onText: (soFar
   const notes = notesFor(input, FREE_NOTES);
   const lines = linesOf(input.message);
   if (!notes.length || !lines.length) throw new ReadError("failed", "nothing to look up");
-  const run = process.env.GROQ_API_KEY ? groq : process.env.OLLAMA_MODEL ? ollama : null;
+  const run = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY ? hosted : process.env.OLLAMA_MODEL ? ollama : null;
   if (!run) throw new ReadError("off");
   // Ollama keeps a model to a list. Groq refuses the whole answer for one added full stop, and checkShort checks each quote and id anyway.
-  const oneOf = (all: string[]) => (run === groq ? z.string() : z.enum(all as [string, ...string[]]));
+  const oneOf = (all: string[]) => (run === hosted ? z.string() : z.enum(all as [string, ...string[]]));
   const format = z.object({ summary: z.string(), picks: z.array(z.object({ quote: oneOf(lines), id: oneOf(notes.map((n) => n.id)) })) });
   const user = [noted(notes), inside("message", lines.map((l) => `- ${l}`).join("\n")), inside("said", plainWords(input))].join("\n\n");
   // A small model can repeat itself without end. The built-in report is already on the page, so nobody has to wait for that.
   return parse(format, await run({ system: FREE, format, user }, AbortSignal.any([signal, AbortSignal.timeout(60_000)]), onText));
 }
 
-/** Hosted open models with a free plan, for a site that is online. Each has its own limit per minute, so the second steps in when the first is busy. */
-const groq: Run = async (job, signal, onText) => {
-  const first = process.env.GROQ_MODEL || "openai/gpt-oss-120b", second = "openai/gpt-oss-20b";
-  try { return await askGroq(first, job, signal, onText); } catch (e) {
-    if (signal.aborted || first === second || !(e instanceof ReadError) || e.code === "off") throw e;
-    return askGroq(second, job, signal, onText);
-  }
+/** Hosted models with a free plan, for a site that is online. Each has its own limit per minute, so the next steps in when one is busy or fails.
+ *  Gemini is last: on its free plan Google may use the text to improve its products, see README.md. */
+const hosted: Run = async (job, signal, onText) => {
+  const { GROQ_API_KEY, GROQ_MODEL, GEMINI_API_KEY } = process.env;
+  const tries = [
+    ...(GROQ_API_KEY ? [...new Set([GROQ_MODEL || "openai/gpt-oss-120b", "openai/gpt-oss-20b"])].map((m) => () => askGroq(m, job, signal, onText)) : []),
+    ...(GEMINI_API_KEY ? [() => askGemini(job, signal, onText)] : []),
+  ];
+  let last: unknown;
+  for (const ask of tries) try { return await ask(); } catch (e) { last = e; if (signal.aborted) break; }
+  throw last;
 };
+
+async function askGemini({ system, format, user }: Job, signal: AbortSignal, onText: (soFar: string) => void) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"}:generateContent`, {
+    method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
+      generationConfig: { maxOutputTokens: 3000, responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(format), thinkingConfig: { thinkingLevel: "low" } },
+    }),
+  }).catch((e) => { throw new ReadError("busy", e); });
+  if (!res.ok) throw new ReadError(res.status === 401 || res.status === 403 ? "off" : res.status === 429 || res.status >= 500 ? "busy" : "failed", res.status);
+  const parts: { text?: string }[] = (await res.json()).candidates?.[0]?.content?.parts ?? [];
+  const text = parts.map((p) => p.text ?? "").join("");
+  onText(text);
+  return text;
+}
 
 async function askGroq(model: string, { system, format, user }: Parameters<Run>[0], signal: AbortSignal, onText: (soFar: string) => void) {
   const res = await fetch(`${process.env.GROQ_URL || "https://api.groq.com/openai/v1"}/chat/completions`, {
