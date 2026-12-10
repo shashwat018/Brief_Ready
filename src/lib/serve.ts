@@ -1,0 +1,66 @@
+import { ReadError } from "./model.ts";
+
+// Server only. What both AI routes share: who may ask, how often, and the stream.
+
+const HOUR = 3_600_000;
+// A finished brief asks twice: once to read the message and once for the report.
+const PER_HOUR = Number(process.env.READS_PER_HOUR) || 40;
+const PER_DAY = Number(process.env.READS_PER_DAY) || 500;
+
+// ponytail: counted in this server's memory, so several servers each count alone and a restart clears it.
+// The spend limit in the Claude Console is the hard stop. Use a shared store when traffic needs one.
+const visits = new Map<string, number[]>();
+let day = { start: 0, count: 0 };
+
+/** Minutes to wait, or 0 when this visitor may go on. */
+function wait(who: string) {
+  const now = Date.now();
+  if (now - day.start > 24 * HOUR) { day = { start: now, count: 0 }; visits.clear(); }
+  const recent = (visits.get(who) ?? []).filter((t) => now - t < HOUR);
+  if (day.count >= PER_DAY) return Math.ceil((day.start + 24 * HOUR - now) / 60_000);
+  if (recent.length >= PER_HOUR) return Math.ceil((recent[0] + HOUR - now) / 60_000);
+  day.count++;
+  visits.set(who, [...recent, now]);
+  return 0;
+}
+
+const refuse = (status: number, error: string, more = {}) => Response.json({ error, ...more }, { status });
+
+/**
+ * Answers with one JSON object per line: { found } for each part as it is ready, then { result } or { error }.
+ * `parse` returns null for a request that makes no sense. What is sent is never stored or logged.
+ */
+export async function serve<T>(req: Request, name: string, most: number, parse: (body: unknown) => T | null, run: (input: T, signal: AbortSignal, found: (part: string) => void) => Promise<unknown>) {
+  // Browsers set this header themselves, so other sites cannot spend our budget through their visitors.
+  if (!["same-origin", null].includes(req.headers.get("sec-fetch-site"))) return refuse(403, "failed");
+  // A character can take six bytes when escaped.
+  if (Number(req.headers.get("content-length")) > most * 6 + 1000) return refuse(413, "long");
+  const raw = await req.text();
+  if (raw.length > most * 6 + 1000) return refuse(413, "long");
+  let input: T | null = null;
+  try { input = parse(JSON.parse(raw)); } catch {}
+  if (input === null) return refuse(400, "failed");
+  const minutes = wait(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local");
+  if (minutes) return refuse(429, "limit", { minutes });
+
+  const stop = new AbortController();
+  req.signal.addEventListener("abort", () => stop.abort());
+  const encoder = new TextEncoder();
+  const body = new ReadableStream({
+    async start(out) {
+      const send = (line: object) => { if (!stop.signal.aborted) out.enqueue(encoder.encode(JSON.stringify(line) + "\n")); };
+      send({ started: true });
+      try {
+        send({ result: await run(input, stop.signal, (found) => send({ found })) });
+      } catch (e) {
+        const error = e instanceof ReadError ? e : new ReadError("failed", e);
+        // The kind of failure only. Model errors can repeat parts of the message.
+        if (!stop.signal.aborted && error.code !== "own") console.error(`${name}:`, error.code, error.cause instanceof Error ? error.cause.name : error.cause);
+        send({ error: error.code });
+      }
+      if (!stop.signal.aborted) out.close();
+    },
+    cancel: () => stop.abort(),
+  });
+  return new Response(body, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+}

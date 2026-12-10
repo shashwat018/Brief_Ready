@@ -1,0 +1,2533 @@
+// What BriefReady's own reader learns from. Each heading is a topic from lib/topics.ts, followed by ways clients say it.
+// Words in {braces} are filled in with many values by training/train.ts. Add lines here, then run: npm run train
+
+# deliverable/website
+we need a website
+I want a website for my {biz}
+looking for someone to build a website for our {biz}
+need a new site for my {biz} in {city}
+we want to redesign our website
+I need a landing page
+want a one page site for my {biz}
+can you make a website for {biz}
+website banwani hai apne {biz} ke liye
+mujhe ek website chahiye
+ek site chahiye {biz} ki
+we are looking for a web designer for our {biz} site
+need an ecommerce website
+online store for my {biz}
+I want to sell online and need a shop website
+portfolio website for me
+we want a fresh new website
+replace our old site with a new one
+need a wordpress site
+shopify store banana hai
+help me build a website for my {biz}
+our {biz} needs an online presence
+I would like to hire you to design our website
+website revamp for {biz}
+a website where people can find us
+we want to rebuild the site from scratch
+
+# deliverable/webapp
+we need a web app
+need a dashboard for our {biz}
+want a software to manage our {biz}
+looking for a developer to build a portal
+we need an inventory management system
+need a crm for my team
+attendance system for our {biz}
+a web based system for our staff
+ek software chahiye {biz} ke liye
+we want to build a saas product
+need an internal tool for our team
+admin panel for our {biz}
+a billing software for my {biz}
+student management portal
+I want a system that replaces our excel sheets
+build us a booking system
+looking to develop an online platform
+we are building a marketplace
+need an erp for our factory
+online portal banana hai
+need someone to build a tool that tracks our orders
+we want custom software
+
+# deliverable/mobile
+we need a mobile app
+I want an app for my {biz}
+need an android app
+looking for an app developer
+ek app banwana hai
+app chahiye {biz} ke liye
+we want to build an app like {app}
+mobile application for our {biz}
+need an ios and android app
+delivery app for my {biz}
+bhai ek app chahiye
+I have an app idea
+need a flutter developer for our app
+want to launch an app for our customers
+can you make an app for {biz}
+an app where customers can order
+we want our own app
+app development for {biz}
+
+# deliverable/branding
+need a logo
+I want a logo for my {biz}
+looking for a designer for our brand identity
+need branding for my new {biz}
+logo design chahiye
+we want to rebrand
+need packaging design for our product
+visiting card and logo banana hai
+we need a complete brand kit
+design a logo for {biz}
+we are launching a {biz} and need a brand
+need a label design for our bottles
+want a fresh identity for our {biz}
+brand guidelines for our company
+need a designer for our packaging
+logo aur packaging dono chahiye
+looking for someone to design our logo and packaging
+need a menu card design
+a new look for our brand
+
+# deliverable/video
+need a video edited
+I want a reel for our {biz}
+looking for a video editor
+need a promo video for our {biz}
+video edit karwana hai
+we need an explainer video
+need someone to edit my youtube videos
+a short video for our product launch
+we want reels for instagram
+need a wedding video edited
+invitation video chahiye
+an animated video for our {biz}
+corporate video for our company
+can you edit videos for my channel
+looking for a long term video editor
+need a teaser video
+ad film for our {biz}
+I make vlogs and need an editor
+edit our event footage into a video
+
+# deliverable/content
+need a content writer
+looking for someone to write blog posts
+we need articles for our website
+I want copy for my landing page
+need a writer for our newsletter
+blog likhwana hai
+content chahiye website ke liye
+we need product descriptions written
+need a ghostwriter for my book
+looking for a copywriter
+someone to write our case studies
+need website copy
+linkedin posts written for our founder
+we need help writing our brochure
+script writer needed
+we want well written articles
+need email copy for our campaign
+write the text for our app
+
+# deliverable/marketing
+need someone to run our ads
+looking for a social media manager
+we need help with digital marketing
+need seo for our website
+facebook ads chalane hai
+social media handle karna hai
+want someone to manage our instagram
+need a marketing campaign for our {biz}
+we want to run google ads
+someone to grow our page
+need lead generation for our {biz}
+instagram page manage karwana hai
+we need a marketing person
+looking for a performance marketer
+need monthly posts for our page
+handle our social media accounts
+help us promote our {biz}
+need an influencer campaign
+email marketing for our store
+posts banane wala chahiye
+
+# deliverable/other
+need a document translated
+looking for a translator
+I need a book cover designed
+need help with book layout
+need a photographer for our event
+want someone to make a presentation
+data entry ka kaam hai
+need a virtual assistant
+need posters for our event
+we need an interior designer
+want a 3d model of our product
+need someone to transcribe interviews
+translate our contract
+need an illustrator for a children's book
+looking for a voice over artist
+need an excel sheet made
+ppt banwani hai
+need a tutor for my son
+need someone to type my notes
+formatting of my thesis
+need product photos taken
+need a resume designed
+translation of legal papers needed
+
+# about
+I run a {biz} in {city}
+we run a small {biz}
+I am the owner of a {biz}
+we are a {biz} based in {city}
+we have 2 branches
+we are a startup
+I am a photographer
+we have been in business for {n} years
+my name is {person} and I own a {biz}
+hum {city} mein {biz} chalate hai
+mera {biz} hai
+we are an ngo working with children
+we sell handmade soaps
+we are a family business
+I work at a {biz}
+we have {n} employees
+we just started our {biz}
+our company makes furniture
+I'm {person} from {biz}
+we are opening a new {biz} next month
+hamari {biz} hai {city} mein
+we opened in 2018
+I teach music at home
+we are a team of {n}
+this is {person} from {biz}
+I have been running this {biz} since 2015
+we specialise in wedding cakes
+I am a lawyer practising in {city}
+my wife and I own a {biz}
+
+# situation
+our current site is very slow
+the old website looks bad on phones
+right now we do everything on paper
+we currently use excel for this
+customers complain that they cannot find us
+our last developer left
+the previous designer disappeared
+everything is on whatsapp and it is a mess
+abhi sab register mein likhte hai
+sab whatsapp pe hota hai
+the present site was made by my cousin
+we are losing orders because of this
+the old one is outdated
+nobody can update the site
+we had a bad experience before
+our site got hacked
+at the moment staff call each customer
+it takes us hours every day
+the current logo looks old
+we tried another agency and it did not work
+purani website kharab hai
+bahut time waste hota hai
+right now orders come by phone
+our page has not grown in months
+we don't have anything online yet
+the app we have keeps crashing
+the old system is confusing
+
+# audience
+it is for our customers
+our customers are mostly women aged 25 to 40
+the target audience is college students
+used by our staff of {n}
+about {n} people will use it
+for parents and teachers
+patients and receptionists will use it
+our clients are small businesses
+mostly young people
+aimed at tourists
+for local families
+{n} customers already
+our readers are doctors
+customers log use karenge
+sirf staff use karega
+target market is working professionals
+for homeowners in {city}
+hamare customers zyada tar students hai
+mostly people who are new to yoga
+the users are drivers and managers
+the audience is international
+we have around {n} members
+for children between 5 and 10
+it will be read by investors
+admin and {n} sales people
+
+# goals
+we want more customers
+the goal is to get more bookings
+we want to increase sales
+so that people can find us on google
+I want to get more leads
+to build trust with clients
+we want to grow our followers
+the aim is to raise money
+more walk ins to the shop
+so that we save time
+we want {n} leads a month
+isse sales badhni chahiye
+zyada customers chahiye
+we want to look trustworthy
+the purpose is to inform people
+to attract new students
+we hope to reach more people
+we want to double our online orders
+so customers stop calling us for prices
+to make the process faster
+the main objective is brand awareness
+help us stand out
+I want people to contact me after seeing it
+
+# features
+customers should be able to book online
+patients can book an appointment
+with a booking form
+people should be able to order online
+it should have a search option
+we want a chat feature
+users can upload documents
+add a photo gallery that visitors can filter
+customers should get a whatsapp reminder
+send notifications to parents
+show today's menu
+it should generate reports
+a map with our location
+customer order kar sake
+menu dekh sake
+booking ka option chahiye
+online order ka system
+track the delivery
+staff can mark attendance
+a calendar for classes
+should have reviews from customers
+need a donation button
+an order tracking page
+low stock alerts
+export to excel
+barcode scanning
+filter by price and size
+let people compare packages
+should show monthly sales
+wishlist and cart
+balance dikhna chahiye
+reminder jana chahiye
+class schedule with online booking
+it should calculate the fees
+a newsletter sign up
+video calls with the teacher
+people can leave a review
+daily report print hona chahiye
+bas list print ho jaye subah
+customers can reserve a table
+live tracking of orders
+offers and coupons
+able to see who has paid
+it must send an email after each order
+a blog section that we can write in
+instagram feed on the site
+
+# accounts
+customers need to log in
+login with phone number and otp
+each teacher has their own account
+staff and admin should have different access
+users can sign up with google
+three roles admin manager and staff
+login chahiye
+members only area
+no login needed
+customers should have a profile
+separate login for parents
+admin can add new users
+password protected pages for clients
+har staff ka alag login
+user registration
+only the owner can see the reports
+
+# payments
+customers should be able to pay online
+accept upi and cards
+razorpay integration
+with online payment
+payment gateway chahiye
+people can pay a deposit
+take payments through stripe
+cash on delivery and upi
+upi se payment
+online fees payment
+advance payment when booking
+haan upi
+accept donations by card
+monthly subscription payments from members
+refunds should be possible
+customers can pay by card or cash
+checkout with paytm
+payment online ho jaye
+
+# integrations
+it should connect to our tally
+sync with google calendar
+we use zoho and it must connect
+connect it with whatsapp
+it should work with our billing software
+integrate with shiprocket
+data should go to google sheets
+must work with our existing pos
+link it to our instagram
+connect with our crm
+we use mailchimp for emails
+integration with quickbooks
+tally se connect hona chahiye
+google sheet mein data aana chahiye
+pull the listings from our system
+should sync with our accounting software
+hook it up to our erp
+
+# pages
+around 5 pages
+home about services and contact pages
+we need a gallery page
+pages home menu about contact
+about {n} pages
+the usual pages like about us and contact
+a page for each service
+menu and contact page
+a faq page and a pricing page
+just a single page
+home page about page and a blog
+should have our menu a gallery and a contact page
+5 page chahiye
+about us page and services page
+separate page for each branch
+it needs a team page
+sections for services testimonials and contact
+a page with our prices
+{n} product pages
+
+# contact
+people should contact us by whatsapp
+a contact form on the site
+click to call button
+whatsapp button
+enquiry form
+form se enquiry aaye
+people can send us a message
+the form should go to my email
+customers should be able to call directly
+put our phone number on every page
+a way for visitors to reach us
+enquiries should come on whatsapp
+
+# budget
+our budget is {money}
+budget {money}
+we can spend up to {money}
+I have {money} for this
+{money} max
+budget is around {money}
+we don't have a big budget
+budget thoda tight hai
+{money} tak ho jayega
+we are a small team so the budget is limited
+not more than {money}
+we have set aside {money}
+I can pay {money}
+last time we paid {money}
+{money} for the whole project
+budget flexible
+{money} per article
+{money} per month
+our budget is between {money} and {money}
+{money} se zyada nahi
+itne mein ho jayega kya {money}
+price should be reasonable
+we want something affordable
+I can go up to {money}
+cost is a concern for us
+paisa zyada nahi hai
+total {money} including everything
+we are willing to pay {money}
+{money} is what we agreed internally
+we are looking at {money}
+we understand prices have gone up
+budget isn't a problem
+keep the cost low
+
+# payterms
+we can pay half in advance
+payment after completion
+we pay in 30 days
+we can pay in installments
+50% advance and rest later
+advance nahi de sakte
+we will pay monthly
+payment by bank transfer
+we need a gst invoice
+you get a share of the profit
+no payment upfront but good exposure
+pay per video
+we pay at the end of each month
+half now half on delivery
+kaam ke baad payment
+paid weekly
+we can offer equity
+we can pay on milestones
+need a proper bill
+
+# adspend
+we will spend {money} a month on ads
+ad budget is {money}
+{money} per day for ads
+ads ka budget {money}
+the ad spend is separate
+facebook ads budget of {money}
+we have {money} for google ads every month
+advertising money is extra
+
+# deadline
+we need it by {date}
+need it before {date}
+it should be live by {date}
+deadline is {date}
+within {n} weeks
+in 2 weeks
+ASAP
+as soon as possible
+it is urgent
+before diwali
+{date} tak chahiye
+jaldi chahiye
+1 month mein ho jayega
+we launch on {date}
+the event is on {date}
+can you finish by {date}
+need it next week
+the wedding is on {date}
+first draft by {date}
+we have to open on {date}
+there is no rush
+by the end of the month
+ready before the new year
+{n} din mein chahiye
+delivery by {date}
+to be completed in {n} days
+hoping to launch in {date}
+should go live before our anniversary on {date}
+the printer needs files by {date}
+kab tak ho jayega
+how long will it take
+our season starts in {date}
+need this done by monday
+first language by {date}
+
+# period
+every month
+this is a long term project
+one video per week
+it is a one time job
+for the next 6 months
+monthly basis
+ongoing work
+har mahine
+we want to start with 3 months
+regular work every week
+start with a trial month
+2 articles per week
+long term ke liye chahiye
+we post {n} times a week
+weekly uploads
+contract for {n} months
+we are looking for a long term partner
+just once
+
+# availability
+I will be travelling until {date}
+I am not available on weekends
+call me after 6 pm
+I can reply only in the evening
+the office is closed from {date}
+I am free on monday
+kal baat karte hai
+I'm busy with the wedding season till {date}
+best time to call is morning
+our team is away in {date}
+shaam ko call karna
+I can meet this week
+
+# quantity
+we need {n} of them
+{n} articles of 1000 words each
+{n} videos of 30 seconds
+about {n} posts a month
+42 pages to translate
+each around 800 words
+one 60 second video
+{n} posters in a2 size
+3 reels of 30 sec each
+{n} products
+{n} photos
+20 posts har mahine
+a total of {n} pages
+around 12 minutes long
+maximum 2 minutes
+{n} illustrations
+15 posts and 10 stories
+2 videos
+each video is 8 to 10 minutes
+{n} copies
+{n} thousand words
+the book has {n} pages
+4 blogs per month
+there are {n} chapters
+
+# format
+vertical for reels
+in 9:16 format
+a4 size
+the video should be in 4k
+square posts
+landscape for youtube
+6 by 9 inch book
+both vertical and wide version
+a2 posters
+size should be standard visiting card
+16:9
+portrait mode
+page size a5
+
+# concepts
+show us 3 options
+we want 2 concepts to choose from
+give me a few designs to pick from
+3 logo options
+do teen option dikhana
+at least {n} initial concepts
+couple of variations
+different versions to compare
+
+# assets
+we also need visiting cards
+a logo and letterhead
+packaging for 3 products
+box and label design
+social media kit
+banner and standee
+business cards and envelopes
+signboard for the shop
+menu card
+brochure and flyer
+stickers for the box
+t shirt design for staff
+visiting card bhi chahiye
+front cover back cover and spine
+pouch design for 250g and 500g
+posters and invitation cards
+
+# platforms
+android only
+both android and iphone
+android hi kaafi hai
+it should work on iphone too
+ios and android
+should work on tablets
+start with android
+iphone ke liye bhi
+must work on mobile and desktop
+mobile friendly
+it must look good on phones
+works on all devices
+responsive design
+
+# store
+publish it on the play store
+we already have a play store account
+app store pe daalna hai
+you will have to upload it to the app store
+we don't have an apple developer account
+play store pe live karna hai
+publish under our name
+
+# text
+I will send the text
+we need help writing the text
+you have to write the content
+content hum denge
+content is ready
+text is not ready yet
+we have the copy ready in a word file
+please write the content too
+our team will write the content
+content aap likhna
+the words for each page are done
+I have written a draft
+we don't have anyone to write it
+captions you will write
+
+# media
+we have photos
+I will share the photos
+we have a logo
+logo ready hai
+we don't have good photos
+photos hum bhej denge
+pictures are on google drive
+you can use stock photos
+we have high quality pictures of our products
+we can get a photographer
+I have professional photos from my shoots
+our logo is ready in png
+photos nahi hai
+we will provide images
+you may take photos from our instagram
+use the pictures from our old site
+I have plenty of pictures
+
+# material
+files are ready
+I will share the documents
+we will send you all the details
+everything is in a pdf
+I can send the manuscript in word
+references attached
+sab details bhej dunga
+I have a sketch
+we have a requirements document
+sample attached
+the original is in indesign
+I have attached a rough outline
+we have wireframes
+I'll send you the list
+scanned copies are available
+
+# data
+we have {n} products in excel
+existing customer data has to be moved
+import our old records
+{n} student records in a spreadsheet
+purana data bhi daalna hai
+we have a list of all customers
+product list is in an excel sheet
+move the old orders to the new system
+all our data is in paper files
+old blog posts should be moved
+
+# footage
+we have 2 hours of raw footage
+footage is on google drive
+I will shoot and send you the clips
+raw video bhej dunga
+the footage is already shot
+we don't have footage yet
+clips are on my phone
+we have videos from the event
+you need to come and shoot
+footage shot on iphone
+about {n} clips
+photos and clips from the trip
+
+# captions
+add captions
+with subtitles in english
+text on screen
+some motion graphics
+need subtitles
+captions bhi chahiye
+add our logo animation at the start
+intro and outro
+some animations and transitions
+hindi subtitles
+add effects and transitions
+thumbnail for each video
+
+# music
+you can pick the music
+background music should be upbeat
+add trending audio
+need a voice over in hindi
+gaana aap choose karna
+I have the song already
+use royalty free music
+female voice over
+no music only voice
+music should be calm
+
+# script
+the script is ready
+we need you to write the script
+no script yet
+script hum denge
+we have a storyboard
+story aap banao
+I have a rough idea of the story
+follow the outline I send
+
+# topics
+topics are decided
+you suggest the topics
+the articles are about cloud security
+topics like budgeting saving and tax
+topic list bhej denge
+the blogs should cover skin care
+we have a content calendar
+write about our new product
+focus on health and fitness
+cover topics such as data privacy
+come up with ideas for posts
+
+# research
+you need to research the topic
+we can arrange an interview with our expert
+use only trusted sources
+our engineers can answer questions
+research khud karna hoga
+include statistics and sources
+we will give you source material
+study our competitors first
+read our old articles for reference
+look at what others are doing
+
+# seo
+should rank on google
+seo friendly
+we want to target keywords
+google pe upar aana chahiye
+basic seo included
+keywords will be provided
+include meta descriptions
+first page of google
+search engine optimised
+local seo for {city}
+
+# channels
+on instagram and facebook
+mainly linkedin
+we are on instagram only
+google ads and facebook ads
+instagram pe
+youtube and instagram
+our facebook page
+focus on instagram
+we want to use whatsapp marketing
+twitter and linkedin
+meta and google
+
+# usage
+it will be used on instagram
+for printing and online
+we will print it on boxes
+it will be played at the event
+for our youtube channel
+print ke liye
+used on our trucks and uniforms
+shown on a big screen at the venue
+to share on whatsapp
+for an exhibition
+will be submitted to the court
+to be used for visa application
+
+# language
+it must be in english and malayalam
+in hindi and english
+two languages
+hindi mein chahiye
+from english to tamil and kannada
+english only
+website in marathi also
+translate from hindi to english
+bilingual site
+language should be simple hindi
+french version too
+dono language mein
+in german
+
+# style
+I want a modern look
+clean and simple design
+something like {app}
+it should look premium
+colours should be blue and white
+minimal design
+bright and colourful
+like the {app} website
+warm and friendly tone
+professional look
+simple aur clean
+kuch hatke chahiye
+earthy colours
+dark theme
+elegant fonts
+fun and playful
+I like the style of {app}
+not too flashy
+look and feel should be luxury
+pastel colours
+it should feel calm
+we love green and gold
+something unique
+tone should be formal
+conversational and easy to read
+bold typography
+the design should pop
+energetic with fast cuts
+cinematic feel
+similar to what {app} does
+thoda premium lagna chahiye
+accha dikhna chahiye
+something that stands out
+
+# existing
+keep our current logo
+the blue and white should stay
+we have brand guidelines
+use our existing colours
+same design as before
+purana logo hi rahega
+follow our brand book
+our brand colours are red and black
+logo change nahi karna
+keep the same name and font
+match the first book in the series
+must follow our template
+keep the current address of the site
+stick to the fonts we already use
+
+# avoid
+I don't want stock photos
+no pop ups
+we don't need a blog
+delivery boy ka alag app nahi chahiye
+please no animations
+not interested in wordpress
+no ai generated text
+avoid red colour
+we do not want monthly charges
+no need for an app
+yeh sab nahi chahiye
+don't use templates
+nothing too fancy
+no jargon please
+payment option is not needed
+we don't want to copy others
+no cartoon style
+please don't make it look cheap
+
+# domain
+we already have a domain
+domain and hosting are ready
+we bought the domain on godaddy
+we don't have a domain yet
+hosting bhi aap dekh lena
+domain le liya hai
+please include hosting
+our domain is with my nephew
+need help buying a domain
+hosted on our own server
+we have hosting till next year
+the site is on wix
+business email ids also
+domain nahi hai
+
+# access
+I will give you access to the account
+we don't know the password
+I have the admin login
+you will get access to our page
+password share kar dunga
+access to google analytics
+nobody knows who has the login
+we will add you as admin
+my old developer has the password
+login details I will share
+we can add you to our drive
+
+# place
+you can work remotely
+you have to come to our office
+we are in {city}
+we prefer someone from {city}
+on site for 2 days
+ghar se kaam kar sakte ho
+must be based in {city}
+shoot will be at our shop
+work from anywhere
+office aana padega
+the venue is in {city}
+meet us at the shop
+
+# rules
+must be certified
+you need to sign an nda
+it should follow gdpr
+it has to be confidential
+legal compliance is important
+the data must stay in india
+must be approved by the bar council
+accessible for disabled users
+keep this private
+we need it to be secure
+fssai number on the pack
+it must follow medical guidelines
+the translation has to be notarised
+100% original work
+plagiarism free
+rera number should be on every ad
+patient data has to be safe
+
+# updates
+I should be able to update it myself
+our receptionist will change the timings
+we want to edit the menu ourselves
+hum khud update kar sake
+you will update it every month
+easy for us to change prices
+my staff should be able to add products
+we want to manage the content ourselves
+she is not technical
+something we can handle without a developer
+a simple admin to add photos
+khud se product daal sake
+
+# support
+need support after launch
+you should maintain it
+free support for 6 months
+fix bugs after launch
+maintenance bhi chahiye
+who will help if something breaks
+yearly maintenance contract
+we need training for our staff
+baad mein support chahiye
+teach us how to use it
+we want someone who stays available after the launch
+
+# revisions
+my husband has to approve the design
+the final decision is with our director
+I will approve everything
+unlimited revisions
+2 rounds of changes
+my partner and I will decide together
+the board has to approve
+changes hone chahiye jab tak pasand na aaye
+legal will review it
+our marketing head signs off
+boss ko dikhana padega
+we may ask for some changes
+feedback will come from {person}
+the committee will review it
+I need to check with my partner
+approval principal sir denge
+everything goes through {person} first
+we'll want to see a draft first
+
+# files
+need the source files
+give us png and pdf
+final files in ai and eps
+mp4 file
+open files bhi chahiye
+print ready pdf
+we need an editable file
+send it in word format
+figma file too
+deliver as google docs
+high resolution files
+source code should be ours
+we need the code on github
+
+# done
+it is done when the site is live
+handover should include everything
+finished when we can take orders
+the job ends when the book is printed
+you hand over all logins at the end
+we expect a working app on the store
+final delivery means tested and running
+once the files are approved by the printer we are done
+
+# publish
+you have to post it too
+we will upload the articles
+upload on wordpress
+post bhi aap karoge
+you will schedule the posts
+we publish it ourselves
+hum khud post karenge
+put it live on our blog
+uploading to youtube will be done by you
+
+# name
+the brand is called {person} foods
+the name is final
+we don't have a name yet
+our tagline is taste of home
+naam decide nahi hua
+the company name is {person} and sons
+suggest a name also
+tagline bhi chahiye
+the channel name is {person} vlogs
+name of the shop is {person} store
+the title of the book is the long road
+the app will be called {person} go
+
+# ask
+please share your portfolio
+how much will you charge
+send me a quotation
+kitna lagega
+can you share previous work
+let me know your price
+what is your rate
+do you have experience with this
+are you available
+can we get on a call
+price bata do
+have you done something like this before
+please send a proposal
+what do you need from me
+share some samples
+let me know if you are interested
+kitne din lagenge aur kitna charge
+what would it cost
+could you give me an estimate
+how do you work
+please tell me the process
+can you do this
+what are your thoughts
+is it possible
+I would like to know your timeline and fees
+please quote your best price
+send your rates
+let me know what you think
+
+# aside
+hi
+hello
+hey there
+good morning
+hope you are doing well
+hi {person}
+thank you
+thanks in advance
+regards
+best regards {person}
+looking forward to your reply
+looking forward to hearing from you
+I saw your profile on linkedin
+got your number from {person}
+saw your work and loved it
+please reply soon
+you can call me on •••••••
+my email is •••••••
+reach me at •••••••
+ok
+bhai
+dhanyavaad
+namaste
+jaldi reply karna
+a friend recommended you
+I came across your portfolio
+your work is amazing
+hope this message finds you well
+I hope this email finds you well
+sorry for the long message
+warm regards
+cheers
+let's make something great
+I'm excited to work with you
+kaise ho
+I found you on instagram
+I am writing to you because
+talk soon
+have a nice day
+ok sir
+I have a project for you
+sincerely
+the old site is •••••••
+we can't wait to get started
+I'm reaching out to you
+I really liked your previous projects
+yours faithfully
+here are the details
+let me explain
+so here is what we need
+
+// ---------- Longer and more formal ways to say the same things ----------
+
+# deliverable/website
+request for website redesign
+we're in need of a new website design
+I am writing to inquire about having a website developed
+looking to create a new website for our organisation
+we are interested in a new site that represents our {biz}
+request for proposal website development
+I'd like you to design and build a website
+wanted to ask if you could build us a small website
+need a simple landing page for my classes
+# deliverable/webapp
+request for web application development
+we need a system that can efficiently manage our records
+develop a web application for managing stock
+looking for a system to track inventory across our warehouses
+we require a custom dashboard for production data
+software for stock management
+# deliverable/mobile
+we are planning to develop a mobile application
+I want to develop an app for both android and iphone
+request for mobile app development
+grocery delivery app banana hai
+an app for our travellers
+# deliverable/branding
+request for logo and packaging design
+we are looking for a talented designer to create our logo
+I'd love your help creating the look of our brand
+need help with the logo and the packaging of our coffee
+# deliverable/video
+I need you to edit three videos
+looking for someone to edit my videos every week
+request for an invitation video
+I need someone who can edit short clips
+video editor for my channel
+# deliverable/content
+we are seeking freelance writers to contribute to our blog
+opportunity for blog article collaboration
+we need explainer copy for our product
+looking for a writer to create clear copy
+write the copy that explains our product
+# deliverable/marketing
+I need someone to manage my facebook and google ads
+we are looking for someone to create social media posts
+social media ke liye posts banane hai
+help with running ad campaigns for our properties
+design posts for our instagram
+# deliverable/other
+request for translation services
+I require the translation of several documents
+cover design and interior layout for my book
+I need a book cover and the inside pages designed
+posters for our upcoming event
+certified translation of contracts
+# about
+my name is {person} and I am the marketing manager at a {biz}
+I am the principal of {person} school
+we are a non profit organisation helping children
+I'm a volunteer with a {biz}
+I'm reaching out from our {biz}
+our firm handles property cases
+we are a software development company specialising in project tools
+I recently started a {biz} in {city}
+as a wedding photographer I shoot all over the country
+we have over {n} students
+I'm a fitness trainer
+we offer guided tours across india
+I'm the founder of a fintech startup
+our {biz} has been serving {city} for years
+I am an author and this is my second book
+I make videos about travel
+we are a growing company
+# situation
+we have had issues with our current manual system
+our current site has been a challenge to navigate
+the current theme is outdated and its limitations are starting to show
+it is slow and does not work well on mobile
+we are still missing some important designs
+the person who handled this before has left
+we keep running out of stock without knowing
+patients often tell us they cannot find information
+the old site takes forever to load
+we have delays because everything is manual
+orders get mixed up
+I've been doing it all myself until now
+I already have a team who handle the filming
+we have worked with another agency before
+the previous version had many errors
+# audience
+our audience is project managers and team leads
+it should speak to young couples planning a wedding
+the readers are mostly beginners
+we serve families with small children
+it should be useful for patients of all ages
+targeting first time home buyers
+for people in {city} aged 30 to 50
+our main users will be warehouse staff
+we want to attract budget travellers
+# goals
+our goal is to provide useful tips to our audience
+we want to expand our content library
+I want to showcase my work and attract new clients
+we hope this will raise more donations
+the idea is to reduce manual work
+we want to raise awareness about our work
+I'm hoping it helps me get more students
+we need good leads not just clicks
+to make it easier for people to find and contact me
+we want to get the word out
+our objective is to improve efficiency
+# features
+online attendance tracking and reporting
+automated reminders to parents
+the system should allow staff to generate reports
+online appointment scheduling
+patients should be able to schedule appointments online
+a section for supporters to sign up for updates
+real time stock levels
+alerts when stock is low
+users should be able to search and book tours
+push notifications about offers
+customers add items to cart and choose a delivery slot
+a gallery to show my best work
+testimonials from past clients
+a feature to track packages
+the website will need the following features
+the app should let customers see offers
+show our properties with photos and prices
+it needs a calendar so people can see free dates
+view past orders
+multiple warehouses should be supported
+google maps se location
+a way to download reports as pdf
+colour grading and colour correction
+# accounts
+role based access for admin and staff
+each employee should have their own login
+secure login for teachers parents and students
+the manager approves new accounts
+# payments
+a donation button that works with stripe
+online fee payment system
+integrate a payment gateway
+customers should be able to pay through the app
+manage payments online
+deposit at the time of booking
+cash aur online dono payment
+# integrations
+integration with our existing student information system
+integrate our existing practice management software with the new site
+must connect to our barcode scanners
+it should work with the accounting software we already use
+compatible with our current system
+# pages
+a page showing our latest projects
+we would like an about page a services page and a contact page
+pages for my bio classes and prices
+with sections for portfolio pricing and testimonials
+an online menu page
+# contact
+a simple form where people can ask about classes
+visitors should be able to get in touch easily
+a contact page with a form and my number
+# budget
+we are looking to spend around {money}
+our budget for this project is {money}
+in terms of budget we have {money} allocated
+regarding the budget we agreed on a total of {money}
+we are offering a flat rate of {money} per article
+with a modest budget of {money}
+the client is looking to spend around {money} for the whole job
+we were thinking of setting aside {money} for this project
+I'd like to pay {money} per video
+I can offer {money} for the project
+we do need to keep costs down
+our budget is limited as we are a small charity
+the budget is approximately {money}
+budget's around {n}
+compensation is {money}
+payment {money} per post
+I know this is on the lower end for a project like this
+willing to discuss the budget
+we have a budget of {money} to {money}
+budget ki baat kare toh {money}
+mera budget {money} hai
+we can stretch a little if needed
+{money} in total for both
+# payterms
+payment terms are 50 percent upfront
+we usually pay on delivery
+possibility of extra payment for articles that do well
+payment will be made after approval
+invoice us at the end of the month
+we can discuss payment terms
+# adspend
+our monthly ad budget is around {money}
+I plan to spend {money} on facebook ads
+# deadline
+we would like to have it ready by {date}
+we'd aim to complete the redesign within {n} weeks
+submission deadline is {date}
+we would like to start as soon as possible
+I'd need someone to start asap
+in terms of timelines I would like to receive the design by {date}
+the project will need approximately {n} weeks to complete
+was thinking to have it done by {date}
+our launch is planned for {date}
+I need the final designs by tomorrow morning
+the event is coming up on {date}
+ideally by the 15th of this month
+we are hoping to have everything up and running by {date}
+to be launched within the next two weeks
+timeline is {n} weeks
+I need them by {date} at the latest
+the grand opening is on {date}
+a draft ready by the 24th
+{date} tak hona chahiye
+time kam hai
+before the book goes to print
+the hearing is on {date}
+we need to launch before our next funding round
+# period
+3-4 videos per week
+I'd need this every week
+we are looking for an ongoing partnership
+ek saal ke liye
+this could turn into regular work
+to begin with a three month contract
+quarterly content updates
+# availability
+let me know if you're free to meet next week
+I'm available for a call on {date}
+we could schedule a call this week
+I'm in meetings until the afternoon
+I will be out of town next week
+# quantity
+word count 800 to 1000 words per article
+they are about 2 minutes each
+around 5 to 7 minutes long
+four articles per month
+we need {n} posters and one video
+about 20 pages in total
+each article should be around 1200 words
+three short clips of 15 to 30 seconds
+a set of {n} posts
+12 posts aur 8 stories
+the manuscript is about 60,000 words
+{n} documents of about 10 pages each
+there are five documents
+we list around {n} properties
+# format
+standard paperback size
+vertical videos for instagram
+the cover should be 6x9 inches
+posters in a3
+# concepts
+I'd love to see a few initial ideas
+could you send two or three design concepts
+# assets
+logo packaging and labels for our coffee bags
+the cover the spine and the back
+matching business cards
+design for bags boxes and cups
+# platforms
+the app should work on both android and ios
+mobile friendly design
+it should be accessible on phones and computers
+it needs to work well on mobile devices
+android pehle phir iphone
+# text
+I already have some content from the old site
+we can provide the text for most pages
+I have written my own bio
+you'd need to write the descriptions
+the content will come from our team
+we have most of the text
+captions bhi aap likhoge
+# media
+we already have the logo
+I can provide high resolution images
+you can use some of the images we provided
+I have a collection of photos from past weddings
+we have a logo but no other pictures
+photos of the dishes will be sent to you
+product photos hum denge
+# material
+I've attached the manuscript to this email
+I've included some sample layouts as reference
+we've included a screenshot of our homepage
+we have a style guide that explains our tone
+my assistant will send you the details
+I will send over the documents once we agree
+we can provide any additional information you need
+our team has a rough outline
+I have some ideas and sketches
+please find attached
+details mera assistant bhej dega
+we already have a basic design concept in place
+# data
+we have about {n} items in our current spreadsheet
+all existing records have to be transferred
+our stock list is in excel
+# footage
+we've got the footage already recorded
+the raw clips will be uploaded to a shared folder
+I'll film everything and send it over
+footage is already shot and ready
+# captions
+you'd just need to add text and effects
+cut out the boring parts and add captions
+simple transitions and titles
+# music
+add music and sound effects
+music that fits the mood
+you'd need to add some music
+# script
+we have a rough script
+you can come up with the storyline
+# topics
+article topics we are interested in are the following
+best practices for using ai in project management
+success stories of companies
+comparison of different tools
+industry trends and predictions
+how to choose the right software
+we would like articles that cover security and compliance
+new collection ke baare mein
+# research
+you may need to interview our product team
+please check the facts and cite sources
+# seo
+seo friendly engaging and informative content
+I want to show up when people search for {biz} in {city}
+optimised for search engines
+# channels
+they're for social media ads
+facebook and google
+ads on facebook instagram and google
+# usage
+the posters will be printed and put up around the city
+we will send it to guests on whatsapp
+to share with investors and on our website
+the documents are for a court case
+# language
+the documents are in hindi and need to be in english
+it should be available in two languages
+# style
+the copy should be clear and simple
+I want it to look more modern
+a modern clean design with a focus on patients
+the tone should be friendly but professional
+a clean and modern design that is easy to navigate
+incorporates the themes of memory and nostalgia
+something that reflects our values
+I like minimal designs with natural colours
+the theme is royal and traditional
+it should look high end and inviting
+we want a warm and welcoming feel
+engaging and fun
+it should feel fresh and energetic
+user friendly and easy to use
+# existing
+I've attached our brand guidelines
+we have a brand style already that you should follow
+it has to match our current packaging
+# domain
+was thinking we can use something like wix
+the domain is registered already
+our site is built on wordpress
+# access
+we will give you access to our ads account
+I can share the login for our page
+# place
+we are located in {city}
+you can work from home
+we would prefer someone who can visit our factory
+# rules
+please keep the documents confidential
+accuracy is very important
+all claims must be checked by our compliance team
+the translation must be accurate and certified
+we must follow the rules of the regulator
+# updates
+the site will need to be easy to update with new posts
+I want to add new photos on my own
+we should be able to edit it without help
+# support
+we would also like some help after the launch
+training for the teachers on how to use it
+we will need regular maintenance
+# revisions
+our marketing manager will be our point of contact
+the board members have to agree
+this gives me time to review and make changes
+the final approval comes from our head of product
+yeh decide mera manager karega
+I'd like to see a draft before you finish
+my business partner has the last word
+our ceo will sign off on the final copy
+our designer is still finalising the outline
+we will go through it together and give feedback
+the school administration will work closely with you
+we're open to suggestions
+# files
+I need the final version as a pdf and in word
+please send the print files to us directly
+# publish
+we take care of posting it
+the team has arranged the printing
+# name
+the working title is the art of memory
+our brand name is {person} coffee
+# ask
+if you are interested please let us know
+let me know if you're up for it
+please send me a message with a short introduction
+I'd like to get an update on the progress
+please review it and let me know if you have any questions
+can you give me a quote and a timeline
+we were wondering if you would be available
+let me know if you can take this on
+if there's anything you need from me let me know
+please share your rates and availability
+we can schedule a call to discuss the details
+we can discuss this further
+do you think you can help
+please confirm if you can do it
+aap bataiye kar sakte ho
+would you be interested
+aapke response ka wait hai
+I'd love to hear your ideas
+could you tell me how you would approach this
+# aside
+dear {person}
+hi {person}
+hello {person}
+dear sir
+dear sir or madam
+{person}
+{person} sharma
+ms {person} jain
+{person} rodriguez
+best {person}
+thanks {person}
+regards {person} {city}
+principal {city} public school
+marketing manager
+founder and ceo
+owner {biz}
+thank you for considering our request
+I look forward to hearing from you soon
+thank you for your time
+I was impressed with your style
+we believe your skills would be a great fit for our team
+you would be a great fit for this project
+hey got a quick job for you
+as we discussed last week
+I hope you're doing great
+here is a summary of what we are looking for
+we are looking for the following
+I'm still very excited about this
+your expertise would be valuable
+I'm confident you will do a great job
+hope you are well
+we would be happy to work with you
+just wanted to check in
+I've heard great things about you
+your portfolio is really impressive
+
+# deliverable/website
+we want a fresh one
+a fresh one instead of the old site
+request for donations website
+# deliverable/video
+edit three videos for a client
+three videos for social media ads
+invitation video and posters for our event
+a video and posters for the opening
+# deliverable/marketing
+post design karne hai har mahine
+new collection ke post design karne hain
+# deliverable/other
+translate our employee handbook
+translate our {n} page document from english
+need someone to translate a manual and lay it out
+posters and flyers only
+# deadline
+done by the 15th
+finish by the 20th
+doing this for the 22nd and 23rd
+{n} weeks to complete
+launched within {n} weeks
+the first part by {date} and the second can be a week after
+we're flexible on the dates
+# budget
+looking to spend around {money}
+with a budget of {money}
+# quantity
+{n} minutes long
+they'll be about {n} minutes long
+{n} customers a day
+# situation
+difficulties in tracking things by hand
+which has resulted in delays
+delayed payments
+it looks terrible on phones
+made in {n} by my nephew
+# about
+we have {n} doctors
+{n} teachers and {n} classes
+# audience
+{n} customers already
+{n} customers hai already
+# media
+already have the logo
+have the logo already
+# text
+some content from the old one
+# style
+want it to look more modern
+but want it to look better
+# aside
+you can call on
+we can discuss further details such as timeline milestones and payment terms
+further details such as payment terms
+please note that we will be working closely with you
+# avoid
+alag app nahi chahiye
+iski zaroorat nahi hai
+# revisions
+decide karna hoga mera manager ka
+manager final karega
+# material
+pehla post already ready hai
+maine aapko bhej diya hai
+# channels
+for social media ads
+
+// ---------- Wider range: many trades, formal, casual and Hinglish ----------
+
+# deliverable/website
+I'd like to get a website up for my physiotherapy practice
+we are after a new online home for our hotel
+could you put together a landing page for my course
+our charity needs a proper website
+I was wondering if you could create a simple page for my students
+looking to set up an online store for our furniture
+it's time to replace our website
+about that online ordering website you were going to build for us
+want to take my shop online
+hamari dukaan ki website banani hai
+need a site where guests can see rooms and prices
+interested in having a wordpress site made
+website design and development for our firm
+a personal site to show my photography
+I am planning a website for my new {biz}
+we would love your help with our new website
+# deliverable/webapp
+we want to develop a patient records system
+build a stock management dashboard for us
+I need an internal system for tracking deliveries
+we require a secure portal for our doctors
+looking for someone to make a tool that our drivers and office use
+we need a platform to manage bookings and invoices
+order management system chahiye
+online software banana hai staff ke liye
+a system to replace our paper registers
+we want to digitise our records
+an online tool for our accounts team
+a web platform that connects tutors with students
+# deliverable/mobile
+tum mere liye ek app banao
+mere tuition centre ke liye app chahiye
+develop a comprehensive mobile app for our agency
+we're in need of an expert to develop our mobile app
+I want a car rental app
+our gym needs an app for members
+customers ke liye ek mobile app
+we would like you to lead our app project
+an app that lets students see homework
+thinking of launching a booking app
+# deliverable/branding
+we need a killer logo and packaging design
+I need labels and a logo for my skincare line
+diwali ke liye gift box ka design chahiye
+sweet box ki packaging design karni hai
+a full rebrand for our hotel
+the branding for my new clothing line
+can you design a logo for my podcast
+looking for help with the visual identity of our startup
+design our product packaging for the festive season
+# deliverable/video
+I need short clips cut from my podcast episodes
+we want an explainer video for our product
+looking for someone to turn long videos into shorts
+a wedding film of about ten minutes
+we need a product demo video
+someone to edit my weekly vlog
+animated explainer for our app
+I'd like a promo video for our new menu
+event ki video edit karni hai
+cut highlights from each episode
+# deliverable/content
+I need ten blog articles about travel
+we're looking for product explainer copy for our platform
+I want someone to write for my travel blog
+text for our new brochure
+we need captions and website text written
+hamari website ke liye content likhna hai
+help with writing our annual report
+we need a script and copy for our campaign
+looking for long form articles
+the copy for our new landing page
+# deliverable/marketing
+need help with ads for my new listing
+we want our instagram managed
+help me get more people through ads
+someone to handle posts and paid ads for our gym
+run a campaign for our admissions
+social media aur ads dono sambhalna hai
+I want to advertise my apartments online
+we need a marketing plan and someone to run it
+optimise our existing ads
+take over our social media
+# deliverable/other
+we require the translation of several documents
+document translation for a court case
+I need a 3d model of my kitchen
+a 3d render of our new house
+flyers and a newsletter for our church
+we're still on the hunt for the perfect wedding photographer
+we're looking for someone who can photograph our big day
+need a photographer for {n} hours
+help with my presentation for investors
+someone to format our report
+I need my handwritten notes typed up
+ek poster banana hai
+an illustrated map for our resort
+design a monthly newsletter for our members
+need drawings made from these measurements
+
+# about
+a well established travel agency with a large client base
+I'm reaching out on behalf of our company, a digital lending platform
+we are a boutique hotel with {n} rooms
+I'm a physiotherapist with my own practice
+we make solid wood furniture by hand
+I host a weekly podcast about business
+we run a fleet of {n} vans
+my family has had this shop for three generations
+I manage a hotel near the beach
+I'm the secretary of our church
+main ek tuition centre chalata hu
+meri sweet shop hai {city} mein
+we're getting married at the end of august
+we have just bought a house
+I recently left my job to start a {biz}
+we're a team of doctors
+our brand sells natural skincare
+we're about to launch our new product
+I've decided to start a delivery service
+maine delivery service shuru karne ki soch li hai
+we provide home care for older people
+I blog about solo travel
+we are a chain of {n} restaurants
+law offices of {person}
+I'm a homeowner in {city}
+we rent out cars in {city}
+the founder is {person}
+
+# situation
+we're tracking everything by hand at the moment
+it's taking too long to process orders
+our existing ads are not converting
+have some facebook ads up but they're not working
+we already have a system in place but nobody likes it
+guests keep telling us the booking page does not work
+the site crashes on iphones
+patients records are still kept in folders
+we talked to another company but they were too expensive
+humne pehle ek company se baat ki thi
+abhi sab kuch haath se likhte hai
+students ko notes whatsapp pe bhejte hai
+I tried to do it myself and gave up
+it was built five years ago and nobody has touched it since
+the images are blurry and the text is out of date
+we lose track of deliveries every day
+our booking is done over the phone
+the current design feels dated
+it loads so slowly that people leave
+right now it's a nightmare to find anything
+hum log abhi phone pe order lete hai
+we've been using a free template until now
+the last newsletter was done in word
+the data is there but it's not being used well
+{n} delivery boys hire kar liye hain
+we've had a few other quotes
+the kitchen is old and dark
+
+# audience
+for my music students
+it's mostly for busy parents
+our listeners are entrepreneurs in their thirties
+speak directly to the needs of our target audience
+freelancers and small business owners
+the app is for students from class 8 to 12
+our guests are mainly couples and families
+readers who travel on a budget
+for our congregation of about {n} people
+used by dispatchers and drivers
+doctors nurses and the front desk will use it
+bachche aur parents dono use karenge
+mainly women who care about natural products
+tourists who visit in the summer
+people with back pain
+anyone who wants to rent a car in {city}
+it needs to appeal to younger people
+older members who are not good with computers
+
+# goals
+get some views and drive some traffic
+we want to fill more rooms directly
+I'm hoping to reduce no shows
+bring in new members before summer
+the point is to explain what we do in one minute
+we want our clients to manage their trips with ease
+to make a better impression online
+we'd like to rely less on booking websites
+want better results from our ads
+I want more listeners
+we want to cut down on paperwork
+to tell the story of our brand
+helping more families find us
+zyada admission chahiye
+taaki log humein online dhundh sake
+so that nothing gets lost any more
+we want people to sign up for a free trial
+get the phone ringing again
+
+# features
+real time booking
+itinerary management
+travel guides
+push notifications
+real time stock levels
+automated reporting
+low stock alerts
+a dashboard to see all deliveries on a map
+patients can pick a therapist and a time
+see available cars and prices
+proof of delivery with a photo
+customers can track their parcel
+online tests with marks
+homework aur notes download kar sake
+attendance dekhne ka option
+customer order karein aur hum deliver karein
+a calculator for the price
+delivery dates at checkout
+choose wood colour and size
+a before and after slider
+a waiting list when a class is full
+send a reminder the day before
+integrating a social media component
+a clear call to action
+filter cars by type
+late return fees calculated automatically
+guests can check room availability
+multiple drivers and routes
+daily summary by email
+a place to leave feedback
+digital prescriptions
+upload scans and test results
+a search by name or date of birth
+customers can save favourites
+live chat with our team
+discount codes for members
+repeat bookings
+
+# accounts
+different access levels for doctors and reception
+parents ka alag login
+drivers sign in with their phone number
+only authorised staff can open a record
+customers can book without creating an account
+each branch manager sees only their branch
+two factor login for doctors
+admin ko sab dikhna chahiye
+
+# payments
+do we need to worry about payment processing
+guests pay a deposit by card
+take the full amount when they book
+fees app se pay ho jaye
+payment by bank transfer or card at checkout
+refund the deposit when the car comes back
+customers pay when the furniture is delivered
+we want to take payments in dollars and euros
+gpay aur phonepe
+split payments for large orders
+
+# integrations
+something more integrated with our current website
+it should talk to our booking engine
+data comes from our erp system
+you'll need to integrate with our existing system
+hook up to google calendar so I see sessions
+we use clover for orders
+must pull orders from shopify
+connect to the gps in our vans
+it has to work with our lab software
+sync with our hotel management system
+whatsapp api se connect karna hai
+
+# pages
+a section for testimonials
+home rooms gallery and contact
+a page for each treatment
+an about me section and my prices
+one page with all the details
+room pages with photos
+faq and terms pages
+just a home page and a contact page is enough
+a page for our team and one for prices
+an events page
+four or five pages
+product page aur contact page
+a blog page and a shop page
+
+# contact
+guests should be able to ring us with one tap
+a simple enquiry form is enough
+add a link to my whatsapp
+people email me directly from the page
+a form to ask for a call back
+phone number upar dikhna chahiye
+
+# budget
+current budget is {money}
+our budget is {money} for the next two weeks
+we've allocated a budget of {money} for this project
+I'm thinking around {money} to {money}
+we're thinking of allocating {money}
+for this project we're offering a flat fee of {money}
+standard rate of {money} per page
+we will be paying {money} per hour
+we're open to negotiating the rate
+we're flexible with the pricing
+they all seem a bit high
+mera budget sirf {money} hai
+{money} tak manage ho jayega
+{money} rupees kharch kar sakte hai
+{money} ka budget set kar sakte ho
+I was hoping to keep it under {money}
+I can't go above {money}
+we have about {money} left this year
+somewhere between {money} and {money}
+the committee has approved {money}
+I don't want to spend a fortune
+{money} per episode
+money is tight at the moment
+I have no idea what this costs
+budget zyada nahi hai bhai
+I've put aside {money}
+{money} all in
+our maximum is {money} including tax
+
+# payterms
+broken down into two payments
+50% upfront and 50% upon completion
+you will receive payment within 30 days
+payment within two weeks of the final files
+we pay against an invoice
+half at the start and the rest when it's live
+we settle invoices at the end of the month
+aadha advance aadha baad mein
+hum log 20% commission denge
+we'll pay per milestone
+a share of every sale
+monthly retainer
+payment kaam hone ke baad milega
+we prefer paypal
+
+# adspend
+{money} a week goes to facebook for the ads
+apart from your fee we can put {money} into ads
+google ads pe {money} kharch karenge
+the advertising budget itself is {money}
+we currently spend {money} on ads each month
+
+# deadline
+preferably by next week
+I'd like to have it ready before the holidays
+we're aiming to launch in early november
+which gives us about 6 weeks
+releasing the app by the end of the quarter
+beta versions ready for testing by {date}
+the trial is scheduled to start on {date}
+I need it done by the end of the month
+we need to move quickly
+we'd like to get started asap
+have the designs ready by the end of {date}
+we open for the season in {date}
+diwali se pehle chahiye
+{n} days ka time hai
+tab tak app ready hona chahiye
+the sooner the better
+I can wait until {date}
+it has to go out with the sunday service on {date}
+builders start on {date}
+first clips by {date}
+agle mahine tak
+we have a trade fair in {date}
+in time for the new school year
+no fixed date but before summer would be good
+the old site goes offline on {date}
+samples have to reach the printer by {date}
+exam se pehle launch karna hai
+I need at least the first two by {date}
+
+# period
+two clips from every episode
+we release an episode every tuesday
+four newsletters a year
+for a trial period of one month
+this will be a recurring job
+starting with one and more if it goes well
+hopefully a long working relationship
+saal bhar ka kaam hai
+three posts a week
+
+# availability
+we could meet next week maybe on thursday or friday
+I'm free after the morning service
+I work nights so text me instead
+kab mil sakte hai
+I'm at the clinic until 5
+available for a quick chat tomorrow
+you can reach me between 10 and 2
+I'll be on holiday until {date}
+let's meet at the hotel
+date batao meeting ke liye
+
+# quantity
+booking you for {n} hours
+ten articles of about 1500 words
+each clip should be 30 to 60 seconds
+we print {n} copies
+about {n} pages
+around {n} products to start with
+a 90 second video
+{n} boxes ke liye
+{n} flyers and one newsletter of four pages
+we have {n} cars
+at least {n} posts a month
+each episode is an hour long
+three sizes of the box
+one room about 12 square metres
+
+# format
+16:9 for the website and vertical for social
+folded a4
+labels are 5 by 8 cm
+the box is 20 by 20 cm
+vertical clips
+a5 flyers double sided
+full hd is fine
+
+# concepts
+we need a minimum of three logo concepts
+three packaging design concepts
+show me two layouts and I'll pick one
+a couple of first ideas to choose from
+2-3 design dikhao
+send a few rough ideas first
+
+# assets
+labels for a cream a serum and a soap
+a box a ribbon tag and a carry bag
+logo business card and a sign for the door
+mithai ke box aur carry bag
+menu boards and cups
+stationery and a stamp
+a label for the jar and one for the bottle
+email signature and letterhead too
+
+# platforms
+separate apps for android and ios
+it should run on the tablets our drivers carry
+works in chrome on our office computers
+android pe chalna chahiye
+has to be usable on a phone with one hand
+we all use iphones
+it must work without internet in the van
+computer aur phone dono pe
+
+# store
+we have no developer accounts for the stores
+get it approved in the app store
+app ko play store pe daalna
+
+# text
+we'll send over the descriptions for each room
+I'm not a good writer so I need help with the words
+all the wording is final
+use the text from the old site but tidy it up
+I'll write the product descriptions myself
+likhne ka kaam aapka
+the pastor writes the articles
+someone should proofread the text
+text for the label is ready
+
+# media
+we have professional photos of every room
+I took some pictures on my phone
+you can use our product photos
+no good pictures yet
+photos kheench ke bhej dunga
+we have plenty of shots from last season
+you may have to find stock images
+logo hai mere paas
+I have a logo but only as a jpeg
+
+# material
+we'll provide a detailed brief by the end of the day
+we have attached them to this email
+I'll give you the measurements
+a rough translation from a previous vendor
+you will have access to the rough translations for reference
+they've created some wireframes for us
+we'll provide you with our brand guidelines and some inspiration images
+I've drawn the floor plan by hand
+see the attached examples
+last year's newsletter is attached
+I can share a folder with everything
+purana design bhej deta hu
+I'll send links to kitchens I like
+we have a spec written by our it team
+
+# data
+{n} patient files that have to be brought over
+our catalogue is in a google sheet
+all bookings from the last two years should be kept
+student list excel mein hai
+customer addresses are in the old system
+the existing records must not be lost
+
+# footage
+I'll upload the raw episodes every monday
+each episode is recorded on two cameras
+we only have screen recordings
+we need someone to film it too
+recordings are on dropbox
+drone shots are available
+audio and video are separate files
+
+# captions
+burned in captions on every clip
+animated text for key quotes
+add our logo in the corner
+a hook text in the first seconds
+simple icons and motion
+progress bar at the bottom
+naam aur title screen pe aana chahiye
+
+# music
+light background music
+a warm female voice
+we'd need a voice actor
+remove the background noise
+koi bhi festive music
+use our podcast jingle
+
+# script
+you would write the script as well
+we have key messages but no script
+our team wrote a first version of the script
+I'll mark the moments I like in each episode
+you choose the best moments
+
+# topics
+it should address the following key points
+easy online application
+flexible repayment terms
+fast credit decision
+hidden beaches in {city}
+packing tips for long trips
+how to prepare your home for winter
+highlighting the benefits of our service
+a guide to street food
+articles on back pain and posture
+each article covers one destination
+you can propose titles
+news from the parish and upcoming events
+five reasons to choose solar
+
+# research
+I've been to all the places and can send notes
+you can call our engineer for details
+everything must be fact checked
+look up current prices and opening hours
+our doctors can answer medical questions
+use my old posts as a source
+
+# seo
+people should find us when they search for hotels in {city}
+I want to show up for physiotherapist near me
+with keywords that bring readers
+we used to rank well and don't want to lose that
+google search mein aana chahiye
+
+# channels
+want to try facebook and google ads
+instagram first and maybe tiktok later
+it will run across youtube and linkedin
+just instagram for now
+insta aur facebook dono
+email and whatsapp groups
+
+# usage
+it can be scaled up for our website social media and retail packaging
+the explainer will be used across multiple channels
+for our stand at the trade fair
+it goes on the home page and in emails
+handed out after the service
+to show my builder
+the box will be printed in {city}
+on shelves in supermarkets
+gift ke liye use hoga
+the translation will be used in court
+
+# language
+from korean to english
+korean witness statements
+guests speak german and english
+hindi medium ke bachche bhi hai
+subtitles and text in spanish
+the site should switch between french and english
+label par hindi aur english dono
+
+# style
+evocative of our ethiopian roots
+we want something modern and minimalist
+engaging and concise
+high quality professional images
+something that looks really modern and premium
+a light and airy feel
+it should feel like a holiday
+not corporate at all
+traditional but not boring
+royal look chahiye
+colour bright hona chahiye festive type
+white cabinets and a wooden worktop
+fast paced and funny
+written like a friend giving advice
+I love the look of {app}
+serious and trustworthy
+soft colours and lots of space
+natural and honest not like big brands
+thoda modern thoda traditional
+scandinavian style
+capture the essence of our love story
+handmade feeling
+
+# existing
+our brand colors are a deep green and a creamy white
+match our new brand identity
+keep the address of the website
+the logo on the van stays as it is
+follow the style of the last issue
+same box size as last year
+our fonts and colours are fixed
+the windows and the sink stay where they are
+must match our other labels
+we like our current logo
+
+# avoid
+we don't want a template look
+no subscription fees please
+not another wordpress site
+we don't want to lose our google reviews
+no clickbait
+please don't use red
+plastic wala look nahi chahiye
+no long intros
+not interested in tiktok
+I don't want my face in the ads
+without any popups or autoplay
+
+# domain
+we own the name but the site is hosted by our old agency
+which is a wordpress site
+the domain runs out in {date}
+hosting should be in the eu
+I have a domain from google
+website ka naam le rakha hai
+
+# access
+the old agency still has all the logins
+I'll make you an admin on our page
+you'll get a login to our system
+we cannot give outside people access to live data
+instagram ka password de dunga
+
+# place
+you'd have to come to the house to measure
+we're in the old town
+fully remote is fine
+it would help if you live near {city}
+come and see the workshop
+shop pe aake dekh lo
+our office is at 12 main street suite 4
+
+# rules
+all patient data has to be encrypted
+we have to comply with privacy law
+you would have to sign a confidentiality agreement
+ingredients must be listed as the law requires
+the translation must be certified for the court
+access to records has to be logged
+we need consent from every patient
+no medical claims on the label
+mrp aur fssai likhna zaroori hai
+copyright has to pass to us
+the server must be in our country
+
+# updates
+our front desk will update the prices
+I want to change cars and prices myself
+my daughter can handle small changes
+our team will add new products every week
+timetable hum khud badal sake
+I don't want to call you for every small change
+
+# support
+they'll be the ones maintaining it after you're done
+can you train our it team on how to use it
+work with our it team to set up the system
+what happens if it breaks on a weekend
+we'd like a maintenance plan
+a short video that shows how to use it
+help for the first month
+app mein problem aaye toh kaun dekhega
+someone has to be reachable when the system is down
+
+# revisions
+our ceo will be the approving authority for this project
+he's available to discuss the project's progress with you
+the priest checks everything before printing
+my wife has the final say
+our medical director must sign off on it
+I'd like two rounds of feedback
+we decide as a family
+papa ko pasand aana chahiye
+we've got an in house team that will assist you
+{person} is your contact person
+I reserve the right to ask for changes
+we have a weekly meeting where we look at progress
+the owners want to see it first
+
+# files
+I need the files ready for the printer
+send clips as mp4
+we want the original design files too
+a pdf I can show the builder
+deliver in word with track changes
+cdr file chahiye printer ko
+png with transparent background
+
+# done
+we consider it finished once all staff have used it for a week
+ready when the printer accepts the files
+final payment after everything is tested
+the job is complete when guests can book
+I want everything handed over in one folder
+
+# publish
+our social media person does the posting
+you'd upload the clips and write the titles
+I put the articles online myself
+can you send it out through mailchimp
+printing hum karwa lenge
+we print it ourselves
+
+# name
+we already have a tagline
+our slogan is sip the story
+the podcast is called {person} talks
+the line will be called pure {person}
+naam {person} sweets hai
+still looking for a good name
+the working title is blue kitchen
+
+# ask
+could you give me an idea of your pricing
+I'd like a proposal from you with a clear breakdown of costs
+are there any additional fees for travel or equipment
+can you take a look and let me know if you can make it happen
+do you have a website where we can see your previous work
+I'd love to see more of your work
+can you send your quote to me again
+I'm not sure what's included in your quote
+can you deliver this in time
+could you confirm your availability and the estimated completion date
+what would you need from us to start
+have you worked with hotels before
+which package would you suggest
+kya aap ye kar sakte ho
+aapka charge kya hai
+experience hai kya aapko
+would you do this for a fixed price
+how many hours would this take you
+do you also do the printing
+can we set up a time to chat
+ek baar call kar lo
+tell me honestly if this is realistic
+what do you recommend
+
+# aside
+I've been a huge fan of your design work
+we've been fans of your work
+we were impressed by the copy you wrote
+I was blown away by your shots
+your work has definitely caught our eye
+I think your style would be a perfect fit
+as you are aware we have been working on this for a while
+as you know this industry is all about being ahead
+I'm not sure if you recall our initial meeting
+if you have any questions please do not hesitate to contact me
+please let me know if this is something you'd be interested in
+hit me back soon
+let me know
+I've been meaning to get in touch with you
+arre bhai kya kar raha hai
+kaise ho bhai sab theek
+tumhara kaam achha hai
+aapka kaam dekha bahut accha laga
+{person} and {person}
+{person} kim
+best wishes {person}
+warmly {person}
+exciting project opportunity
+request for your services
+quick question for you
+my name is {person}
+sorry for the late reply
+it was nice meeting you last week
+{person} gave me your contact
+I know you're busy
+any help is appreciated
+thanks so much
+god bless
+see you
+take care
+new york ny 10001
+phone •••••••
+ok bye
+let me give you some background
+the details are below
+in terms of specifics
+as for the scope of work
+I hope we can work together
+your profile looks like a good match

@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import { check } from "../../training/check.ts";
+import { analyse } from "./analyse.ts";
+import { learn, mergeLessons, NO_LESSONS, topicOdds } from "./brain.ts";
+import { isBriefCode, packDraft, packLessons, unpackDraft, unpackLessons } from "./code.ts";
+import { lessonsFrom } from "./learn.ts";
+import { loadWeights } from "./own.ts";
+import { applyReply, confirmPlain, matchReply, movePoint, outgoing, relabel, setLenient, setType, unused } from "./review.ts";
+import { TOPIC_IDS } from "./topics.ts";
+import type { Draft } from "./types.ts";
+
+const weights = await loadWeights();
+const fresh = { weights, lessons: NO_LESSONS };
+const MESSAGE = "Hi, I run a small bakery in Pune. We need a website with our menu, a gallery and a contact page. Customers should be able to order cakes online. Maybe a blog. Budget is ₹30,000. We need it by 5 March. Call me on 98765 43210";
+const of = (d: Draft, slot: string) => d.points.filter((p) => p.slot === slot);
+
+test("it reads a message without a key or a server", async () => {
+  const d = await analyse(MESSAGE);
+  assert.deepEqual([d.engine, d.type, d.dropped], ["own", "website", 0]);
+  assert.deepEqual(["budget", "deadline", "pages"].map((s) => of(d, s)[0]?.status), ["confirmed", "confirmed", "confirmed"]);
+  assert.ok(d.points.every((p) => p.quotes.every((q) => MESSAGE.includes(q))));
+  assert.equal(d.points.find((p) => p.quotes.some((q) => /blog/.test(q)))!.status, "unclear");
+  assert.deepEqual(unused(d), []);
+  assert.ok(d.guide!.plan.some((s) => s.tasks.some((t) => t.startsWith("Ordering"))) && d.gaps!.some((g) => g.label === "Delivery and pickup"));
+  assert.ok(!JSON.stringify(d.guide).includes("98765"));
+});
+
+test("open wording is never confirmed, and lenient accepts only an approximate figure", async () => {
+  const d = await analyse("Need a clean website. Budget around ₹30,000. Maybe online payment later. We need it ASAP. Can you do 5 pages?");
+  for (const word of ["clean", "around", "Maybe", "ASAP", "5 pages"]) assert.ok(d.points.filter((p) => p.quotes.some((q) => q.includes(word))).every((p) => p.status === "unclear"), word);
+  assert.deepEqual(setLenient(d, true).points.filter((p) => p.approx && p.status === "confirmed").map((p) => p.value), ["around ₹30,000"]);
+  const two = await analyse("Need a website. The budget is ₹20,000. Our total budget is ₹45,000.");
+  assert.ok(of(two, "budget").every((p) => p.status === "unclear" && /also write/.test(p.reason!)));
+});
+
+test("the freelancer's own lines are never evidence", async () => {
+  const d = await analyse("Client: need a website for my shop\nMe: 5 pages for ₹20,000?\nClient: yes, we need it by 5 March");
+  assert.ok(!d.points.some((p) => p.quotes.some((q) => /20,000|5 pages/.test(q))));
+  assert.equal(of(d, "deadline").length, 1);
+});
+
+test("odd input does not break it", async () => {
+  for (const t of ["?", "😀😀", "नमस्ते, मुझे वेबसाइट चाहिए", "a ".repeat(7000), "site,".repeat(2500), "1. 2. 3."]) assert.equal((await analyse(t)).dropped, 0, t.slice(0, 20));
+});
+
+test("moving a point teaches it, and the next reading gets it right", async () => {
+  const said = "Everything must go through the pooja dates of the mandir";
+  const guess = TOPIC_IDS[topicOdds(said, fresh).indexOf(Math.max(...topicOdds(said, fresh)))];
+  assert.notEqual(guess, "deadline");
+  const d = await analyse(said);
+  const moved = movePoint(d, d.points[0], "deadline");
+  const taught = lessonsFrom(d, moved);
+  assert.deepEqual(taught.map((l) => l.topic), ["deadline"]);
+  const lessons = taught.reduce((l, t) => learn(t, { weights, lessons: l }), NO_LESSONS);
+  assert.equal(of(await analyse(said, { lessons }), "deadline").length, 1);
+  const near = "all of it must go through the pooja dates", at = TOPIC_IDS.indexOf("deadline");
+  assert.ok(topicOdds(near, { weights, lessons })[at] > topicOdds(near, fresh)[at] + 0.2, "similar wording improves too");
+  assert.ok(!/mandir|pooja/.test(JSON.stringify(lessons)), "no client text is kept");
+});
+
+test("what teaches and what does not", async () => {
+  const d = await analyse(MESSAGE);
+  assert.deepEqual(lessonsFrom(d, setLenient(d, true)), []);
+  assert.deepEqual(lessonsFrom(d, confirmPlain(d)).length, d.points.filter((p) => p.plain).length);
+  assert.ok(lessonsFrom(d, setType(d, "mobile")).every((l) => l.type === "mobile"));
+  const maybe = d.points.find((p) => p.quotes.some((q) => /Maybe/.test(q)))!;
+  assert.ok(lessonsFrom(d, relabel(d, maybe, "confirmed")).every((l) => l.firm === undefined), "a hedge stays a hedge");
+  const list = outgoing(d), n = list.findIndex((q) => q.slot === "domain") + 1;
+  if (n) assert.deepEqual(lessonsFrom(d, applyReply(d, matchReply(`${n}. we bought it on GoDaddy last year`, list).matches)).map((l) => l.topic), ["domain"]);
+  assert.deepEqual(lessonsFrom(d, await analyse("Another message")), []);
+});
+
+test("two hundred corrections, some of them wrong, do not undo the training", () => {
+  const before = check("tune", fresh);
+  let lessons = NO_LESSONS;
+  for (let i = 0; i < 200; i++) lessons = learn({ text: `special wording number ${i} about the zari work of shop ${i % 17}`, topic: TOPIC_IDS[(i * 7) % 12] }, { weights, lessons });
+  const after = check("tune", { weights, lessons });
+  assert.ok(after.right >= before.right - before.total * 0.05, `${before.right} to ${after.right}`);
+});
+
+test("it has not got worse at the messages used while building it", () => {
+  const s = check("tune", fresh);
+  assert.ok(s.right / s.total > 0.85 && s.types / s.messages > 0.85, JSON.stringify(s));
+});
+
+test("a brief survives the trip through a code", async () => {
+  const d = await analyse(MESSAGE);
+  const code = await packDraft(d, false);
+  assert.ok(isBriefCode(code) && isBriefCode(`https://x.app/workspace#${code}`) && !isBriefCode(MESSAGE));
+  const back = await unpackDraft(` https://x.app/workspace#${code.slice(0, 60)}\n${code.slice(60)} `);
+  assert.deepEqual(JSON.parse(JSON.stringify(back)), JSON.parse(JSON.stringify(d)));
+  const hidden = await unpackDraft(await packDraft(d, true));
+  assert.ok(!JSON.stringify(hidden).includes("98765") && hidden!.points.length === d.points.length);
+});
+
+test("a damaged or forged code cannot pass as the client's words", async () => {
+  const d = await analyse(MESSAGE);
+  const code = await packDraft(d, false);
+  for (const bad of ["BR1.", "BR1.aaaaaaaaaaaaaaaaaaaaaaaaaaaa", code.slice(0, 200), await packDraft({ ...d, type: "x" } as never, false), await packDraft({ ...d, text: "a".repeat(2_500_000) }, false)]) assert.equal(await unpackDraft(bad), null);
+  const budget = of(d, "budget")[0];
+  const forge = async (p: object) => (await unpackDraft(await packDraft({ ...d, points: [{ ...budget, ...p }] }, false)))!;
+  assert.deepEqual((await forge({ quotes: ["₹90,000"], value: "₹90,000" })).points.map((p) => [p.value, p.quotes]), [[budget.quotes[0], budget.quotes]]);
+  assert.equal((await forge({ spans: [{ start: 9000, end: 9010 }] })).points.length, 0);
+  assert.equal((await forge({ source: "you", status: "confirmed" })).points.length, 0);
+});
+
+test("lessons travel as a code, and nonsense is refused", async () => {
+  const one = learn({ text: "our guruji will bless the launch", topic: "revisions" }, fresh);
+  assert.deepEqual(await unpackLessons(await packLessons(one)), one);
+  assert.equal(mergeLessons(one, one).count, 2);
+  assert.equal(await unpackLessons(await packLessons({ count: 1, change: { 99999999: 1 } })), null);
+  assert.equal(await unpackLessons("hello"), null);
+});
