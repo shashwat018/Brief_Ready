@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The frontend app in frontend/ has its own config and checks.
+    "frontend/**",
   ]),
 ]);
 

@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  /* BriefReady theme: Pearl and Powder Blue. The token names are from the old sage theme; the roles are unchanged. */
+  /* Surfaces: beige is the page, band the alternate section, linen the card, haze the baby blue for highlights, selected and hover */
+  --color-beige: #f8fafc;       /* --br-pearl */
+  --color-band: #e8f1f8;        /* --br-mist */
+  --color-mist: #e8f1f8;        /* --br-mist */
+  --color-linen: #ffffff;
+  --color-haze: #c9dfef;        /* --br-baby */
+  --color-line: #d8e0e8;        /* --br-silver */
+  --color-rule: #a9cbe8;        /* --br-powder */
+  /* Brand. Fern is the slate blue for fills (white text on it is 6.7:1). Sea is the stronger steel for links, focus and active marks.
+     Sage and bark are powder blue, steel the illustration blue: decoration only, never text. */
+  --color-fern: #315f89;        /* --br-slate */
+  --color-fern-hover: #254c70;  /* --br-slate-hover */
+  --color-fern-deep: #1f4262;   /* the lip under slate buttons */
+  --color-sea: #3f76a3;         /* --br-steel-strong, 4.6:1 on pearl */
+  --color-steel: #6e99be;       /* --br-steel */
+  --color-ink: #1b2f45;         /* --br-ink */
+  --color-sage: #a9cbe8;        /* --br-powder */
+  --color-bark: #a9cbe8;        /* --br-powder */
+  /* Text */
+  --color-forest: #1b2f45;      /* --br-ink */
+  --color-olive: #52667a;       /* --br-muted */
+  --color-disabled: #b9c7d4;
+  /* Labels: icon + word + colour, never colour alone. Plum is the freelancer's own additions. */
+  --color-leaf: #1d6b45;        /* --br-confirmed-fg */
+  --color-leaf-bg: #e8f4ee;
+  --color-leaf-line: #2e9e6b;
+  --color-leaf-hl: rgb(46 158 107 / 0.18);
+  --color-ochre: #8a5a00;       /* --br-unclear-fg */
+  --color-ochre-bg: #fdf3e1;
+  --color-ochre-line: #e0a21b;
+  --color-ochre-hl: rgb(224 162 27 / 0.25);
+  --color-brick: #a8261c;       /* --br-missing-fg, also errors */
+  --color-brick-bg: #fbeceb;
+  --color-plum: #3f76a3;
+
+  --radius-card: 0.625rem;
+
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-quote: var(--font-newsreader), Georgia, serif;
+  --font-title: var(--font-italiana), var(--font-sans);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { color-scheme: light; scrollbar-gutter: stable; background: var(--color-beige); scroll-padding-top: 6rem; }
+  body { color: var(--color-forest); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { color: var(--color-ink); text-wrap: balance; letter-spacing: -0.025em; line-height: 1.08; font-weight: 600; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-sea); outline-offset: 3px; }
+  ::selection { background: var(--color-haze); color: var(--color-ink); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+}
+
+@layer components {
+  /* Main headings. The stroke keeps the hairlines visible. */
+  .title { font-family: var(--font-title); font-weight: 400; letter-spacing: -0.01em; word-spacing: -0.07em; -webkit-text-stroke: 0.007em currentColor; }
+
+  /* The client's voice. Never used for anything BriefReady says. */
+  .said { font-family: var(--font-quote); font-style: italic; font-optical-sizing: auto; font-weight: 400; letter-spacing: -0.015em; word-spacing: 0; -webkit-text-stroke: 0; }
+
+  /* A key you push: a lit top edge, a thick lip underneath, and it sinks into the lip when pressed */
+  .btn { --sink: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.35rem; border-radius: 0.65rem; font-weight: 600; white-space: nowrap; background: var(--face); box-shadow: inset 0 3px 4px -1px var(--shine), inset 0 0 7px 1px var(--rim), 0 var(--sink) 0 var(--lip), 0 calc(var(--sink) + 5px) 12px -2px rgb(27 47 69 / 0.25); transition: translate 0.12s, box-shadow 0.12s, background-color 0.2s; }
+  .btn:active:not(:disabled) { --sink: 1px; translate: 0 4px; }
+  .btn-sage { --face: var(--color-fern); --lip: var(--color-fern-deep); --shine: rgb(201 223 239 / 0.45); --rim: rgb(201 223 239 / 0.2); color: #ffffff; text-shadow: 0 1px 2px rgb(27 47 69 / 0.45); }
+  .btn-sage:hover:not(:disabled) { --face: var(--color-fern-hover); }
+  .btn-sage:disabled { --face: var(--color-disabled); --lip: #95a8bb; color: var(--color-ink); text-shadow: none; }
+  .btn-beige { --face: var(--color-linen); --lip: var(--color-line); --shine: rgb(255 255 255 / 0.95); --rim: rgb(255 255 255 / 0.7); color: var(--color-ink); }
+  .btn-beige:hover:not(:disabled) { --face: var(--color-haze); }
+  .btn-beige:disabled { color: var(--color-olive); opacity: 0.75; }
+
+  .act { min-height: 2rem; color: var(--color-olive); font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; transition: color 0.15s; }
+  .act:hover { color: var(--color-forest); text-decoration-color: currentColor; }
+  .act:disabled { opacity: 0.5; }
+
+  .field { width: 100%; background: var(--color-linen); border: 1px solid #8ea4b9; border-radius: 0.5rem; padding: 0.65rem 0.85rem; color: var(--color-forest); }
+  .field::placeholder { color: var(--color-olive); opacity: 1; }
+  .inline-field { display: block; width: 100%; resize: none; field-sizing: content; background: transparent; border-bottom: 1px dashed transparent; padding: 0.1rem 0; }
+  .inline-field:hover { border-color: var(--color-sage); }
+  .inline-field:focus { outline: none; border-bottom: 1px solid var(--color-sea); }
+
+  /* A flat ground for the big sections; panels that hold the client's text sit on the raised surface */
+  .lit { position: relative; isolation: isolate; overflow: hidden; background: var(--color-beige); }
+  .lit-text { background: var(--color-linen); }
+  /* Pearl sheen, used sparingly: a glow on the first screen and a hairline round the brief */
+  .pearl-glow { background: radial-gradient(60% 50% at 20% 0%, rgb(169 203 232 / 0.3), transparent 70%), radial-gradient(50% 45% at 90% 10%, rgb(216 224 232 / 0.45), transparent 70%), var(--color-beige); }
+  .sheet { border: 1px solid transparent; border-radius: var(--radius-card); background-image: linear-gradient(var(--color-linen), var(--color-linen)), linear-gradient(135deg, #e8f1f8 0%, #f8fafc 50%, #d8e0e8 100%); background-origin: border-box; background-clip: padding-box, border-box; }
+
+  /* Clear over the hero. Once the hero has scrolled away, the page fades and blurs as it passes under the header. */
+  .veil::before { content: ""; position: absolute; inset: 0 0 -1.25rem; z-index: -1; pointer-events: none; opacity: 0; background: rgb(248 250 252 / 0.85); backdrop-filter: blur(14px); mask-image: linear-gradient(#000 70%, transparent); }
+  @supports (animation-timeline: scroll()) { .veil::before { animation: veil linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; } }
+
+
+  /* Highlights: the line style carries the label, colour only supports it */
+  .mark { padding-block: 0.04em; border-radius: 2px; cursor: pointer; text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-decoration-skip-ink: none; transition: background-color 0.15s, color 0.15s; }
+  .mark[data-status="confirmed"] { --tone: var(--color-leaf-line); --hl: var(--color-leaf-hl); text-decoration-style: solid; }
+  .mark[data-status="unclear"] { --tone: var(--color-ochre-line); --hl: var(--color-ochre-hl); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+  .mark { text-decoration-color: var(--tone); }
+  .mark[data-on="true"] { background: var(--hl); color: var(--color-forest); }
+
+  /* The freelancer's side of a chat. Not the client's voice, so not in the serif. */
+  .mine { font-family: var(--font-sans); font-style: normal; font-size: 0.95rem; letter-spacing: 0; color: var(--color-olive); border-left: 1px dashed var(--color-rule); padding-left: 0.75rem; display: block; margin-block: 0.4rem; line-height: 1.5; }
+
+  .drawer { position: fixed; inset: 0 0 0 auto; width: min(34rem, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; background: var(--color-linen); color: var(--color-forest); border-left: 1px solid var(--color-line); overflow-y: auto; overscroll-behavior: contain; animation: drawer 0.35s var(--ease-out); }
+  .drawer::backdrop { background: rgb(27 47 69 / 0.4); }
+
+  .point { border-left: 2px solid transparent; transition: background-color 0.15s, border-color 0.15s; }
+  .point[data-on="true"] { background: var(--color-haze); border-color: var(--color-fern); }
+}
+
+/* The workflow tree. --reach is the gap a branch crosses between trunk and card, --tip is how far the trunk has grown. */
+.tree { --reach: 1.5rem; --stem: 0.5rem; --swing: -1; position: relative; }
+.trunk, .trunk::before, .trunk::after { position: absolute; left: var(--stem); translate: -50%; }
+.trunk { inset-block: 0; width: 1px; background: linear-gradient(var(--color-line) 92%, transparent); }
+.trunk::before { content: ""; left: 50%; top: 0; width: 10px; height: var(--tip, 100%); background: linear-gradient(var(--color-bark), var(--color-fern)); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); transition: height 0.35s var(--ease-out); }
+.trunk::after { content: ""; left: 50%; top: var(--tip, 100%); width: 11px; height: 11px; margin-top: -6px; background: var(--color-fern); rotate: 45deg; box-shadow: 0 0 0 6px rgb(169 203 232 / 0.45), 0 0 26px 10px rgb(169 203 232 / 0.45); transition: top 0.35s var(--ease-out); }
+.limb { position: relative; display: grid; gap: 2.25rem; padding: 2.25rem 0 1.5rem calc(var(--stem) + var(--reach)); }
+.twigs { display: grid; align-content: start; gap: 1.5rem; }
+[data-bud] { position: relative; }
+.branch { position: absolute; right: 100%; top: -2.25rem; width: var(--reach); height: 4.5rem; overflow: visible; scale: -1 1; fill: var(--color-sage); clip-path: inset(-4px -4px -4px 0); transition: clip-path 0.45s var(--ease-out); }
+.leaf { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-linen); transform-origin: 0 2.25rem; transition: transform 0.7s var(--ease-out) 0.2s, opacity 0.4s 0.2s; }
+.step > .leaf { border-color: var(--color-haze); background: var(--color-mist); }
+.tree[data-growing] [data-bud=""] .branch { clip-path: inset(-4px -20px -4px calc(100% + 20px)); }
+.tree[data-growing] [data-bud=""] .leaf { opacity: 0; transform: perspective(900px) rotateY(calc(var(--swing) * 62deg)) scale(0.9); }
+@media (min-width: 48rem) {
+  .tree { --reach: 4.5rem; --stem: 50%; }
+  .limb { grid-template-columns: 1fr 1fr; column-gap: calc(2 * var(--reach)); padding: 2.5rem 0; }
+  .twigs { padding-top: 5.5rem; }
+  .limb[data-side="right"] > .step { order: 2; }
+  /* Whatever stands left of the trunk mirrors its branch, its light and the way it opens */
+  .limb[data-side="left"] > .step, .limb[data-side="right"] > .twigs { --swing: 1; }
+  .limb[data-side="left"] > .step > .branch, .limb[data-side="right"] > .twigs .branch { right: auto; left: 100%; scale: 1 1; }
+  .limb[data-side="left"] > .step > .leaf, .limb[data-side="right"] > .twigs .leaf { transform-origin: 100% 2.25rem; }
+}
+
+/* Glass cards that stop one above the other. --rest is where the first one stops, --step the room each one takes, --hold how long the full stack stays. */
+.promises { --step: 7rem; --rest: calc(100svh - 29.5rem); --gap: 20svh; --hold: 30svh; padding-top: 6rem; padding-bottom: calc(100svh - var(--rest) - 4 * var(--step)); }
+.promises-title { padding-bottom: 45svh; }
+.promises dl { display: flex; flex-direction: column; }
+/* Real height, not margin: sticky cards can only travel through space that is inside the list */
+.promises dl::after { content: ""; height: var(--hold); }
+.promise { position: sticky; top: calc(var(--rest) + var(--i) * var(--step)); min-height: calc(var(--step) - 0.5rem); padding: 0.85rem 1.1rem; margin-bottom: calc((3 - var(--i)) * var(--step)); border: 1px solid var(--color-line); border-top-color: rgb(255 255 255 / 0.95); border-radius: var(--radius-card); background: rgb(255 255 255 / 0.78); box-shadow: 0 10px 24px -14px rgb(27 47 69 / 0.2); backdrop-filter: blur(7px) saturate(1.3); }
+/* Takes back the room the card above keeps free, so every gap is the same and the stack leaves as one */
+.promise + .promise { margin-top: calc(var(--gap) - (4 - var(--i)) * var(--step)); }
+@media (min-width: 48rem) {
+  .promises { --step: 8.75rem; --rest: max(5.5rem, calc(50svh - 16rem)); display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; padding-top: 24svh; }
+  .promises-title { position: sticky; top: var(--rest); height: calc(4 * var(--step)); padding: 0; }
+  .promise { padding: 1.4rem 1.6rem; }
+}
+/* Too short for the whole stack: a plain list */
+@media (max-height: 39rem) {
+  .promise, .promise + .promise { position: relative; top: 0; margin-block: 0 0.75rem; }
+  .promises { padding-bottom: 6rem; }
+  .promises dl::after { content: none; }
+  @media (max-width: 47.99rem) { .promises-logo { display: none; } .promises-title { padding-bottom: 2.5rem; } }
+}
+
+@keyframes veil { to { opacity: 1; } }
+@keyframes drawer { from { transform: translateX(100%); } }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* Hero: one entrance, on load */
+@keyframes rise { from { transform: translateY(108%); } }
+@keyframes appear { from { opacity: 0; } }
+.rise { display: block; overflow: hidden; padding: 0.08em 0.15em 0.14em; margin: -0.08em -0.15em -0.14em; }
+.rise > span { display: block; animation: rise 1s var(--ease-out) 0.15s backwards; }
+.rise + .rise > span { animation-delay: 0.27s; }
+.appear { animation: appear 0.9s ease 0.7s backwards; }
+
+@keyframes slide { to { transform: translateX(-50%); } }
+.phrases { width: max-content; animation: slide 60s linear infinite; }
+.phrases[data-paused="true"] { animation-play-state: paused; }
+
+/* Page wipe: highlighter strokes across the page */
+@keyframes stroke-in { from { transform: scaleX(0); } }
+@keyframes stroke-out { to { transform: scaleX(0); } }
+.wipe { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: repeat(7, 1fr); }
+.wipe > div { position: relative; margin-bottom: -1px; }
+.wipe > div > i { position: absolute; inset: 0; background: var(--color-fern); transform-origin: left; animation: stroke-in 0.42s cubic-bezier(0.65, 0, 0.2, 1) var(--d) both; }
+.wipe > div > i + i { background: var(--color-beige); animation-delay: calc(var(--d) + 0.13s); }
+.wipe[data-phase="reveal"] > div > i { transform-origin: right; animation-name: stroke-out; animation-delay: calc(var(--d) + 0.13s); }
+.wipe[data-phase="reveal"] > div > i + i { animation-delay: var(--d); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
