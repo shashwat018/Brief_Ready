@@ -98,7 +98,7 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
 
 interface ResultProps {
   draft: Draft; update: Update; notify: Notify; terms: string; packages: Package[]; style: Style; setStyle: (s: Style) => void;
-  onSetup: () => void; send: () => void; share: () => void; onDetails: () => void; onChange: () => void; shown: (s: string) => string; writer: Writer;
+  onSetup: () => void; send: () => void; sendWith: React.ReactNode; share: () => void; onDetails: () => void; onChange: () => void; shown: (s: string) => string; writer: Writer;
 }
 
 /** The built-in report is there at once. This says when the AI is writing a better one, and what happened if it could not. */
@@ -125,7 +125,7 @@ const Short = ({ title, items }: { title: string; items: string[] }) => items.le
 /** Open points on the report before the rest is folded away */
 const SHOWN = 8;
 
-export function Result({ draft, update, notify, terms, packages, style, setStyle, onSetup, send, share, onDetails, onChange, shown, writer }: ResultProps) {
+export function Result({ draft, update, notify, terms, packages, style, setStyle, onSetup, send, sendWith, share, onDetails, onChange, shown, writer }: ResultProps) {
   const { settled, total } = readiness(draft);
   const sections = brief(draft);
   const open = sections.flatMap((s) => s.open);
@@ -168,6 +168,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
             <h2 className="flex items-center gap-2.5 text-2xl"><StatusIcon status="missing" className="size-5" />Still open</h2>
             {asking > 0 && <button type="button" className="btn btn-beige" onClick={send}>Copy {asking} {asking === 1 ? "question" : "questions"} for the client</button>}
           </div>
+          {sendWith}
           <ul className="mt-4 grid gap-x-10 border-t border-line sm:grid-cols-2">
             {ranked.slice(0, SHOWN).map(row)}
           </ul>

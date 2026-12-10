@@ -109,20 +109,18 @@
   .point[data-on="true"] { background: var(--color-haze); border-color: var(--color-fern); }
 }
 
-/* The workflow tree. --reach is the gap a branch crosses between trunk and card, --tip is how far the trunk has grown. */
+/* The workflow tree. --reach is the gap a branch crosses between trunk and card, --tip is how far the trunk has grown, --open how far a branch and its card have, from 0 to 1. */
 .tree { --reach: 1.5rem; --stem: 0.5rem; --swing: -1; position: relative; }
 .trunk, .trunk::before, .trunk::after { position: absolute; left: var(--stem); translate: -50%; }
 .trunk { inset-block: 0; width: 1px; background: linear-gradient(var(--color-line) 92%, transparent); }
-.trunk::before { content: ""; left: 50%; top: 0; width: 10px; height: var(--tip, 100%); background: linear-gradient(var(--color-bark), var(--color-fern)); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); transition: height 0.35s var(--ease-out); }
-.trunk::after { content: ""; left: 50%; top: var(--tip, 100%); width: 11px; height: 11px; margin-top: -6px; background: var(--color-fern); rotate: 45deg; box-shadow: 0 0 0 6px rgb(169 203 232 / 0.45), 0 0 26px 10px rgb(169 203 232 / 0.45); transition: top 0.35s var(--ease-out); }
+.trunk::before { content: ""; left: 50%; top: 0; width: 10px; height: var(--tip, 100%); background: linear-gradient(var(--color-bark), var(--color-fern)); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); }
+.trunk::after { content: ""; left: 50%; top: var(--tip, 100%); width: 11px; height: 11px; margin-top: -6px; background: var(--color-fern); rotate: 45deg; box-shadow: 0 0 0 6px rgb(169 203 232 / 0.45), 0 0 26px 10px rgb(169 203 232 / 0.45); }
 .limb { position: relative; display: grid; gap: 2.25rem; padding: 2.25rem 0 1.5rem calc(var(--stem) + var(--reach)); }
 .twigs { display: grid; align-content: start; gap: 1.5rem; }
 [data-bud] { position: relative; }
-.branch { position: absolute; right: 100%; top: -2.25rem; width: var(--reach); height: 4.5rem; overflow: visible; scale: -1 1; fill: var(--color-sage); clip-path: inset(-4px -4px -4px 0); transition: clip-path 0.45s var(--ease-out); }
-.leaf { border: 1px solid var(--color-line); border-radius: 0.75rem; background: var(--color-linen); transform-origin: 0 2.25rem; transition: transform 0.7s var(--ease-out) 0.2s, opacity 0.4s 0.2s; }
+.branch { position: absolute; right: 100%; top: -2.25rem; width: var(--reach); height: 4.5rem; overflow: visible; scale: -1 1; fill: var(--color-sage); --shut: calc(1 - min(1, var(--open, 1) * 2.5)); clip-path: inset(-4px calc(-4px - 16px * var(--shut)) -4px calc((100% + 20px) * var(--shut))); }
+.leaf { border: 1px solid var(--color-line); border-radius: 0.75rem; background: var(--color-linen); transform-origin: 0 2.25rem; --shut: calc(1 - max(0, var(--open, 1) - 0.2) / 0.8); opacity: calc((1 - var(--shut)) * 2.5); transform: perspective(900px) rotateY(calc(var(--swing) * 62deg * var(--shut))) scale(calc(1 - 0.1 * var(--shut))); }
 .step > .leaf { border-color: var(--color-haze); background: linear-gradient(90deg, var(--color-haze), var(--color-mist) 45%, var(--color-beige)); }
-.tree[data-growing] [data-bud=""] .branch { clip-path: inset(-4px -20px -4px calc(100% + 20px)); }
-.tree[data-growing] [data-bud=""] .leaf { opacity: 0; transform: perspective(900px) rotateY(calc(var(--swing) * 62deg)) scale(0.9); }
 @media (min-width: 48rem) {
   .tree { --reach: 4.5rem; --stem: 50%; }
   .limb { grid-template-columns: 1fr 1fr; column-gap: calc(2 * var(--reach)); padding: 2.5rem 0; }

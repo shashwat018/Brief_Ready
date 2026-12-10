@@ -16,5 +16,5 @@ export default defineConfig({
     { name: "phone", use: { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true } },
   ],
   // No key, so the tests cost nothing and also show that the site works when the AI does not.
-  webServer: { command: "npm run start -- -p 3105", url: "http://localhost:3105", env: { GROQ_API_KEY: "", ANTHROPIC_API_KEY: "", OLLAMA_MODEL: "", READS_PER_HOUR: "9999" } },
+  webServer: { command: "npm run start -- -p 3105", url: "http://localhost:3105", env: { GROQ_API_KEY: "", GEMINI_API_KEY: "", ANTHROPIC_API_KEY: "", OLLAMA_MODEL: "", READS_PER_HOUR: "9999" } },
 });

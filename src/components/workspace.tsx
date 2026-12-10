@@ -19,6 +19,7 @@ import { copy } from "./copy";
 import { Logo } from "./marks";
 import { WipeLink } from "./page-wipe";
 import { RequestText } from "./request-text";
+import { SendWith } from "./send-with";
 import { Setup } from "./setup";
 import { Result, Steps, Writing } from "./steps";
 import { BriefTab } from "./tab-brief";
@@ -182,14 +183,19 @@ export function Workspace({ sample }: { sample: string | null }) {
   const openSetup = () => { setToast(null); setSetup(true); };
   const shown = (s: string) => (hide ? mask(s) : s);
   const offers = packages.filter((p) => p.name.trim() || p.summary.trim());
-  const send = async () => {
+  const asking = () => {
     const list = outgoing(draft!);
     const offered = draft!.offer ? offers : [];
-    if (!(await copy(questionsText(list, style, offered), COPIED, notify))) return;
     // Remember the numbering the client will see, so later edits cannot shift their answers.
-    update({ ...draft!, sent: list, offered });
+    return { text: questionsText(list, style, offered), onSent: () => update({ ...draft!, sent: list, offered }) };
+  };
+  const send = async () => {
+    const { text, onSent } = asking();
+    if (!(await copy(text, COPIED, notify))) return;
+    onSent();
     notify(COPIED);
   };
+  const sendWith = draft?.questions.some((q) => q.on) && <SendWith {...asking()} subject="Questions about your project" notify={notify} className="mt-4" />;
   const share = async () => {
     const link = `${location.origin}/workspace#${await packDraft(draft!, hide)}`;
     await copy(link, "Link copied. It holds the whole brief, so anyone who has it can read it.", notify);
@@ -258,7 +264,7 @@ export function Workspace({ sample }: { sample: string | null }) {
 
       {!draft ? <Composer onOpen={open} lessons={lessons} /> : !details ? (
         <Steps draft={draft} save={setDraft} turn={turn} onType={changeType} kept={!example} shown={shown}>
-          <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
+          <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} sendWith={sendWith} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
         </Steps>
       ) : (
         <main className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
@@ -318,7 +324,7 @@ export function Workspace({ sample }: { sample: string | null }) {
               {tab === "Brief" && <BriefTab share={share} draft={draft} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
               {/^(?:Plan|Reply)$/.test(tab) && ON_SERVER && <div className="mb-7 max-w-4xl"><Writing writer={writer} /></div>}
               {tab === "Plan" && guide && <PlanTab share={share} draft={draft} guide={guide} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
-              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} onSetup={openSetup} shown={shown} />}
+              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} sendWith={sendWith} onSetup={openSetup} shown={shown} />}
               {tab === "Reply" && <ReplyTab draft={draft} update={update} notify={notify} packages={offers} terms={terms} style={style} setStyle={setStyle} onSetup={openSetup} shown={shown} />}
             </div>
           </section>
@@ -483,7 +489,7 @@ function Composer({ onOpen, lessons }: { onOpen: (d: Draft, packed?: boolean) =>
             {SAMPLES.map((s) => <button key={s.id} type="button" disabled={busy} onClick={() => run(s.text)} className="btn btn-beige">{s.name}</button>)}
           </div>
         </div>
-        <p className="mt-8 text-sm text-forest/85">{ON_SERVER ? "Phone numbers, emails and links are hidden before the message goes to an AI model. BriefReady keeps no copy." : "BriefReady's own model reads the message here in your browser, so it is not sent anywhere."} Your draft is saved only in this browser, and you can delete it at any time. Got a brief link or code? Paste it above to open it.</p>
+        <p className="mt-8 text-sm text-forest/85">{ON_SERVER ? "Phone numbers, emails and links are hidden before the message goes to an AI model. BriefReady keeps no copy." + (process.env.GOOGLE_STEPS_IN ? " When our first AI is busy, Google’s Gemini steps in, and Google may use that text to improve its products. Leave out anything confidential." : "") : "BriefReady's own model reads the message here in your browser, so it is not sent anywhere."} Your draft is saved only in this browser, and you can delete it at any time. Got a brief link or code? Paste it above to open it.</p>
       </form>
     </main>
   );

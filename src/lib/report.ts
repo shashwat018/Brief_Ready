@@ -141,5 +141,5 @@ export function freeWork(d: Draft) {
   const report = freshReport(d);
   if (!report?.proof) return "";
   const did = [d.engine === "own" && report.guide.summary && "wrote the summary", report.used.length && "chose the advice at the end"].filter(Boolean).join(" and ");
-  return `An open AI model ${did}, checked against the client’s words. BriefReady wrote the rest.`;
+  return `An AI model ${did}, checked against the client’s words. BriefReady wrote the rest.`;
 }

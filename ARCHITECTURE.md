@@ -58,6 +58,8 @@ Answers are matched by their number, by a plainly named package, or by "Looks go
 | The AI only writes a summary and picks notes | Both can be checked against the client's words. In our tests a small model added a city and a wrong deadline | The plan and the reply are less tailored |
 | Drop a sentence rather than repair it | A missing sentence does no harm, an invented one does | True sentences in other words are sometimes left out |
 | Groq with a second model | Each model has its own limit per minute. The second steps in when the first is busy or fails | Two short summaries may differ in style |
+| Gemini last, and only with its own key | A third free limit for busy moments | On the free plan Google may use the text, so the site says so |
+| Links that open WhatsApp or email, no sending service | The freelancer reads the text and presses Send. No account or contact list is needed | A text too long for a link has to be pasted |
 | Built-in report first, AI after | Nobody waits for the AI, and the demo works offline | The text can change a few seconds after Finish |
 | Search with BM25, no vector database | Only 94 notes, no extra service | Finds words, not meanings |
 | No database | Nothing to leak, nothing to pay for | No sync between devices, except by brief link |
@@ -66,7 +68,7 @@ Answers are matched by their number, by a plainly named package, or by "Looks go
 
 | Proposed | Built | Why |
 |---|---|---|
-| Gemini Flash | Our own reader, and GPT-OSS through Groq | It works without a key and cannot run out during a demo |
+| Gemini Flash | Our own reader, GPT-OSS through Groq, and Gemini 3.5 Flash-Lite when Groq is busy | It works without a key and cannot run out during a demo |
 | No model training | A small reader trained on our own phrases | It made the version without a key possible |
 | A paid AI plan for privacy | Groq's free plan, with personal data hidden first | Cost. Zero Data Retention has to be switched on in the account |
 | 50 labelled requests, 30 of them real | 39, none confirmed as real | Still to do |

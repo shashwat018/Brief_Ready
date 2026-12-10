@@ -7,6 +7,7 @@ import { packCode, packLine, type Style } from "@/lib/review";
 import type { Draft, Package } from "@/lib/types";
 import { Segmented } from "./controls";
 import { copy } from "./copy";
+import { SendWith } from "./send-with";
 import { STYLES } from "./tab-questions";
 import type { Notify, Update } from "./workspace";
 
@@ -20,10 +21,13 @@ export function ReplyTab({ draft, update, notify, packages, terms, style, setSty
   const edited = draft.letter !== undefined;
   const text = letterOf(draft, style, terms, packages);
   const rewrite = (change: Partial<Draft> = {}) => update({ ...draft, ...change, letter: undefined }, edited ? "Reply written again" : undefined);
+  // So that "Package B" in the client's answer is understood.
+  const onSent = () => { if (price === "all" || /^\d$/.test(price)) update({ ...draft, offered: packages }); };
   const send = async () => {
-    if (!(await copy(text, "Reply copied. Read it once more before you send it.", notify))) return;
-    // So that "Package B" in the client's answer is understood.
-    if (price === "all" || /^\d$/.test(price)) { update({ ...draft, offered: packages }); notify("Reply copied. Read it once more before you send it."); }
+    const done = "Reply copied. Read it once more before you send it.";
+    if (!(await copy(text, done, notify))) return;
+    onSent();
+    notify(done);
   };
 
   return (
@@ -58,6 +62,7 @@ export function ReplyTab({ draft, update, notify, packages, terms, style, setSty
         value={text} rows={18} aria-label="Your reply to the client" onChange={(e) => update({ ...draft, letter: e.target.value })}
         className="field mt-6 resize-y !p-5 leading-relaxed [field-sizing:content]"
       />
+      <SendWith text={text} subject="Your project" notify={notify} onSent={onSent} className="mt-4" />
       {edited && (
         <p className="mt-2 flex flex-wrap items-baseline gap-x-5 text-olive">
           You changed this text, so it no longer follows the brief.

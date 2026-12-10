@@ -5,10 +5,10 @@ import { clamp, END, mountLogo, Still, useReducedMotion } from "./logo-model";
 
 // A site that uses a large model on its server cannot make the second promise.
 const READS = process.env.NEXT_PUBLIC_READER === "server"
-  ? ["Personal details are hidden first", "Emails, phone numbers and links are masked before any text goes to the AI. Names and the rest of the message do reach it."]
+  ? ["Personal details are hidden first", "Emails, phone numbers and links are masked before any text goes to the AI. Names and the rest of the message do reach it." + (process.env.GOOGLE_STEPS_IN ? " Google may keep what its AI reads." : "")]
   : ["The message is read on your device", "BriefReady has its own small model inside the page. The text is not sent to anyone."];
 const PROMISES = [
-  ["It never writes to your client", "You copy the text and send it from your own phone or inbox."],
+  ["It never writes to your client", "You send the text yourself, from your own WhatsApp or inbox."],
   ["Drafts stay in your browser", "There is no account and no database. One click deletes the draft."],
   READS,
   ["It does not price the job", "You get a clear scope. The quote is still yours to make."],

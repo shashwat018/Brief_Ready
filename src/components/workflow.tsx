@@ -65,7 +65,7 @@ const STEPS: { name: string; body: string; settled: number; leaves: React.ReactN
   },
   {
     name: "Send your reply", settled: after.settled,
-    body: "A message in plain words: what you understood, how you will make it, your price and your terms. Edit it, copy it and send it.",
+    body: "A message in plain words: what you understood, how you will make it, your price and your terms. Edit it, then open it in WhatsApp or your email and press Send.",
     leaves: letter.slice(0, 2).map((p) => <p key={p}>{p}</p>),
   },
 ];
@@ -74,7 +74,7 @@ const Branch = () => (
   <svg viewBox="0 0 64 72" preserveAspectRatio="none" aria-hidden className="branch"><path d="M62 0C62 44 40 68 0 69V71.500C46 72 66 52 66 8Z" /></svg>
 );
 
-/** The steps as a tree that grows down the page with the reader. Without scripts or motion it is simply fully grown. */
+/** The steps as a tree that grows as the page is scrolled down and folds back on the way up. Without scripts or motion it is simply fully grown. */
 export function Workflow() {
   const tree = useRef<HTMLDivElement>(null);
 
@@ -82,18 +82,36 @@ export function Workflow() {
     const el = tree.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const buds = [...el.querySelectorAll<HTMLElement>("[data-bud]")];
-    let tip = 0;
+    let tops: number[] = [], height = 0, tip = -1, frame = 0;
     const grow = () => {
-      const box = el.getBoundingClientRect();
-      tip = Math.max(tip, Math.min(innerHeight * 0.78 - box.top, box.height));
+      const goal = Math.max(0, Math.min(innerHeight * 0.86 - el.getBoundingClientRect().top, height));
+      // Follows the page a little behind, so that a mouse wheel does not make it jump
+      tip = tip < 0 || Math.abs(goal - tip) < 0.5 ? goal : tip + (goal - tip) * 0.16;
       el.style.setProperty("--tip", `${tip}px`);
-      for (const b of buds) if (b.getBoundingClientRect().top - box.top < tip) b.dataset.bud = "open";
+      buds.forEach((b, i) => {
+        // Opens over about a third of the window, and the last ones are open when the trunk ends
+        const open = (tip - tops[i]) / Math.min(innerHeight * 0.32, (height - tops[i]) * 0.9);
+        b.style.setProperty("--open", Math.max(0, Math.min(open, 1)).toFixed(3));
+      });
+      frame = tip === goal ? 0 : requestAnimationFrame(grow);
     };
-    grow();
-    el.dataset.growing = "";
-    addEventListener("scroll", grow, { passive: true });
-    addEventListener("resize", grow);
-    return () => { removeEventListener("scroll", grow); removeEventListener("resize", grow); delete el.dataset.growing; };
+    const wake = () => { frame ||= requestAnimationFrame(grow); };
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      height = box.height;
+      tops = buds.map((b) => b.getBoundingClientRect().top - box.top);
+      wake();
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(el);
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    return () => {
+      size.disconnect(); cancelAnimationFrame(frame);
+      removeEventListener("scroll", wake); removeEventListener("resize", wake);
+      el.style.removeProperty("--tip");
+      for (const b of buds) b.style.removeProperty("--open");
+    };
   }, []);
 
   return (
