@@ -48,7 +48,7 @@ export const VAGUE: Record<string, Vague> = {
   "uber like": { slot: "tasks", meanings: ["Live map tracking", "Instant matching", "Separate apps for each side", "Ratings", "Split payouts"] },
 };
 
-const HEDGES = ["maybe", "perhaps", "probably", "possibly", "around", "approx", "approximately", "roughly", "about(?=\\s+[₹$\\d])", "if possible", "later", "at some point", "sort of", "kind of", "or so", "not sure", "don['’]?t know", "you decide", "up to you", "whatever", "depends", "tbd"];
+const HEDGES = ["maybe", "ideally", "hopefully", "might", "shayad", "dekhte hai", "perhaps", "probably", "possibly", "around", "approx", "approximately", "roughly", "about(?=\\s+[₹$\\d])", "if possible", "later", "at some point", "sort of", "kind of", "or so", "not sure", "don['’]?t know", "you decide", "up to you", "whatever", "depends", "tbd"];
 
 const words = (list: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.join("|")})(?![\\p{L}\\p{N}])`, "giu");
 
@@ -63,7 +63,7 @@ export const findHedges = (text: string) => [...text.matchAll(hedgeRe)].map((m) 
 /** The first vague word or hedge, or undefined when the text is firm. */
 export const softWord = (text: string) => findVague(text)[0]?.quote ?? findHedges(text)[0];
 
-const FIGURE = String.raw`(?:around|about|approx\.?|approximately|roughly)\s+(?:₹|\$|rs\.?\s?|inr\s?|usd\s?)?\d[\d,.]*(?:\s?(?:k|lakhs?|lacs?)\b)?(?<![.,])`;
+const FIGURE = String.raw`(?:around|about|approx\.?|approximately|roughly)\s+(?:₹|\$|£|€|rs\.?\s?|inr\s?|usd\s?)?\d[\d,.]*(?:\s?(?:k|lakhs?|lacs?)\b)?(?<![.,])`;
 export const approxRe = new RegExp(`(?<![\\p{L}\\p{N}])${FIGURE}`, "giu");
 
 /** "around 25k" when that is all that keeps the quote open, otherwise undefined. */

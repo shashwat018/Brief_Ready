@@ -1,82 +1,89 @@
-import { CHECKLISTS, SLOTS } from "./checklists.ts";
-import { approxRe, clauseAt, clientOnly, findHedges, findVague } from "./lexicon.ts";
-import { createDraft, mask } from "./review.ts";
+import type { Lessons } from "./brain.ts";
+import { MAX_INPUT } from "./checklists.ts";
+import { clientOnly } from "./lexicon.ts";
+import { eachLine } from "./lines.ts";
+import { readOwn } from "./own.ts";
+import { makeReport, reportInput, type Short, type Written } from "./report.ts";
+import { createDraft, mask, type Style } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
-import type { Draft, ExtractedPoint, Extraction, ProjectType } from "./types.ts";
+import type { Draft, Extraction, Package, Report } from "./types.ts";
 
-export const MAX_INPUT = 6000;
+/**
+ * BriefReady's own model reads every message in the browser, without a key. A site can choose a large model
+ * on its server instead, see README.md. The own model then steps in when that one cannot be used.
+ */
+export const ON_SERVER = process.env.NEXT_PUBLIC_READER === "server";
 
-/** Set NEXT_PUBLIC_ANALYSE_URL=/api/analyse once the backend route exists. */
-const API = process.env.NEXT_PUBLIC_ANALYSE_URL;
-
-const GUESS: [ProjectType, RegExp][] = [
-  ["webapp", /\b(?:web ?app|dashboard|portal|saas|crm)\b/i],
-  ["website", /\b(?:web\s?site|site|landing page|web ?page)\b/i],
-  ["mobile", /\b(?:app|android|ios)\b/i],
-  ["video", /\b(?:videos?|reels?|footage|youtube)\b/i],
-  ["branding", /\b(?:logo|brand|branding|packaging)\b/i],
-  ["content", /\b(?:articles?|blogs?|copywriting|writer|newsletter)\b/i],
-];
-
-// Mentions that say one exact thing. Everything else needs reading before it can be confirmed.
-const ANY = /./;
-const PLAIN: Record<string, RegExp> = {
-  deliverable: ANY, pages: ANY, budget: ANY, platforms: ANY, length: ANY, volume: ANY, concepts: ANY, assets: ANY,
-  deadline: /\d.*\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|month|days?|weeks?)/i,
+const WHY: Record<string, string> = {
+  off: "The AI is not connected.",
+  // Visitors cannot do anything about this one. The owner finds "credit" in the server log.
+  credit: "The AI is not available right now.",
+  busy: "The AI is busy right now.",
+  failed: "The AI could not finish this.",
+  long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
-const DOUBT = /\b(?:no|not|never|without|instead|old|existing|current|last time|nahi|if)\b|n['’]t\b/i;
+/** Carries a sentence that can be shown to the user. Without one, the own reader is the one that was chosen. */
+class Unread extends Error {}
 
-/** Rules only mode. Flags what is vague or mentioned and, on purpose, confirms nothing. */
-export function scan(whole: string): Extraction {
-  const text = clientOnly(whole);
-  const projectType = GUESS.find(([, re]) => re.test(text))?.[0] ?? "website";
-  const vague = findVague(text);
-  const points = CHECKLISTS[projectType].flatMap((slot): ExtractedPoint[] => {
-    const soft = vague.filter((v) => v.slot === slot);
-    const plain = new Set<string>(), rough = new Set<string>(), open = new Set(soft.map((v) => v.quote));
-    for (const m of text.matchAll(SLOTS[slot].cue ?? /$^/g)) {
-      const end = m.index + m[0].length;
-      const near = [...text.matchAll(approxRe)].find((a) => a.index < end && a.index + a[0].length > m.index);
-      const clause = clauseAt(text, m.index, end);
-      const sure = PLAIN[slot]?.test(m[0]) && !clause.question && !DOUBT.test(clause.text) && !findHedges(clause.text).length;
-      if (near) rough.add(text.slice(near.index, Math.max(end, near.index + near[0].length)));
-      else (sure ? plain : open).add(m[0].trim());
-    }
-    const point = (quotes: Set<string>, more: Partial<ExtractedPoint>): ExtractedPoint[] =>
-      quotes.size ? [{ slot, label: SLOTS[slot].label, status: "unclear", quotes: [...quotes].slice(0, 5), ...more }] : [];
-    return [
-      ...point(plain, { plain: true }),
-      ...point(rough, { reason: "An approximate figure. It does not say how far it can move." }),
-      ...point(open, {
-        reason: soft.length ? `${[...new Set(soft.map((v) => `"${v.quote}"`))].join(" and ")} can be read more than one way.` : undefined,
-        meanings: [...new Set(soft.flatMap((v) => v.meanings))].slice(0, 6),
-      }),
-    ];
+async function ask<T>(path: "analyse" | "report", body: object, { onFound, signal }: Options): Promise<T> {
+  const limit = AbortSignal.timeout(290_000);
+  const res = await fetch(`/api/${path}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    signal: signal ? AbortSignal.any([signal, limit]) : limit,
   });
-  const hedges = [...new Set(findHedges(text.replace(approxRe, " ")))];
-  if (hedges.length) points.push({ slot: "own:constraints", label: "Hedged wording", status: "unclear", quotes: hedges, reason: "These words leave the detail next to them open." });
-  return { engine: "rules", projectType, points };
+  if (!res.ok || !res.body) {
+    const { error, minutes } = await res.json();
+    throw new Unread(error === "limit" ? `The AI has reached its limit. Try again in ${minutes > 90 ? `${Math.ceil(minutes / 60)} hours` : `${minutes} min`}.` : WHY[error]);
+  }
+  let done: T | undefined;
+  await eachLine(res.body, ({ found, result, error }) => {
+    if (error) throw new Unread(WHY[error] ?? "");
+    if (found) onFound?.(found);
+    done = result;
+  });
+  if (!done) throw new Unread(WHY.failed);
+  return done;
 }
 
-export async function analyse(text: string): Promise<Draft> {
+async function readOnServer(request: string, options: Options): Promise<Extraction> {
+  if (request.length > MAX_INPUT) throw new Unread(WHY.long);
+  const { title, summary, ...said } = await ask<Omit<Extraction, "engine" | "guide"> & { title: string; summary: string }>("analyse", { request }, options);
+  return {
+    ...said, engine: "model",
+    // The plan around this comes from the library until the report is written.
+    guide: { title, summary, plan: [], needs: [], excluded: [], checks: [], risks: [] },
+  };
+}
+
+/** The report for a finished brief. Throws an error with a sentence for the user, and the built-in plan stays. */
+export async function finish(d: Draft, style: Style, terms: string, packages: Package[], options: Options = {}): Promise<Report> {
+  try {
+    const input = reportInput(d, style, terms, packages);
+    const report = makeReport(d, style, terms, packages, await ask<Written | Short>("report", input, options), input);
+    if (!report) throw new Unread(WHY.failed);
+    return report;
+  } catch (e) {
+    options.signal?.throwIfAborted();
+    throw e instanceof Unread ? e : new Unread(WHY.failed);
+  }
+}
+
+interface Options { lessons?: Lessons; onFound?: (label: string) => void; signal?: AbortSignal }
+
+/** Throws when the signal is aborted, or when the own model cannot be loaded. */
+export async function analyse(text: string, { lessons, onFound, signal }: Options = {}): Promise<Draft> {
   const sample = SAMPLES.find((s) => s.text === text.trim());
   if (sample) return createDraft(sample.text, sample.extraction);
-  if (API) {
+  const request = mask(text), quoted = clientOnly(request);
+  let why: string | undefined;
+  if (ON_SERVER) {
     try {
-      const request = mask(text);
-      const res = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request }),
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (!res.ok) throw new Error(`Analyse returned ${res.status}`);
-      const data: Extraction = await res.json();
-      if (!CHECKLISTS[data.projectType] || !Array.isArray(data.points)) throw new Error("Analyse returned an unexpected shape");
-      return createDraft(text, { ...data, engine: "model" }, clientOnly(request));
+      return createDraft(text, await readOnServer(request, { onFound, signal }), quoted);
     } catch (e) {
-      console.warn("Falling back to rules only mode.", e);
+      signal?.throwIfAborted();
+      const reason = e instanceof Unread ? e.message : WHY.failed;
+      why = reason ? `${reason} BriefReady's own reader read this message.` : undefined;
     }
   }
-  return createDraft(text, scan(text));
+  return { ...createDraft(text, await readOwn(text, lessons), quoted), why };
 }

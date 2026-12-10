@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { SLOTS } from "@/lib/checklists";
-import { addPoint, badge, confirmPlain, editPoint, missingPoints, plainPoints, relabel, removePoint, restorePoint } from "@/lib/review";
-import type { Draft, Point, Status } from "@/lib/types";
+import { SECTIONS, SLOTS } from "@/lib/checklists";
+import { addPoint, badge, confirmPlain, editPoint, ignorePart, missingPoints, movePoint, plainPoints, sectionOf, relabel, removePoint, restorePoint, slotInfo, unused, includePart } from "@/lib/review";
+import { slotFor, TOPIC_IDS, TOPICS } from "@/lib/topics";
+import type { Draft, Point, ProjectType, Section, Status } from "@/lib/types";
 import { Segmented } from "./controls";
 import { STATUS, StatusIcon } from "./marks";
 import type { Update } from "./workspace";
@@ -27,23 +28,29 @@ const HINTS: Record<Status, string> = {
   added: "Written by you. Not confirmed by the client.",
 };
 
+/** Points the reader is not sure where to file. One click confirms them, and their questions go away. */
+export function PlainNotice({ draft, update, shown, className = "" }: Pick<Props, "draft" | "update" | "shown"> & { className?: string }) {
+  const plain = plainPoints(draft);
+  return plain.length > 0 && (
+    <div className={`max-w-3xl border-l-2 border-fern bg-fern/10 px-4 py-3 ${className}`}>
+      <p>{plain.length === 1 ? "This looks" : "These look"} plainly stated: <span className="said text-lg">{plain.flatMap((p) => p.quotes).map((q) => `“${shown(q)}”`).join("  ")}</span></p>
+      <button type="button" className="btn btn-beige mt-2.5" onClick={() => update(confirmPlain(draft), `${plain.length} marked Confirmed`)}>{plain.length === 1 ? "Confirm this point" : `Confirm these ${plain.length} points`}</button>
+    </div>
+  );
+}
+
 export function ReviewTab({ draft, update, active, onActive, filter, setFilter, onLenient, shown }: Props) {
   const all = [...draft.points, ...missingPoints(draft)];
   const count = (s: Status) => all.filter((p) => p.status === s).length;
   const options = Object.fromEntries([["all", `All ${all.length}`], ...ORDER.filter((s) => s !== "added" || count(s)).map((s) => [s, `${STATUS[s].name} ${count(s)}`])]) as Record<Filter, string>;
   const view = options[filter] ? filter : "all";
-  const plain = plainPoints(draft);
+  const left = unused(draft);
   // The first vague word is spelled out. The rest open on a click.
   const firstVague = all.find((p) => p.status === "unclear" && p.meanings?.length)?.id;
   const row = (p: Point) => <Row key={p.id} point={p} draft={draft} update={update} on={active.includes(p.id)} onActive={onActive} shown={shown} spell={p.id === firstVague} />;
   return (
     <div className="space-y-11">
-      {plain.length > 0 && (
-        <div className="max-w-3xl border-l-2 border-fern bg-fern/10 px-4 py-3">
-          <p>{plain.length === 1 ? "This looks" : "These look"} plainly stated: <span className="said text-lg">{plain.flatMap((p) => p.quotes).map((q) => `“${q}”`).join("  ")}</span></p>
-          <button type="button" className="btn btn-beige mt-2.5" onClick={() => update(confirmPlain(draft), `${plain.length} marked Confirmed`)}>{plain.length === 1 ? "Confirm this point" : `Confirm these ${plain.length} points`}</button>
-        </div>
-      )}
+      <PlainNotice draft={draft} update={update} shown={shown} />
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <Segmented label="Show" value={view} options={options} onChange={setFilter} />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -51,12 +58,28 @@ export function ReviewTab({ draft, update, active, onActive, filter, setFilter, 
           <Segmented label="Approximate figures" value={draft.lenient ? "lenient" : "strict"} options={MODES} onChange={(m) => onLenient(m === "lenient")} />
         </div>
       </div>
+      {view === "all" && left.length > 0 && (
+        <section aria-labelledby="left-title" className="max-w-3xl border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">
+          <h2 id="left-title" className="text-base leading-normal tracking-normal">{left.length} {left.length === 1 ? "part" : "parts"} of the message {left.length === 1 ? "is" : "are"} not in the brief yet</h2>
+          <ul className="mt-1 divide-y divide-line">
+            {left.map((s) => (
+              <li key={s.start} className="flex flex-wrap items-baseline justify-between gap-x-6 py-1.5">
+                <span className="said min-w-0 flex-1 basis-64 text-lg">“{shown(draft.text).slice(s.start, s.end)}”</span>
+                <span className="flex gap-5">
+                  <button type="button" className="act" onClick={() => update(includePart(draft, s), "Added to the brief as Unclear")}>Add to the brief</button>
+                  <button type="button" className="act" onClick={() => update(ignorePart(draft, s), "Left out of the brief")}>Leave out</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {view !== "all" && !count(view) && <p className="text-lg">Nothing is {STATUS[view].name.toLowerCase()} right now.</p>}
       {ORDER.filter((s) => view === "all" || s === view).map((status) => {
         const points = all.filter((p) => p.status === status);
         if (!points.length) return null;
         // What affects price or the start date comes first. The rest is one click away.
-        const later = status === "missing" && view === "all" ? points.filter((p) => SLOTS[p.slot].rank === 3) : [];
+        const later = status === "missing" && view === "all" ? points.filter((p) => slotInfo(draft, p.slot)?.rank === 3) : [];
         const first = points.filter((p) => !later.includes(p));
         return (
           <section key={status} aria-labelledby={`group-${status}`}>
@@ -75,6 +98,21 @@ export function ReviewTab({ draft, update, active, onActive, filter, setFilter, 
         );
       })}
     </div>
+  );
+}
+
+const topicName = (topic: string, type: ProjectType) => (slotFor(topic, type) === topic ? SLOTS[topic].label : TOPICS[topic].label);
+
+/** Corrects where a point is filed, which is what the reader learns most from. */
+function Move({ point: p, draft, update }: { point: Point; draft: Draft; update: Update }) {
+  const groups = (Object.keys(SECTIONS) as Section[]).map((id) => ({ id, topics: TOPIC_IDS.filter((t) => t !== "aside" && sectionOf(slotFor(t, draft.type)) === id) }));
+  const move = (topic: string) => update(movePoint(draft, p, topic), topic === "aside" ? "Taken out of the brief" : `Moved to ${topicName(topic, draft.type)}`);
+  return (
+    <select aria-label={`Move “${p.label}” to another topic`} value="" onChange={(e) => move(e.target.value)} className="act w-24 cursor-pointer bg-transparent [&_*]:bg-linen [&_*]:text-forest">
+      <option value="" disabled hidden>Move to</option>
+      {groups.map(({ id, topics }) => <optgroup key={id} label={SECTIONS[id]}>{topics.map((t) => <option key={t} value={t}>{topicName(t, draft.type)}</option>)}</optgroup>)}
+      <option value="aside">{TOPICS.aside.label}</option>
+    </select>
   );
 }
 
@@ -98,12 +136,14 @@ function Row({ point: p, draft, update, on, onActive, shown, spell }: Pick<Props
         {p.status !== "missing" && <span className="text-sm text-olive">{p.changed ? "Changed by you" : badge(p)}</span>}
       </div>
 
-      {p.answer ? (
+      {p.noted && p.answer ? (
+        <p className="mt-1 text-olive">{p.answer.question} <span className="block text-forest">{shown(p.answer.text)}</span></p>
+      ) : p.answer ? (
         <p className="mt-1 text-olive">You asked: {p.answer.question} <span className="said block text-lg text-forest">“{p.answer.text}”</span></p>
       ) : p.source === "request" && p.quotes.length > 0 && (
         <p className="said mt-0.5 text-lg text-forest/90">{p.quotes.map((q) => `“${shown(q)}”`).join("  ")}</p>
       )}
-      {p.status === "unclear" && p.reason && <p className="mt-1 max-w-2xl text-olive">{p.reason}</p>}
+      {(p.status === "unclear" || p.status === "missing") && p.reason && <p className="mt-1 max-w-2xl text-olive">{p.reason}</p>}
       {p.status === "unclear" && !!p.meanings?.length && (
         <details open={spell} className="mt-1 max-w-2xl">
           <summary className="min-h-9 py-1 text-olive hover:text-forest">{p.meanings.length} things this could mean</summary>
@@ -122,6 +162,7 @@ function Row({ point: p, draft, update, on, onActive, shown, spell }: Pick<Props
           {p.status === "unclear" && <button type="button" className="act" onClick={() => update(relabel(draft, p, "confirmed"), `${p.label} marked Confirmed`)}>Mark confirmed</button>}
           {p.status === "confirmed" && <button type="button" className="act" onClick={() => update(relabel(draft, p, "unclear"), `${p.label} marked Unclear`)}>Mark unclear</button>}
           <button type="button" className="act" onClick={() => { setValue(p.status === "unclear" ? "" : p.value ?? ""); setWriting(true); }}>{p.status === "confirmed" || p.status === "added" ? "Edit" : "Fill in yourself"}</button>
+          {p.source === "request" && p.spans.length > 0 && <Move point={p} draft={draft} update={update} />}
           {p.original && <button type="button" className="act" onClick={() => update(restorePoint(draft, p), `${p.label} restored`)}>Restore client wording</button>}
           <button type="button" className="act" onClick={() => update(removePoint(draft, p), p.status === "missing" ? `${p.label} is not needed for this project` : `${p.label} removed`)}>{p.status === "missing" ? "Not needed" : "Remove"}</button>
         </div>

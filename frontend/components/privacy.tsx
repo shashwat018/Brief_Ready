@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { clamp, END, mountLogo, Still, useReducedMotion } from "./logo-model";
 
+// A site that uses a large model on its server cannot make the second promise.
+const READS = process.env.NEXT_PUBLIC_READER === "server"
+  ? ["Personal details are hidden first", "Emails, phone numbers and links are masked before any text goes to the AI. Names and the rest of the message do reach it."]
+  : ["The message is read on your device", "BriefReady has its own small model inside the page. The text is not sent to anyone."];
 const PROMISES = [
   ["It never writes to your client", "You copy the text and send it from your own phone or inbox."],
   ["Drafts stay in your browser", "There is no account and no database. One click deletes the draft."],
-  ["Personal details are hidden first", "Emails, phone numbers and links are masked before any text goes to a model."],
+  READS,
   ["It does not price the job", "You get a clear scope. The quote is still yours to make."],
 ];
 
@@ -57,7 +61,7 @@ export function Privacy() {
   return (
     <section id="privacy" ref={root} aria-labelledby="privacy-title" className="relative">
       <div aria-hidden className="promises-logo absolute inset-0 max-md:top-60"><div className="sticky top-0 h-svh overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-[56svh] bg-[radial-gradient(closest-side,#c9dfef_0%,#e8f1f8_45%,transparent_78%)] md:h-full md:-translate-x-[11%] md:translate-y-[14%]" />
+        <div className="absolute inset-x-0 top-0 h-[56svh] bg-[radial-gradient(closest-side,#c9dfef_0%,#e8f1f8_42%,transparent_78%)] md:h-full md:-translate-x-[11%] md:translate-y-[14%]" />
         <div ref={stand} className="absolute inset-0 md:-translate-x-[11%] md:translate-y-[14%]"><Still className="absolute inset-x-0 top-20 mx-auto h-[calc(100svh-35.5rem)] max-h-60 w-auto max-w-none md:inset-y-0 md:my-auto md:h-[58svh] md:max-h-none" /></div>
         {!still && <canvas ref={canvas} className="absolute inset-0 size-full" />}
       </div></div>

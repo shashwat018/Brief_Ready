@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { SLOTS } from "@/lib/checklists";
-import { addQuestion, applyReply, assumption, matchReply, MAX_QUESTIONS, outgoing, packLine, questionsText, suggest, type Style } from "@/lib/review";
+import { addQuestion, applyReply, assumption, matchReply, MAX_QUESTIONS, outgoing, packLine, questionsText, slotInfo, suggest, type Style } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
 import type { Draft, Package, Question } from "@/lib/types";
 import { Check, Segmented } from "./controls";
 import { StatusIcon } from "./marks";
+import { PlainNotice } from "./tab-review";
 import type { Update } from "./workspace";
 
-const STYLES: Record<Style, string> = { whatsapp: "WhatsApp", hinglish: "Hinglish", email: "Email", plain: "Plain text" };
+export const STYLES: Record<Style, string> = { whatsapp: "WhatsApp", hinglish: "Hinglish", email: "Email", plain: "Plain text" };
 const WHY = { 1: "Affects the price", 2: "Blocks the start", 3: "Affects quality" };
 
-interface Props { draft: Draft; update: Update; packages: Package[]; style: Style; setStyle: (s: Style) => void; send: () => void; onSetup: () => void }
+interface Props { draft: Draft; update: Update; packages: Package[]; style: Style; setStyle: (s: Style) => void; send: () => void; onSetup: () => void; shown: (s: string) => string }
 
-export function QuestionsTab({ draft, update, packages, style, setStyle, send, onSetup }: Props) {
+export function QuestionsTab({ draft, update, packages, style, setStyle, send, onSetup, shown }: Props) {
   const [own, setOwn] = useState("");
   const list = draft.questions.filter((q) => q.on);
   const rest = draft.questions.filter((q) => !q.on);
@@ -24,11 +24,15 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, o
 
   return (
     <div className="max-w-3xl">
+      <PlainNotice draft={draft} update={update} shown={shown} className="mb-7" />
       {list.length ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Segmented label="Message style" value={style} options={STYLES} onChange={setStyle} />
-            <button type="button" className="btn btn-sage" onClick={send}>Copy {list.length} {list.length === 1 ? "question" : "questions"}</button>
+            <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href="#answers" className="act" onClick={(e) => { e.preventDefault(); document.getElementById("reply")?.focus(); document.getElementById("answers")?.scrollIntoView(); }}>Paste the answers</a>
+              <button type="button" className="btn btn-sage" onClick={send}>Copy {list.length} {list.length === 1 ? "question" : "questions"}</button>
+            </span>
           </div>
           <p className="mt-4 text-olive">What affects the price comes first, then what blocks the start. Click a question to reword it.</p>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-7 gap-y-2">
@@ -65,10 +69,10 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, o
                   )}
                   {q.options && !(draft.assuming && assumption(draft, q)) && <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-olive">{q.options.map((o, j) => <li key={o}>({String.fromCharCode(97 + j)}) {o}</li>)}</ul>}
                   <div className="mt-1 flex flex-wrap items-center gap-x-5">
-                    {q.slot && <span className="flex items-center gap-2 text-sm text-olive"><StatusIcon status={status(q)} />{WHY[SLOTS[q.slot].rank]}</span>}
+                    {q.slot && <span className="flex items-center gap-2 text-sm text-olive"><StatusIcon status={status(q)} />{WHY[slotInfo(draft, q.slot)?.rank ?? 2]}</span>}
                     <button
                       type="button" className="act" aria-label={`Remove question ${i + 1}`}
-                      onClick={() => update(q.slot ? patch(q.id, { on: false }) : { ...draft, questions: draft.questions.filter((x) => x.id !== q.id) }, "Question removed")}
+                      onClick={() => update(q.slot ? patch(q.id, { on: false, removed: true }) : { ...draft, questions: draft.questions.filter((x) => x.id !== q.id) }, "Question removed")}
                     >
                       Remove
                     </button>
@@ -84,7 +88,7 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, o
           </details>
         </>
       ) : (
-        <p className="text-lg">{rest.length ? "Your list is empty. Add a question from below." : "Every decision on the checklist is settled. Copy the brief and write your quote."}</p>
+        <p className="text-lg">{rest.length ? "Your list is empty. Add a question from below." : "Every decision on the checklist is settled. Your answer to the client is ready under Reply."}</p>
       )}
 
       <form className="mt-9" onSubmit={(e) => { e.preventDefault(); if (own.trim()) { update(addQuestion(draft, own.trim()), "Question added"); setOwn(""); } }}>
@@ -103,20 +107,23 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, o
             {rest.map((q) => (
               <li key={q.id} className="flex items-center justify-between gap-5 py-2.5">
                 <span className="text-olive">{q.text}</span>
-                <button type="button" className="act shrink-0" disabled={full} aria-label={`Add: ${q.text}`} onClick={() => update(patch(q.id, { on: true }))}>Add</button>
+                <button type="button" className="act shrink-0" disabled={full} aria-label={`Add: ${q.text}`} onClick={() => update(patch(q.id, { on: true, removed: undefined }))}>Add</button>
               </li>
             ))}
           </ul>
         </section>
       )}
+
+      <Answers draft={draft} update={update} packages={packages} />
     </div>
   );
 }
 
-export function ReplyTab({ draft, update, packages, onQuestions }: { draft: Draft; update: Update; packages: Package[]; onQuestions: () => void }) {
+/** What the client wrote back, matched to the questions by number. */
+function Answers({ draft, update, packages }: { draft: Draft; update: Update; packages: Package[] }) {
   const [reply, setReply] = useState("");
   const sent = draft.sent ?? outgoing(draft);
-  const offered = draft.sent ? draft.offered ?? [] : draft.offer ? packages : [];
+  const offered = draft.offered ?? (draft.offer ? packages : []);
   const { matches, unmatched, picked } = matchReply(reply, sent, { lenient: draft.lenient, packages: offered });
   const hints = suggest(unmatched, sent, matches.map((m) => m.n));
   const total = matches.length + (picked ? 1 : 0);
@@ -130,16 +137,15 @@ export function ReplyTab({ draft, update, packages, onQuestions }: { draft: Draf
   };
 
   return (
-    <div className="max-w-3xl">
-      {sent.length ? (
+    <section id="answers" className="mt-11 scroll-mt-16 border-t border-line pt-7">
+      {sent.length || offered.length ? (
         <>
-          <label htmlFor="reply" className="text-xl font-semibold tracking-tight">Paste the client’s reply</label>
+          <label htmlFor="reply" className="text-xl font-semibold tracking-tight">Paste the client’s answers</label>
           <p className="mt-1 text-olive">
-            Answers are matched by number to {draft.sent ? "the list you last copied" : "your current list"}. Nothing changes until you apply them.{" "}
-            {!draft.sent && <button type="button" className="act !text-base" onClick={onQuestions}>Copy the questions first</button>}
+            Answers are matched by number to {draft.sent ? "the list you last copied" : "your current list"}. Nothing changes until you apply them.
           </p>
           <textarea id="reply" rows={7} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={"1. b\n2. yes\n3. 20 October"} className="field said mt-4 resize-y text-xl leading-normal" />
-          {demo && !reply && !draft.log.length && <button type="button" className="btn btn-beige mt-3" onClick={tryDemo}>Try a sample reply</button>}
+          {demo && !reply && !draft.log.length && <button type="button" className="btn btn-beige mt-3" onClick={tryDemo}>Try sample answers</button>}
 
           <div aria-live="polite">
             {total > 0 && (
@@ -186,7 +192,7 @@ export function ReplyTab({ draft, update, packages, onQuestions }: { draft: Draf
           </div>
         </>
       ) : (
-        <p className="text-lg">There are no open questions to match a reply to.</p>
+        <p className="text-lg">There are no open questions to match answers to.</p>
       )}
 
       {draft.log.length > 0 && (
@@ -195,6 +201,6 @@ export function ReplyTab({ draft, update, packages, onQuestions }: { draft: Draf
           <ul className="mt-3 divide-y divide-line border-y border-line">{draft.log.map((l, i) => <li key={i} className="whitespace-pre-wrap py-2.5 text-olive">{l}</li>)}</ul>
         </section>
       )}
-    </div>
+    </section>
   );
 }
