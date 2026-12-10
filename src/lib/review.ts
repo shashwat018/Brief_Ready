@@ -15,6 +15,11 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * ponytail: no typo tolerance yet; the backend's Evidence Lock (I1) adds that.
  */
 export function locate(quote: string, text: string): Span | null {
+  // ponytail: a pattern this long overflows the stack in some engines, so a very long quote must match exactly.
+  if (quote.length > 2000) {
+    const words = quote.trim(), start = text.indexOf(words), end = start + words.length;
+    return start < 0 || /[\p{L}\p{N}]$/u.test(text.slice(Math.max(0, start - 2), start)) || /^(?:[\p{L}\p{N}]|[.,]\d)/u.test(text.slice(end, end + 2)) ? null : { start, end };
+  }
   const body = quote.trim().split(/\s+/).map((w) => escape(w).replace(/['’]/g, "['’]").replace(/["“”]/g, '["“”]')).join("\\s+");
   if (!body) return null;
   const m = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}]|[.,]\\d)`, "iu").exec(text);

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { analyse } from "./analyse.ts";
 import { clientOnly } from "./lexicon.ts";
 import { addPoint, applyReply, briefText, createDraft, editPoint, isSparse, locate, mask, matchReply, missingPoints, outgoing, questionsText, readiness, relabel, removePoint, restorePoint, scopeText, setLenient, setType, suggest, unwatchWord, watchWord, ignorePart, includePart, planText, sameFigures, unused } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
 
-const bakery = () => analyse(SAMPLES[0].text);
+const sample = async (i: number) => createDraft(SAMPLES[i].text, SAMPLES[i].extraction);
+const bakery = () => sample(0);
 const on = (d: Awaited<ReturnType<typeof bakery>>) => d.questions.filter((q) => q.on);
 
 test("the bakery example: 4 confirmed, 6 unclear, 9 missing", async () => {
@@ -35,6 +35,14 @@ test("a quote with a changed number, or one that is not there, is refused", () =
   assert.deepEqual([d.points.length, d.dropped], [1, 1]);
 });
 
+test("a very long quote is found or refused, and never crashes", () => {
+  const long = "site,".repeat(2500);
+  assert.deepEqual(locate(long, `A ${long}`), { start: 2, end: 2 + long.length });
+  assert.equal(locate(long, `web${long}`), null);
+  assert.equal(locate(long, `${long}5`), null);
+  assert.equal(locate(long, "site"), null);
+});
+
 test("masking hides personal data and keeps every position", () => {
   const t = "Mail a@b.com or +91 98765 43210, see https://x.in/a. Budget 25k";
   const m = mask(t);
@@ -44,7 +52,7 @@ test("masking hides personal data and keeps every position", () => {
 });
 
 test("at most seven questions, and a one line request asks about its vague word", async () => {
-  const d = await analyse(SAMPLES[1].text);
+  const d = await sample(1);
   assert.ok(isSparse(d));
   assert.equal(on(d).length, 7);
   assert.ok(on(d).some((q) => q.slot === "style"));
