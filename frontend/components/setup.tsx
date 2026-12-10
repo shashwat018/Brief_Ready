@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { mergeLessons, NO_LESSONS, type Lessons } from "@/lib/brain";
+import { packLessons, unpackLessons } from "@/lib/code";
 import { VAGUE } from "@/lib/lexicon";
 import { packCode } from "@/lib/review";
 import type { Package } from "@/lib/types";
+import { copy } from "./copy";
 
 const COMMON = "2 rounds of changes included\n50% in advance, 50% on delivery\nDomain and hosting billed separately";
 const MAX_PACKAGES = 5;
@@ -14,11 +17,12 @@ interface Props {
   words: string[]; addWord: (w: string) => void; removeWord: (w: string) => void;
   /** Words from the list that the open message uses */
   found: string[];
+  lessons: Lessons; setLessons: (l: Lessons) => void;
   onClose: () => void;
 }
 
 /** What the freelancer brings to every job. Always shown as theirs, never as the client's. */
-export function Setup({ terms, setTerms, packages, setPackages, words, addWord, removeWord, found, onClose }: Props) {
+export function Setup({ terms, setTerms, packages, setPackages, words, addWord, removeWord, found, lessons, setLessons, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [word, setWord] = useState("");
   const [note, setNote] = useState("");
@@ -50,14 +54,14 @@ export function Setup({ terms, setTerms, packages, setPackages, words, addWord, 
         <div className="space-y-11 px-6 py-7">
           <section>
             <h3 className="text-lg"><label htmlFor="terms">My terms</label></h3>
-            <p className="mt-1 text-olive">One per line. Added to every brief and scope.</p>
+            <p className="mt-1 text-olive">One per line. Added to every brief, scope and reply.</p>
             <textarea id="terms" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={COMMON} className="field mt-3" />
             {!terms.trim() && <button type="button" className="act" onClick={() => setTerms(COMMON)}>Start with these common terms</button>}
           </section>
 
           <section>
             <h3 className="text-lg">My packages</h3>
-            <p className="mt-1 text-olive">The prices here are examples. Put in your own, then turn packages on under Questions.</p>
+            <p className="mt-1 text-olive">The prices here are examples. Put in your own, then add them under Questions or Reply.</p>
             <ul className="mt-3 divide-y divide-line border-y border-line">
               {packages.map((p, i) => {
                 const code = packCode(i);
@@ -100,8 +104,48 @@ export function Setup({ terms, setTerms, packages, setPackages, words, addWord, 
               <p className="text-olive">{Object.keys(VAGUE).join(", ")}</p>
             </details>
           </section>
+
+          <Learned lessons={lessons} setLessons={setLessons} />
         </div>
       </div>
     </dialog>
+  );
+}
+
+function Learned({ lessons, setLessons }: Pick<Props, "lessons" | "setLessons">) {
+  const [code, setCode] = useState("");
+  const [note, setNote] = useState("");
+  const [forgot, setForgot] = useState<Lessons | null>(null);
+  const things = (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`;
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim()) return;
+    const more = await unpackLessons(code);
+    if (!more) return setNote("This is not a complete learning code. It starts with BRL1.");
+    setLessons(mergeLessons(lessons, more));
+    setCode("");
+    setForgot(null);
+    setNote(`${things(more.count)} added.`);
+  };
+
+  return (
+    <section aria-labelledby="learned-title">
+      <h3 id="learned-title" className="text-lg">What BriefReady learned from you</h3>
+      <p className="mt-1 text-olive">
+        {lessons.count ? `${things(lessons.count)} so far. ` : "Nothing yet. "}
+        It learns when you move, confirm or leave out a point, change the project type or add a client reply. Lessons are kept in this browser as numbers, without the client’s text.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {lessons.count > 0 && <button type="button" className="btn btn-beige" onClick={async () => copy(await packLessons(lessons), "Learning code copied. Paste it here on another device.", setNote)}>Copy learning code</button>}
+        {lessons.count > 0 && <button type="button" className="btn btn-beige" onClick={() => { setForgot(lessons); setLessons(NO_LESSONS); setNote("Everything it learned was deleted."); }}>Forget all</button>}
+        {forgot && !lessons.count && <button type="button" className="btn btn-beige" onClick={() => { setLessons(forgot); setForgot(null); setNote("Lessons restored."); }}>Undo</button>}
+      </div>
+      <form className="mt-3 flex gap-2" onSubmit={add}>
+        <input value={code} onChange={(e) => { setCode(e.target.value); setNote(""); }} aria-label="Learning code" placeholder="Paste a learning code" className="field min-w-0 flex-1" />
+        <button className="btn btn-beige">Add lessons</button>
+      </form>
+      <p role="status" className="mt-2 text-sm text-olive empty:hidden">{note}</p>
+    </section>
   );
 }

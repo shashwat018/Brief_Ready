@@ -1,3 +1,4 @@
+import { GUIDES } from "./sample-guides.ts";
 import type { Extraction } from "./types.ts";
 
 // Worked examples written and labelled by the team. They are not model output.
@@ -67,6 +68,7 @@ export const SAMPLES: Sample[] = [
     reply: { budget: "₹30,000 is the limit", purpose: "a", deadline: "20 October, that is the launch", text: "b", domain: "yes", style: "a", contact: "c" },
     extraction: {
       engine: "sample",
+      asides: ["and we want to launch", "Reach me at +91 98765 43210 or priya@punebakes.in"],
       projectType: "website",
       points: [
         { slot: "deliverable", label: "Deliverable", value: "Website for an artisan bakery in Pune", status: "confirmed", quotes: ["website for my artisan bakery in Pune"] },
@@ -112,6 +114,7 @@ Client: Need it live by 15th next month. Budget is ₹45,000 fixed. We have our 
     reply: { integrations: "b", users: "Two receptionists and our patients", accounts: "yes", data: "no", domain: "yes", support: "You, for 3 months", style: "We will send two examples" },
     extraction: {
       engine: "sample",
+      asides: ["Hey, saw your portfolio"],
       projectType: "webapp",
       points: [
         { slot: "deliverable", label: "Deliverable", value: "Web app for dental clinic bookings", status: "confirmed", quotes: ["web app for our dental clinic bookings"] },
@@ -125,3 +128,5 @@ Client: Need it live by 15th next month. Budget is ₹45,000 fixed. We have our 
     },
   },
 ];
+
+for (const s of SAMPLES) s.extraction.guide = GUIDES[s.id];

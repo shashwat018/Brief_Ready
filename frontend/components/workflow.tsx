@@ -1,26 +1,36 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { applyReply, createDraft, matchReply, missingPoints, outgoing, readiness } from "@/lib/review";
+import { answer, heading, startForm, stepsOf, ticksFor } from "@/lib/form";
+import { replyText } from "@/lib/reply";
+import { createDraft, missingPoints, readiness } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
-import type { Status } from "@/lib/types";
+import type { Draft, Status } from "@/lib/types";
 import { STATUS, StatusIcon } from "./marks";
 
 // Every count, question and answer on the tree is what the app itself gives for the bakery example.
 const [sample] = SAMPLES;
-const draft = createDraft(sample.text, sample.extraction);
-const sent = outgoing(draft);
-const { matches } = matchReply(sent.flatMap((q, i) => (q.slot && sample.reply?.[q.slot] ? [`${i + 1}. ${sample.reply[q.slot]}`] : [])).join("\n"), sent);
+const read = createDraft(sample.text, sample.extraction);
+const draft = { ...read, form: startForm(read) };
+const pages = stepsOf(draft, draft.form);
+const NOTE = "The shop is closed on Mondays";
+const TICKED: Record<string, number[]> = { features: [1], purpose: [0], contact: [1, 2], text: [0], domain: [2], style: [1], updates: [0], revisions: [0, 2] };
+const ticked = pages.flatMap((s) => s.items).flatMap((q) => (TICKED[q.slot!] ? [{ q, options: ticksFor(q).options, picked: TICKED[q.slot!].map((i) => ticksFor(q).options[i]) }] : []));
+const filled = ticked.reduce<Draft>((d, { q, picked }) => answer(d, d.form!, q, picked, ""), draft);
+const answered = answer(filled, filled.form!, pages[0].note, [], NOTE);
 const before = readiness(draft);
-const after = readiness(applyReply(draft, matches));
-const gaps = missingPoints(draft);
-const firm = matches.find((m) => m.firm)!;
-const open = matches.find((m) => !m.firm)!;
+const after = readiness(answered);
+// The first two steps of how the work will be done
+const letter = replyText(answered, "plain", "", []).split("How I will make it\n")[1].split("\n\n");
 
 const Label = ({ status, children }: { status: Status; children?: React.ReactNode }) => (
   <p className="flex items-center gap-2 font-medium"><StatusIcon status={status} />{children ?? STATUS[status].name}</p>
 );
-const found = (status: Status) => draft.points.filter((p) => p.status === status);
+const found = (status: Status) => answered.points.filter((p) => p.status === status);
+const open = [...found("unclear"), ...missingPoints(answered)];
+const Box = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 16 16" aria-hidden className={`mt-1 size-4 shrink-0 ${on ? "text-leaf" : "text-olive"}`} fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 1h14v14H1z" />{on && <path d="M4 8.5 7 11.5 12 5" strokeWidth="2" />}</svg>
+);
 
 const STEPS: { name: string; body: string; settled: number; leaves: React.ReactNode[] }[] = [
   {
@@ -29,34 +39,34 @@ const STEPS: { name: string; body: string; settled: number; leaves: React.ReactN
     leaves: [<p key="text" className="said text-xl leading-snug">“{sample.text}”</p>],
   },
   {
-    name: "Review what was said", settled: before.settled,
-    body: "Their message stays on screen. Every point is Confirmed, Unclear or Missing, and points back to the words it came from.",
+    name: "Tick the boxes", settled: before.settled,
+    body: "BriefReady has read the message and asks only about what is left. Tick what the client told you and skip what you don’t know.",
+    leaves: ticked.slice(0, 2).map(({ q, options, picked }) => (
+      <div key={q.id}>
+        <p className="font-medium">{heading(q)}</p>
+        <ul className="mt-2 space-y-1 text-olive">
+          {options.map((o) => <li key={o} className="flex gap-2.5"><Box on={picked.includes(o)} /><span>{o}<span className="sr-only">{picked.includes(o) ? ", ticked" : ""}</span></span></li>)}
+        </ul>
+      </div>
+    )),
+  },
+  {
+    name: "Write and press Next", settled: after.settled,
+    body: `${["One", "Two", "Three", "Four", "Five"][pages.length - 1]} short pages, each with a box for your own notes at the end. Everything is saved in your browser as you go.`,
+    leaves: [<div key="note"><p className="font-medium">{pages[0].note.text}</p><p className="mt-1 text-olive">{NOTE}</p></div>],
+  },
+  {
+    name: "See it all on one page", settled: after.settled,
+    body: "What the client wrote, what you ticked and what is still open. Copy the open questions for the client, or save the brief as a PDF.",
     leaves: [
-      <div key="confirmed"><Label status="confirmed">{found("confirmed").length} confirmed</Label><p className="said mt-1 text-lg text-olive">“{found("confirmed")[1].quotes[0]}”</p></div>,
-      <div key="unclear"><Label status="unclear">{found("unclear").length} unclear</Label><p className="said mt-1 text-lg text-olive">“{found("unclear")[2].quotes[0]}”</p></div>,
-      <div key="missing"><Label status="missing">{gaps.length} missing</Label><p className="mt-1 text-olive">{gaps.slice(0, 2).map((p) => p.label).join(", ")}</p></div>,
+      <div key="confirmed"><Label status="confirmed">{found("confirmed").length} details in the brief</Label><p className="said mt-1 text-lg text-olive">“{found("confirmed").filter((p) => p.quotes.length)[1].quotes[0]}”</p></div>,
+      <div key="open"><Label status="missing">{open.length} still open</Label><p className="mt-1 text-olive">{open.map((p) => p.label).join(", ")}</p></div>,
     ],
   },
   {
-    name: "Edit the draft", settled: before.settled,
-    body: "Relabel a point, fill a gap or drop a decision this job does not need. What you write is marked Added by you, so it does not move the count.",
-    leaves: [<div key="added"><Label status="added" /><p className="mt-1 text-olive">2 rounds of changes included</p></div>],
-  },
-  {
-    name: "Send the questions", settled: before.settled,
-    body: "Seven at most, with what affects the price first. Copy them as a WhatsApp message or an email and send them yourself.",
-    leaves: sent.slice(0, 3).map((q, i) => <p key={q.id} className="grid grid-cols-[1.5rem_1fr]"><span className="font-semibold text-sea">{i + 1}</span>{q.text}</p>),
-  },
-  {
-    name: "Paste the reply", settled: after.settled,
-    body: "Answers are matched by number. Firm ones become Confirmed, with the question and answer kept as evidence. A “not sure” stays open.",
-    leaves: [firm, open].map((m) => (
-      <div key={m.n}>
-        <Label status={m.firm ? "confirmed" : "unclear"}>{m.firm ? "Now confirmed" : "Stays open"}</Label>
-        <p className="mt-1 text-olive">{m.question.text}</p>
-        <p className="said text-lg">“{m.answer}”{m.value !== m.answer && <span className="font-sans text-base not-italic"> {m.value}</span>}</p>
-      </div>
-    )),
+    name: "Send your reply", settled: after.settled,
+    body: "A message in plain words: what you understood, how you will make it, your price and your terms. Edit it, copy it and send it.",
+    leaves: letter.slice(0, 2).map((p) => <p key={p}>{p}</p>),
   },
 ];
 

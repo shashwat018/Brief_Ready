@@ -1,44 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { addPoint, badge, brief, briefText, checklist, editPoint, removePoint, scope, scopeText } from "@/lib/review";
+import { addPoint, badge, brief, briefText, checklist, editPoint, guideOf, named, removePoint, scope, scopeText } from "@/lib/review";
+import { TYPES } from "@/lib/checklists";
 import type { Draft } from "@/lib/types";
 import { Segmented } from "./controls";
-import { copy } from "./copy";
+import { Export } from "./export";
 import { StatusIcon } from "./marks";
 import type { Notify, Update } from "./workspace";
 
-interface Props { draft: Draft; update: Update; notify: Notify; terms: string; setTerms: (t: string) => void; shown: (s: string) => string }
+interface Props { draft: Draft; update: Update; notify: Notify; terms: string; setTerms: (t: string) => void; shown: (s: string) => string; share: () => void }
 
 const VIEWS = { brief: "Full brief", scope: "Scope for the quote" };
 
-export function BriefTab({ draft, update, notify, terms, setTerms, shown }: Props) {
+export function BriefTab({ draft, update, notify, terms, setTerms, shown, share }: Props) {
   const [view, setView] = useState<keyof typeof VIEWS>("brief");
-  const name = view === "brief" ? "Brief" : "Scope";
-  const text = view === "brief" ? briefText : scopeText;
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([text(draft, terms, true)], { type: "text/markdown" }));
-    Object.assign(document.createElement("a"), { href: url, download: `project-${view}.md` }).click();
-    URL.revokeObjectURL(url);
-    notify(`${name} downloaded`);
-  };
+  const guide = guideOf(draft);
 
   return (
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-md text-olive">{view === "brief" ? "Filled only from confirmed points and your own additions. Click any line to edit it." : "What the quote covers, and what it still waits for."}</p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="btn btn-sage" onClick={() => copy(text(draft, terms), `${name} copied`, notify)}>Copy {view}</button>
-          <button type="button" className="btn btn-beige" onClick={download}>Download {view}</button>
-        </div>
+        <p data-screen className="max-w-md text-olive">{view === "brief" ? "Everything the client said, what is still open, and your own additions. Click a settled line to edit it." : "What the quote covers, and what it still waits for."}</p>
+        <Export name={view === "brief" ? "Brief" : "Scope"} draft={draft} terms={terms} notify={notify} text={view === "brief" ? briefText : scopeText} share={share} />
       </div>
-      <div className="mt-6"><Segmented label="View" value={view} options={VIEWS} onChange={setView} /></div>
-      {view === "brief" ? <FullBrief draft={draft} update={update} /> : <Scope draft={draft} terms={terms} shown={shown} />}
+      <div data-screen className="mt-6"><Segmented label="View" value={view} options={VIEWS} onChange={setView} /></div>
+      <h2 className="title mt-8 text-4xl">{guide?.title || `${TYPES[draft.type]} project`}</h2>
+      {guide?.summary && <p className="mt-3 max-w-3xl text-lg">{guide.summary}</p>}
+      {view === "brief" ? <FullBrief draft={draft} update={update} shown={shown} /> : <Scope draft={draft} terms={terms} shown={shown} />}
 
-      <section className="mt-12">
+      <section className={`mt-12 ${terms.trim() ? "" : "print:hidden"}`}>
         <h2 className="text-xl"><label htmlFor="brief-terms">My terms</label></h2>
-        <p className="mt-1 text-olive">One per line. Saved in this browser and added to the end of every brief, apart from what the client said.</p>
-        <textarea id="brief-terms" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={"2 rounds of changes included\n50% in advance\nHosting not included"} className="field mt-3" />
+        <p data-screen className="mt-1 text-olive">One per line. Saved in this browser and added to the end of every brief, apart from what the client said.</p>
+        <textarea id="brief-terms" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={"2 rounds of changes included\n50% in advance\nHosting not included"} className="field mt-3 field-sizing-content min-h-28" />
       </section>
     </div>
   );
@@ -55,7 +48,7 @@ function Scope({ draft, terms, shown }: Pick<Props, "draft" | "terms" | "shown">
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {included.map((p) => (
               <li key={p.id} className="grid gap-x-6 py-3 sm:grid-cols-[1fr_auto]">
-                <span>{p.label}: {p.value}<span className="said block text-lg text-forest/90">“{shown(p.quotes.join(", "))}”</span></span>
+                <span>{named(p)} {p.value}{p.quotes.length > 0 && <span className="said block text-lg text-forest/90">“{shown(p.quotes.join(", "))}”</span>}</span>
                 <span className="text-sm text-olive">{p.changed ? "Changed by you" : badge(p)}</span>
               </li>
             ))}
@@ -65,7 +58,7 @@ function Scope({ draft, terms, shown }: Pick<Props, "draft" | "terms" | "shown">
       {added.length > 0 && (
         <section>
           <h2 className="flex items-center gap-2.5 text-xl"><StatusIcon status="added" className="size-5" />Added by you</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">{added.map((p) => <li key={p.id} className="py-2.5">{p.label}: {p.value}</li>)}</ul>
+          <ul className="mt-3 divide-y divide-line border-y border-line">{added.map((p) => <li key={p.id} className="py-2.5">{named(p)} {p.value}</li>)}</ul>
         </section>
       )}
       <section>
@@ -76,10 +69,10 @@ function Scope({ draft, terms, shown }: Pick<Props, "draft" | "terms" | "shown">
   );
 }
 
-function FullBrief({ draft, update }: Pick<Props, "draft" | "update">) {
+function FullBrief({ draft, update, shown }: Pick<Props, "draft" | "update" | "shown">) {
   return (
     <>
-      <div className="sheet mt-6 px-5 md:px-6 [&>section:last-child]:border-b-0">
+      <div className="mt-6 border-t border-line">
         {brief(draft).map((s) => (
           <section key={s.id} className="grid gap-x-8 gap-y-2 border-b border-line py-5 md:grid-cols-[10rem_1fr]">
             <h2 className="text-lg">{s.title}</h2>
@@ -100,10 +93,16 @@ function FullBrief({ draft, update }: Pick<Props, "draft" | "update">) {
                         }}
                       />
                     </div>
-                    <span className={`text-sm sm:pt-6 ${p.source === "you" ? "text-sea" : "text-olive"}`}>{p.changed ? "Changed by you" : badge(p)}</span>
+                    <span className={`text-sm sm:pt-6 ${p.source === "you" ? "text-plum" : "text-olive"}`}>{p.changed ? "Changed by you" : badge(p)}</span>
                   </li>
                 ))}
-                {s.open.map((o, i) => <li key={`${o}${i}`} className="text-olive">{o}: <span className="border-b border-dashed border-olive/70 text-forest">To be confirmed</span></li>)}
+                {s.open.map((p) => (
+                  <li key={p.id} className="text-olive">
+                    {p.label}: <span className="border-b border-dashed border-olive/70 text-forest">To be confirmed</span>
+                    {p.quotes.length > 0 && <span className="said block text-lg text-forest/90">{p.quotes.map((q) => `“${shown(q)}”`).join("  ")}</span>}
+                    {p.noted && <span className="block text-forest">{shown(p.value ?? "")}</span>}
+                  </li>
+                ))}
                 {!s.lines.length && !s.open.length && <li className="w-fit border-b border-dashed border-olive/70">To be confirmed</li>}
               </ul>
               <AddLine title={s.title} onAdd={(v) => update(addPoint(draft, `own:${s.id}`, "Note", v), `Added to ${s.title}`)} />
