@@ -112,3 +112,13 @@ test("lessons travel as a code, and nonsense is refused", async () => {
   assert.equal(await unpackLessons(await packLessons({ count: 1, change: { 99999999: 1 } })), null);
   assert.equal(await unpackLessons("hello"), null);
 });
+
+test("points chained with commas are read one by one, so one maybe does not hide the rest", async () => {
+  const line = "Need a logo and a simple website for my yoga studio in Baner, budget 15k, want it in 2 weeks, maybe Instagram posts too.";
+  const d = await analyse(line);
+  const budget = of(d, "budget");
+  assert.deepEqual([budget.length, budget[0]?.status, budget[0]?.quotes[0]], [1, "confirmed", "budget 15k"]);
+  assert.equal(of(d, "deadline")[0]?.status, "unclear");
+  // The maybe stays with the posts, and no quote is the whole line.
+  assert.ok(d.points.filter((p) => p.quotes.some((q) => /maybe/i.test(q))).every((p) => p.status === "unclear" && !p.quotes.includes(line.slice(0, -1))));
+});
