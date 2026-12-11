@@ -31,7 +31,9 @@ something the client said.
 5. `leftOutNot` catches the "not" standing just outside the quote, in English before the words
    and in Hindi after them: "blog nahi chahiye".
 6. A vague word or a hedge inside the quote makes the point Unclear, with the word named.
-7. Anything the freelancer adds or changes is marked "Added by you" or "Changed by you" and
+7. A hedge that begins a clause of its own splits the point: "Menu, gallery and a contact page"
+   stays Confirmed and "maybe online orders later" becomes an Unclear point with its own question.
+8. Anything the freelancer adds or changes is marked "Added by you" or "Changed by you" and
    never carries the "Quote checked" mark.
 
 Measured: 20 of 20 tampered quotes rejected, `src/lib/evidence.test.ts`.
@@ -74,3 +76,5 @@ banner says so. A judge never sees an error page.
   wrote.
 - The lexicon grew from the 38 words of the first draft to 162 words and 72 hedges, which meets
   the "about 150 terms" of the Round 1 proposal.
+- Splitting a point into a Confirmed fact and an Unclear qualifier now covers hedges as well as
+  vague words. Before, one "maybe" at the end of a list left the whole list open.
