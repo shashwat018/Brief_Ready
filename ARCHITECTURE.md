@@ -43,6 +43,8 @@ The client's own text at that place is shown, never the copy. Then:
 
 - No quote found: the point is dropped.
 - A vague word such as "modern" or "maybe": Unclear.
+  `lexicon.ts` holds 162 vague words and 72 hedges, grouped as ISO/IEC/IEEE 29148 groups them:
+  quality, speed, amount, comparison and open scope. Each vague word carries the readings to offer the client.
 - A "not" right beside the quote that was left out of it: Unclear.
 - A value with a figure, currency or date that the quote does not have: replaced by the quote.
 
