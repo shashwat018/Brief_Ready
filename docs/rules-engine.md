@@ -140,3 +140,47 @@ the place it means.
 
 None of this is built. Section 1.2 of the build plan says no Round 3 feature starts before the
 Round 2 submission is in, and nothing here has.
+
+## Changes from the Round 1 plan, in the rules engine
+
+For the "Explanation of changes made to the original plan" answer. Siddhant can paste these.
+
+1. **Rules only mode was replaced by our own model in the browser.** Section 5.7 of the build
+   plan described a fallback where nothing is ever Confirmed, used when the AI fails. We trained
+   a small model that runs in the browser instead. It reads every message with no key at all and
+   still confirms what plain code can prove. The AI became an addition, not the main reader.
+   There is no `FORCE_RULES_ONLY` flag any more.
+2. **Typo tolerant matching moved from Round 3 into Round 2.** The reader needed it to find
+   quotes the model had tidied up.
+3. **The claim check moved earlier too.** Without it a point could gain a currency the client
+   never wrote.
+4. **Splitting one point into a Confirmed fact and an Unclear qualifier now covers hedges**, not
+   only vague words. Before, one "maybe" at the end of a list left the whole list open.
+5. **The lexicon is 168 vague words and 73 hedges**, against the "about 150 terms" promised. The
+   groups follow ISO/IEC/IEEE 29148. The last six words came from mining the labelled messages.
+6. **The question order differs from section 5.6**, on purpose. See the note above.
+7. **Masking covers links written without `http`,** such as `mybakery.com`. The plan named only
+   emails, phone numbers and links.
+8. **The input cap is 15,000 characters,** not the 6,000 in the plan.
+
+## Completed features, rules engine
+
+One line each, for the "List of completed features" answer. Every line is covered by a test.
+
+- Finds the client's exact words in the message, allowing a different case, spacing and quote
+  marks, and one typo in every four words for quotes of three words or more.
+- Rejects any quote whose number, date, currency or "not" differs from the message.
+- Replaces a value that says more than its quote with the client's own words.
+- Catches a "not" standing just outside the quote, in English before the words and in Hindi
+  after them.
+- Splits one statement into a Confirmed fact and an Unclear qualifier when a vague word or a
+  hedge opens only part of it.
+- Flags 168 vague words and 73 hedges, each with the readings to put to the client.
+- Hides emails, phone numbers of ten digits or more, and links with or without `http`, in the
+  browser, without moving a character.
+- Reports which checklist decisions of the detected project type are covered, Unclear or
+  Missing, and never invents a Missing one.
+- Builds the client questions, the brief fields and the deliverables checklist, seven questions
+  at most, numbered so a reply can be matched back.
+- Reads Hinglish and Devanagari, and Indian money forms: ₹, Rs, Rs., INR, rupees, 25k, 25,000,
+  1.5 lakh, 1.5L.
