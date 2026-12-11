@@ -35,6 +35,9 @@ export const mask = (text: string) =>
   text
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]*[^\s@.,;:!?)]/g, (s) => "•".repeat(s.length))
     .replace(/\b(?:https?:\/\/|www\.)\S*[^\s.,;:!?)]/gi, (s) => "•".repeat(s.length))
+    // A link the client wrote without http:// or www., such as "mybakery.com/menu". The ending must be
+    // lower case, so a missing space after a full stop ("our site.In Pune") is left alone.
+    .replace(/\b[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|info|online|store|shop|site|tech|dev|app|biz|xyz|co|in|io|me|ai|uk|us)\b(?:\/\S*[^\s.,;:!?)])?/g, (s) => "•".repeat(s.length))
     .replace(/\+?\d(?:[\s()-]*\d){9,}/g, (s) => "•".repeat(s.length));
 
 const NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split(" ");

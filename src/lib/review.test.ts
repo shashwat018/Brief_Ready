@@ -51,6 +51,19 @@ test("masking hides personal data and keeps every position", () => {
   assert.ok(m.endsWith("Budget 25k"));
 });
 
+test("masking hides a link written without http or www", () => {
+  const t = "Our old site is mybakery.com/menu and we also sell on Zomato.in, budget 25k by 5 March";
+  const m = mask(t);
+  assert.equal(m.length, t.length);
+  assert.ok(!/mybakery|Zomato\.in/.test(m));
+  assert.ok(m.endsWith("budget 25k by 5 March"));
+});
+
+test("masking leaves ordinary words and figures alone", () => {
+  for (const t of ["We sell cakes.In Pune we have two shops", "Budget is 1.5 lakh, approx 2.25 lakh with photos", "Send the logo.png and the brief.pdf", "No. 12, Main Road"])
+    assert.equal(mask(t), t, t);
+});
+
 test("at most seven questions, and a one line request asks about its vague word", async () => {
   const d = await sample(1);
   assert.ok(isSparse(d));
