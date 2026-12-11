@@ -2531,3 +2531,34 @@ in terms of specifics
 as for the scope of work
 I hope we can work together
 your profile looks like a good match
+
+// Publicity and press. Clients call this PR, and without these lines the reader filed it under writing or branding.
+# deliverable/marketing
+we need a pr campaign for our new product
+I need a pr strategy for our product launch
+looking for someone to handle our pr
+need a pr agency for our {biz}
+I need a high quality idea for the pr of my product
+we need a press release for our new product
+write a press release and send it to the media
+we want press coverage for our launch
+need publicity for our new product
+help us with public relations
+get us covered in the local press
+someone to pitch our story to journalists
+pr and outreach for our brand launch
+publicity ke liye koi chahiye
+hamare product ki pr karni hai
+we want our launch talked about in the press
+need media outreach for our {biz} in {city}
+
+// A website that has to work on a phone. "Mobile friendly" sent these to the mobile app checklist.
+# deliverable/website
+we need a mobile friendly website for our {biz}
+our site must work well on phones
+a responsive website for our {biz}
+we want a mobile friendly site, nothing fancy
+the website should look good on mobile
+most of our customers use phones, so the site has to suit them
+website jo phone par theek chale
+a site that works on mobile and desktop
