@@ -93,7 +93,10 @@ test("the AI routes refuse nonsense and other sites", async ({ request }) => {
 
 test("the security headers are sent", async ({ request }) => {
   const h = (await request.get("/")).headers();
-  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  const csp = h["content-security-policy"];
+  // Scripts, data and fonts only from this site; never inside another site's page.
+  for (const rule of ["default-src 'self'", "connect-src 'self'", "font-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) expect(csp).toContain(rule);
+  expect(csp).not.toContain("unsafe-eval");
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["x-powered-by"]).toBeUndefined();
 });

@@ -97,6 +97,12 @@ const TURN = /[,;:]\s*|\s[-–—]\s+|\s+(?=(?:and|but|also|plus|because|so that
 const SENTENCE = /(?:[^.!?\n]|[.](?=[^\s])|(?<=\b(?:dr|mr|mrs|ms|prof|rs|no|approx|vs|st))[.])+[.!?]*/gi;
 /** What starting another segment costs. Higher keeps sentences whole. */
 const COST = 0.05;
+/**
+ * What cutting at a comma or semicolon earns. Clients chain separate points with commas, as in
+ * "a website for my studio, budget 15k, in 2 weeks, maybe posts too". Without it the whole line is one part,
+ * and one "maybe" makes the budget and the date Unclear too. 0.6 was the best value on the tune set.
+ */
+const COMMA_CUT = 0.6;
 const MAX_JOIN = 12;
 
 /** Cuts a message into parts that are each about one thing, choosing the cut with the best total odds. */
@@ -111,7 +117,7 @@ export function segments(message: string, r: Reader): Segment[] {
       for (let i = Math.max(0, j - MAX_JOIN); i < j; i++) {
         const raw = m[0].slice(cuts[i], cuts[j]);
         const p = topicOdds(raw, r), sure = Math.max(...p);
-        const total = best[i].total + Math.log(sure) - COST;
+        const total = best[i].total + Math.log(sure) - COST + (i > 0 && /[,;]\s*$/.test(m[0].slice(0, cuts[i])) ? COMMA_CUT : 0);
         if (total <= best[j].total) continue;
         const start = m.index + cuts[i] + Math.max(0, raw.search(/[\p{L}\p{N}₹$€£•+]/u));
         const end = m.index + cuts[i] + raw.replace(/[^\p{L}\p{M}\p{N}•%)+?]+$/u, "").length;
