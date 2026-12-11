@@ -130,3 +130,9 @@ test("with two open wishes, answering one leaves the other to ask", async () => 
   const next = applyReply(d, matchReply(`${n}. later`, outgoing(d)).matches);
   assert.ok(next.questions.some((q) => /online payments/.test(q.text)), JSON.stringify(next.questions.map((q) => q.text)));
 });
+
+test("a greeting without a comma is not said back", async () => {
+  const r = replyText(await analyse("Hey I need a logo for my bakery"), "plain", "", []);
+  assert.match(r, /You need a logo for your bakery\./);
+  assert.doesNotMatch(r, /hey/i);
+});

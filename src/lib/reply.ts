@@ -189,6 +189,8 @@ const SKIP = /^(?:Asked of you|Paid before|How it works today|When the client is
 
 const bare = (s: string) => s.trim()
   .replace(/^(?:hi|hello|hey|namaste|dear)\b[^,.!]{0,30}[,.!]\s*/i, "")
+  // "Hey I need a logo" has no comma after the greeting.
+  .replace(/^(?:hi|hello|hey|namaste)\s+(?=(?:i|we)\b)/i, "")
   .replace(/^(?:i['’]m|i am|this is|my name is)\s+[^,]{2,40},\s*(?:and\s+)?(?=(?:i|we)\b)/i, "")
   .replace(/^(?:(?:so|also|and|but|plus|aur|bhai|subject:|however,?|specifically,?|honestly,?|as you (?:know|are aware),?|please note that|(?:regarding|as for|in terms of)[^,]{2,40},)\s+)+/i, "")
   .replace(/^(?:where|so that|that|which means)\s+(?=(?:\S+\s+){1,2}(?:can|should|will|must)\b)/i, "").replace(/,?\s*(?:please|pls|plz)$/i, "");
