@@ -184,6 +184,14 @@ export const VAGUE: Record<string, Vague> = {
   "general public": who("Anybody who finds it", "A group they have not named yet"),
   "young audience": who("Under 18", "18 to 25", "25 to 35"),
   "our kind of customer": who("A group they have not named yet", "The people who buy today"),
+  // Found in the labelled messages, where the lexicon missed them.
+  rough: look("A first version to work from", "An outline, not the finished thing"),
+  comprehensive: many("Every item you list now", "Whatever a job of this kind usually covers"),
+  regular: many("Weekly", "Every two weeks", "Monthly"),
+  "easy to navigate": does("Few steps", "A clear menu", "Search"),
+  "easy to understand": look("Short sentences", "No jargon", "Examples"),
+  "easy to manage": does("A page where the client edits content", "No code needed"),
+
   "more sales": aim("More orders on the site", "More enquiries", "A higher order value"),
   "more traffic": aim("More visitors", "More visitors who buy", "A higher place on Google"),
   "go viral": aim("Many shares", "A number of views they have not named"),
@@ -194,7 +202,7 @@ export const VAGUE: Record<string, Vague> = {
 
 // Hedges. The client has not settled this yet, whatever else the sentence says.
 const HEDGES = ["maybe", "ideally", "hopefully", "might", "shayad", "dekhte hai", "perhaps", "probably", "possibly", "around", "approx", "approximately", "roughly", "about(?=\\s+[₹$\\d])", "if possible", "later", "at some point", "sort of", "kind of", "or so", "not sure", "don['’]?t know", "you decide", "up to you", "whatever", "depends", "tbd",
-  "we['’]?ll see", "let['’]?s see", "think about it", "thinking of", "thinking about", "considering", "open to", "no idea", "not decided", "not fixed", "to be decided", "to be confirmed", "subject to change", "can change", "for now", "tentative", "tentatively", "provisional", "ballpark", "give or take", "more or less", "somewhere", "something like that", "or something", "or similar", "and similar", "if needed", "if required", "if you think", "as you see fit", "as needed", "when possible", "whenever", "sometime", "someday", "down the line", "in future", "in the future", "second phase", "phase two", "pata nahi", "baad mein", "soch rahe", "ho sakta hai", "agar possible"];
+  "we['’]?ll see", "let['’]?s see", "think about it", "thinking of", "thinking about", "considering", "open to", "no idea", "not decided", "not fixed", "to be decided", "to be confirmed", "subject to change", "can change", "for now", "tentative", "tentatively", "provisional", "ballpark", "give or take", "more or less", "somewhere", "something like that", "or something", "or similar", "and similar", "if needed", "if required", "if you think", "as you see fit", "as needed", "when possible", "whenever", "sometime", "someday", "down the line", "in future", "in the future", "second phase", "phase two", "pata nahi", "baad mein", "soch rahe", "ho sakta hai", "agar possible", "a bit"];
 
 const words = (list: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.join("|")})(?![\\p{L}\\p{N}])`, "giu");
 

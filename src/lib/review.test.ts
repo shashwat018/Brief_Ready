@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { clientOnly } from "./lexicon.ts";
+import { clientOnly, softWord } from "./lexicon.ts";
 import { addPoint, applyReply, briefText, createDraft, editPoint, isSparse, locate, mask, matchReply, missingPoints, outgoing, questionsText, readiness, relabel, removePoint, restorePoint, scopeText, setLenient, setType, suggest, unwatchWord, watchWord, ignorePart, includePart, planText, sameFigures, unused } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
 
@@ -281,4 +281,24 @@ test("a point that says \u20B925,000 where the client wrote 25k keeps the client
   const d = createDraft(text, { engine: "own", projectType: "website",
     points: [{ slot: "budget", label: "Budget", status: "confirmed", quotes: ["budget 25k"], value: "\u20B925,000" }] });
   assert.equal(d.points[0].value, "budget 25k");
+});
+
+test("the words the labelled messages showed the lexicon was missing", () => {
+  for (const t of [
+    "We already have a rough concept for the logo",
+    "we would like to see a comprehensive collection",
+    "with regular check-ins to ensure the project is on track",
+    "a design that is easy to navigate",
+    "easy-to-understand content",
+    "they all seem a bit high",
+  ]) assert.ok(softWord(t), t);
+  // The same messages showed these are not requirements, so they must stay quiet.
+  for (const t of [
+    "Best regards,",
+    "We would aim to complete the redesign within the next 8-10 weeks",
+    "we agreed on a total of $5,000 for both the cover design",
+    "I hope you are doing great",
+    "We will provide a detailed brief with our requirements",
+    "The ideal candidate should have experience in writing about finance",
+  ]) assert.equal(softWord(t), undefined, t);
 });

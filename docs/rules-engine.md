@@ -90,3 +90,53 @@ banner says so. A judge never sees an error page.
   the "about 150 terms" of the Round 1 proposal.
 - Splitting a point into a Confirmed fact and an Unclear qualifier now covers hedges as well as
   vague words. Before, one "maybe" at the end of a list left the whole list open.
+
+## Round 3, improvement I1: what the Evidence Lock still cannot do
+
+The Round 1 proposal described I1 as typo tolerant matching, demoting a point that says more than
+its quote, and highlighting in both directions. Most of that shipped in Round 2, so the Round 1
+wording would promise work that is already done. These three are what is really left, and the
+first one is a hole we can show.
+
+### I1a. The key noun check
+
+Today a value is demoted when it holds a figure, a currency, a month, a weekday or a "not" that
+its quote does not. It is not demoted when it holds a **thing** the quote does not. On the
+request "We need a website with a menu page", a reading of
+
+    quote: "a menu page"   value: "A menu page and a blog"
+
+is shown as Confirmed, with the client's own words beside it. The blog was never mentioned. This
+only reaches the screen through the large model reader, because our own reader builds every value
+out of the quote itself, but it is still the promise we make at the top of the README.
+
+The check: a Confirmed value may not contain a deliverable or feature word, from the checklist
+cues and the word families, that appears nowhere in the client's message. Not merely absent from
+the quote, absent from the whole message, so an honest paraphrase is never punished.
+
+How we prove it: 20 seeded readings whose value adds one such word, all demoted to Unclear, and
+Confirmed precision on the 15 held out requests no lower than it is now.
+
+### I1b. Highlighting in both directions
+
+Hovering a point lights up the client's words today. The other direction, selecting text in the
+message and seeing which points rest on it, was in the Round 1 proposal and is not built. It is
+what lets a freelancer check a brief sentence by sentence instead of point by point.
+
+How we prove it: in user tests with five to eight freelancers, they can say correctly which words
+each fact came from.
+
+### I1c. Short quotes and repeated quotes
+
+Two limits we know about and have written in the README. A typo is forgiven only in quotes of
+three words or more, so "gallery page" against "gallary page" is dropped rather than found. And a
+quote that appears twice always lights up the first place, even when the point means the second.
+
+How we prove it: a set of two word quotes each with one typo, all found, with numbers, dates and
+negations still exact; and a set of requests where a quote appears twice, each point matched to
+the place it means.
+
+### Not started
+
+None of this is built. Section 1.2 of the build plan says no Round 3 feature starts before the
+Round 2 submission is in, and nothing here has.
