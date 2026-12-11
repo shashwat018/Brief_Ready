@@ -122,3 +122,25 @@ test("points chained with commas are read one by one, so one maybe does not hide
   // The maybe stays with the posts, and no quote is the whole line.
   assert.ok(d.points.filter((p) => p.quotes.some((q) => /maybe/i.test(q))).every((p) => p.status === "unclear" && !p.quotes.includes(line.slice(0, -1))));
 });
+
+test("a settled statement with an open wish on the end becomes two points", async () => {
+  const d = await analyse("We need a website with a menu, a gallery and a contact page, maybe online orders later");
+  const pages = d.points.find((p) => p.status === "confirmed" && p.quotes.join(" ").includes("contact page"));
+  const wish = d.points.find((p) => p.status === "unclear");
+  assert.ok(pages, JSON.stringify(d.points.map((p) => [p.status, p.quotes])));
+  assert.deepEqual(wish?.quotes, ["maybe online orders later"]);
+  // The open part asks about itself, not about the whole sentence.
+  assert.ok(!/contact page/.test(JSON.stringify(d.questions.filter((q) => q.on))));
+});
+
+test("a figure stays settled when only the part after it is open", async () => {
+  const d = await analyse("Budget is 25k, maybe a bit more");
+  assert.deepEqual(d.points.map((p) => [p.status, p.quotes[0]]), [["confirmed", "Budget is 25k"], ["unclear", "maybe a bit more"]]);
+});
+
+test("a hedge in the middle of one statement still leaves the whole of it open", async () => {
+  for (const m of ["We are thinking 25k for this", "Maybe a blog"]) {
+    const d = await analyse(m);
+    assert.ok(d.points.every((p) => p.status === "unclear"), m);
+  }
+});
