@@ -250,3 +250,35 @@ test("sample plans only quote what the client wrote", () => {
     assert.deepEqual(g.risks.map((r) => r.quotes.length), s.extraction.guide!.risks.map((r) => r.quotes.length), s.id);
   }
 });
+
+test("the masker hides every shape of personal data, and nothing moves", () => {
+  const cases: [string, RegExp][] = [
+    ["Mail me at a@b.com", /a@b\.com/],
+    ["Two mails a@b.com and c@d.org", /a@b|c@d/],
+    ["Call 98765 43210", /98765/],
+    ["Call +91 98765 43210", /98765/],
+    ["Call 9876543210", /9876543210/],
+    ["Call 020-1234-5678 at work", /1234/],
+    ["See https://x.in/a", /x\.in/],
+    ["See www.example.com", /example/],
+    ["Our site mybakery.com is old", /mybakery/],
+    ["We sell on Zomato.in now", /Zomato/],
+    ["Mail a@b.com and call 98765 43210", /a@b|98765/],
+    ["Mail a@b.com, c@d.org and call 98765 43210 today", /a@b|c@d|98765/],
+  ];
+  for (const [text, leak] of cases) {
+    const m = mask(text);
+    assert.equal(m.length, text.length, text);
+    assert.ok(!leak.test(m), text);
+  }
+  // Positions after two emails and a phone number.
+  const two = "Mail a@b.com, c@d.org and call 98765 43210, budget 25k";
+  assert.ok(mask(two).endsWith("budget 25k"));
+});
+
+test("a point that says \u20B925,000 where the client wrote 25k keeps the client's words", () => {
+  const text = "We need a modern website with a gallery, budget 25k, by 5 March";
+  const d = createDraft(text, { engine: "own", projectType: "website",
+    points: [{ slot: "budget", label: "Budget", status: "confirmed", quotes: ["budget 25k"], value: "\u20B925,000" }] });
+  assert.equal(d.points[0].value, "budget 25k");
+});

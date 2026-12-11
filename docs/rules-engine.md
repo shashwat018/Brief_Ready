@@ -62,6 +62,18 @@ Missing. Missing decisions come from the checklist, never from the model. Questi
 by what changes the price, then what blocks the start, then what affects quality. Seven at most,
 numbered so a reply can be matched back.
 
+One rule in the code is not the rule the Round 2 plan writes down, and the code is the one we
+should keep. Section 5.6 of the plan says that at equal priority a Missing decision comes before
+an Unclear one. The code does the opposite, and it also lifts anything the client raised but left
+vague up one tier. A client who wrote "before Diwali" is asking to be asked about the date, and a
+question about words they used reads better than a question about something they never mentioned.
+The written plan and the submission PDF need this sentence in place of the old one:
+
+  Questions are sorted by what changes the price, then what blocks the start, then what affects
+  quality. Anything the client raised but left vague moves up one tier, because a question about
+  their own words is easier to answer. Inside a tier, what they raised comes first, then the
+  checklist order.
+
 ## When the AI is not there
 
 Rules only mode runs the same lexicon, the same slot check and the same question builder in the

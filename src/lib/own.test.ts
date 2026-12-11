@@ -6,7 +6,7 @@ import { learn, mergeLessons, NO_LESSONS, topicOdds } from "./brain.ts";
 import { isBriefCode, packDraft, packLessons, unpackDraft, unpackLessons } from "./code.ts";
 import { lessonsFrom } from "./learn.ts";
 import { loadWeights } from "./own.ts";
-import { applyReply, confirmPlain, matchReply, movePoint, outgoing, relabel, setLenient, setType, unused } from "./review.ts";
+import { applyReply, confirmPlain, matchReply, missingPoints, movePoint, outgoing, relabel, setLenient, setType, unused } from "./review.ts";
 import { TOPIC_IDS } from "./topics.ts";
 import type { Draft } from "./types.ts";
 
@@ -143,4 +143,11 @@ test("a hedge in the middle of one statement still leaves the whole of it open",
     const d = await analyse(m);
     assert.ok(d.points.every((p) => p.status === "unclear"), m);
   }
+});
+
+test("the bakery request reports the six missing decisions the proposal names", async () => {
+  const d = await analyse("Hi! We run a small bakery in Pune. Need a modern website ASAP, something simple like Starbucks. Menu, gallery and a contact page, maybe online orders later. We'll share photos. Budget around 25k. Finish before Diwali?");
+  const open = missingPoints(d).map((p) => p.slot);
+  for (const slot of ["text", "domain", "updates", "revisions", "done", "contact"]) assert.ok(open.includes(slot), `${slot} in ${open.join(", ")}`);
+  assert.ok(d.questions.filter((q) => q.on).length <= 7);
 });
