@@ -6,7 +6,7 @@ import { learn, mergeLessons, NO_LESSONS, topicOdds } from "./brain.ts";
 import { isBriefCode, packDraft, packLessons, unpackDraft, unpackLessons } from "./code.ts";
 import { lessonsFrom } from "./learn.ts";
 import { loadWeights } from "./own.ts";
-import { applyReply, confirmPlain, matchReply, movePoint, outgoing, relabel, setLenient, setType, unused } from "./review.ts";
+import { applyReply, confirmPlain, matchReply, missingPoints, movePoint, outgoing, relabel, setLenient, setType, unused } from "./review.ts";
 import { TOPIC_IDS } from "./topics.ts";
 import type { Draft } from "./types.ts";
 
@@ -121,4 +121,33 @@ test("points chained with commas are read one by one, so one maybe does not hide
   assert.equal(of(d, "deadline")[0]?.status, "unclear");
   // The maybe stays with the posts, and no quote is the whole line.
   assert.ok(d.points.filter((p) => p.quotes.some((q) => /maybe/i.test(q))).every((p) => p.status === "unclear" && !p.quotes.includes(line.slice(0, -1))));
+});
+
+test("a settled statement with an open wish on the end becomes two points", async () => {
+  const d = await analyse("We need a website with a menu, a gallery and a contact page, maybe online orders later");
+  const pages = d.points.find((p) => p.status === "confirmed" && p.quotes.join(" ").includes("contact page"));
+  const wish = d.points.find((p) => p.status === "unclear");
+  assert.ok(pages, JSON.stringify(d.points.map((p) => [p.status, p.quotes])));
+  assert.deepEqual(wish?.quotes, ["maybe online orders later"]);
+  // The open part asks about itself, not about the whole sentence.
+  assert.ok(!/contact page/.test(JSON.stringify(d.questions.filter((q) => q.on))));
+});
+
+test("a figure stays settled when only the part after it is open", async () => {
+  const d = await analyse("Budget is 25k, maybe a bit more");
+  assert.deepEqual(d.points.map((p) => [p.status, p.quotes[0]]), [["confirmed", "Budget is 25k"], ["unclear", "maybe a bit more"]]);
+});
+
+test("a hedge in the middle of one statement still leaves the whole of it open", async () => {
+  for (const m of ["We are thinking 25k for this", "Maybe a blog"]) {
+    const d = await analyse(m);
+    assert.ok(d.points.every((p) => p.status === "unclear"), m);
+  }
+});
+
+test("the bakery request reports the six missing decisions the proposal names", async () => {
+  const d = await analyse("Hi! We run a small bakery in Pune. Need a modern website ASAP, something simple like Starbucks. Menu, gallery and a contact page, maybe online orders later. We'll share photos. Budget around 25k. Finish before Diwali?");
+  const open = missingPoints(d).map((p) => p.slot);
+  for (const slot of ["text", "domain", "updates", "revisions", "done", "contact"]) assert.ok(open.includes(slot), `${slot} in ${open.join(", ")}`);
+  assert.ok(d.questions.filter((q) => q.on).length <= 7);
 });

@@ -1,7 +1,7 @@
 import { firmness, NO_LESSONS, projectType, segments, type Lessons, type Reader, type Segment, type Weights } from "./brain.ts";
 import { CHECKLISTS, SLOTS } from "./checklists.ts";
 import { gapsFor } from "./know.ts";
-import { approxRe, clientOnly, findHedges, findVague } from "./lexicon.ts";
+import { approxRe, clientOnly, findHedges, findVague, softWord } from "./lexicon.ts";
 import { mask, NOW } from "./review.ts";
 import { slotFor, TOPICS } from "./topics.ts";
 import type { Ask, ExtractedPoint, Extraction, ProjectType } from "./types.ts";
@@ -85,6 +85,24 @@ function around(text: string, words: string[]) {
     .filter((p) => /[\p{L}\p{N}]{3}/u.test(p));
 }
 
+/**
+ * A settled statement with an open wish hung on the end: "Menu, gallery and a contact page,
+ * maybe online orders later". The Round 1 proposal calls this splitting one point into a
+ * Confirmed fact and an Unclear qualifier. Without it one "maybe" leaves the whole list open.
+ * Returns the two parts, or undefined when the text is not of that shape.
+ */
+function splitAtHedge(text: string): [string, string] | undefined {
+  const hedge = findHedges(text.replace(approxRe, " "))[0];
+  if (!hedge) return undefined;
+  // The hedge has to begin a clause of its own, so "we are thinking 25k" is never cut in two.
+  const at = new RegExp(`[,;](?:\\s+(?:and|or|but|also|plus|aur)\\b)?\\s+(?:${hedge.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![\\p{L}\\p{N}])`, "iu").exec(text);
+  if (!at) return undefined;
+  const head = text.slice(0, at.index).replace(CUT, ""), tail = text.slice(at.index + 1).trim();
+  const words = (s: string) => s.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  if (words(head) < 3 || words(tail) < 2 || softWord(head)) return undefined;
+  return [head, tail];
+}
+
 /** Reads a whole message. Every part of it ends up in a point or in the list of asides. */
 export function readWith(whole: string, r: Reader, as?: ProjectType): Extraction {
   const text = clientOnly(mask(whole));
@@ -131,7 +149,18 @@ export function readWith(whole: string, r: Reader, as?: ProjectType): Extraction
     }
     const rough = [...s.text.matchAll(approxRe)][0];
     if (rough && !open) return [...out, { ...base, status: "unclear", quotes: [s.text.slice(rough.index)], value: tidy(s.text.slice(rough.index), false), reason: "An approximate figure. It does not say how far it can move.", question: ask() }];
-    if (open) return [...out, { ...base, status: "unclear", quotes: [s.text], value: tidy(s.text, true), ...open, question: ask(open.question) }];
+    if (open) {
+      const split = s.sure >= SURE && !FACT.test(s.topic) ? splitAtHedge(s.text) : undefined;
+      if (split) {
+        const [head, tail] = split;
+        // The open part is a statement of its own, so it gets its own reason and its own question.
+        const only = doubt({ ...s, text: tail }, r) ?? open;
+        return [...out,
+          { ...base, status: "confirmed", quotes: [head], value: tidy(head, true), items: /^(?:pages|assets)$/.test(s.topic) ? listed(head) : undefined },
+          { ...base, status: "unclear", quotes: [tail], value: tidy(tail, false), ...only, question: ask(only.question) }];
+      }
+      return [...out, { ...base, status: "unclear", quotes: [s.text], value: tidy(s.text, true), ...open, question: ask(open.question) }];
+    }
 
     const quotes = around(s.text, soft);
     if (!quotes.length) return out;

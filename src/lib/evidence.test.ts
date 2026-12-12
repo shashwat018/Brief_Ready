@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { closeMatch, leftOutNot, saysMore } from "./evidence.ts";
-import { createDraft } from "./review.ts";
+import { createDraft, evidenceAt, locate, mask } from "./review.ts";
 
 const TEXT = `Hi, I run a small bakry in Pune and we need a websit with 5 pages, a gallary and a contact form.
 The budget is 25000 and we do not want a blog. Please finish it before 10 March.
@@ -96,4 +96,63 @@ test("a value that says more than its quote is replaced by the client's words", 
   assert.ok(!saysMore("10 March", "before 10th march"));
   assert.ok(!saysMore("Market stall, monthly", "a monthly market stall"));
   assert.ok(!saysMore("₹25,000", "Rs. 25,000"));
+});
+
+// The edge cases the Round 2 build plan lists for the rules engine, section 9.
+
+test("every way a client writes money is found as a quote", () => {
+  for (const [text, quote] of [
+    ["Budget is \u20B925,000 for this", "\u20B925,000"],
+    ["Budget is Rs 25000 for this", "Rs 25000"],
+    ["Budget is Rs. 25,000 for this", "Rs. 25,000"],
+    ["Budget is INR 25000 for this", "INR 25000"],
+    ["Budget is 25000 rupees for this", "25000 rupees"],
+    ["Budget is 25k for this", "25k"],
+    ["Budget is 25K for this", "25K"],
+    ["Budget is 1.5 lakh for this", "1.5 lakh"],
+    ["Budget is 1.5L for this", "1.5L"],
+  ]) assert.ok(locate(quote, text), quote);
+  // A figure never matches inside a longer one.
+  assert.equal(locate("25", "Budget is 250"), null);
+  assert.equal(locate("35", "Budget is 25,000"), null);
+});
+
+test("the six verifier cases", () => {
+  const t = "We need a modern website with a gallery, budget 25k, by 5 March";
+  assert.ok(locate("a gallery", t), "exact");
+  assert.ok(locate("A GALLERY", t), "different case");
+  assert.ok(locate("a    gallery", t), "extra spaces");
+  assert.ok(evidenceAt("a \u201Cmodern\u201D website", "We need a \"modern\" website here"), "curly quotes");
+  assert.equal(evidenceAt("a booking form", t), null, "quote not present");
+  assert.equal(evidenceAt("budget 35k", t), null, "changed number");
+});
+
+test("curly marks, repeated spaces and a line break do not hide a quote", () => {
+  assert.ok(evidenceAt("the client's logo", "We will send the client\u2019s logo"));
+  assert.ok(evidenceAt("the client\u2019s logo", "We will send the client's logo"));
+  assert.ok(evidenceAt("a contact page", "we need a    contact     page"));
+  assert.ok(evidenceAt("menu and a gallery", "we need a\nmenu and a\ngallery here"));
+});
+
+test("an emoji does not move a quote", () => {
+  for (const [text, quote] of [
+    ["\u{1F389} we need a contact page", "we need a contact page"],
+    ["we need a \u{1F680} contact page today", "contact page"],
+  ]) {
+    const at = evidenceAt(quote, text);
+    assert.ok(at, quote);
+    assert.equal(text.slice(at.start, at.end), quote);
+  }
+});
+
+test("Devanagari passes through untouched and never breaks the verifier", () => {
+  const text = "\u0939\u092E\u0947\u0902 \u090F\u0915 \u0935\u0947\u092C\u0938\u093E\u0907\u091F \u091A\u093E\u0939\u093F\u090F, budget 25k";
+  assert.equal(mask(text), text);
+  assert.ok(evidenceAt("\u090F\u0915 \u0935\u0947\u092C\u0938\u093E\u0907\u091F \u091A\u093E\u0939\u093F\u090F", text));
+  assert.ok(locate("budget 25k", text));
+});
+
+test("a quote that appears twice lights up the first place", () => {
+  const text = "we need a contact page and later another contact page";
+  assert.equal(evidenceAt("contact page", text)?.start, text.indexOf("contact page"));
 });

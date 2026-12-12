@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { clientOnly } from "./lexicon.ts";
+import { clientOnly, softWord } from "./lexicon.ts";
 import { addPoint, applyReply, briefText, createDraft, editPoint, isSparse, locate, mask, matchReply, missingPoints, outgoing, questionsText, readiness, relabel, removePoint, restorePoint, scopeText, setLenient, setType, suggest, unwatchWord, watchWord, ignorePart, includePart, planText, sameFigures, unused } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
 
@@ -49,6 +49,19 @@ test("masking hides personal data and keeps every position", () => {
   assert.equal(m.length, t.length);
   assert.ok(!/a@b|98765|x\.in/.test(m));
   assert.ok(m.endsWith("Budget 25k"));
+});
+
+test("masking hides a link written without http or www", () => {
+  const t = "Our old site is mybakery.com/menu and we also sell on Zomato.in, budget 25k by 5 March";
+  const m = mask(t);
+  assert.equal(m.length, t.length);
+  assert.ok(!/mybakery|Zomato\.in/.test(m));
+  assert.ok(m.endsWith("budget 25k by 5 March"));
+});
+
+test("masking leaves ordinary words and figures alone", () => {
+  for (const t of ["We sell cakes.In Pune we have two shops", "Budget is 1.5 lakh, approx 2.25 lakh with photos", "Send the logo.png and the brief.pdf", "No. 12, Main Road"])
+    assert.equal(mask(t), t, t);
 });
 
 test("at most seven questions, and a one line request asks about its vague word", async () => {
@@ -236,4 +249,56 @@ test("sample plans only quote what the client wrote", () => {
     assert.equal(g.summary, s.extraction.guide!.summary, s.id);
     assert.deepEqual(g.risks.map((r) => r.quotes.length), s.extraction.guide!.risks.map((r) => r.quotes.length), s.id);
   }
+});
+
+test("the masker hides every shape of personal data, and nothing moves", () => {
+  const cases: [string, RegExp][] = [
+    ["Mail me at a@b.com", /a@b\.com/],
+    ["Two mails a@b.com and c@d.org", /a@b|c@d/],
+    ["Call 98765 43210", /98765/],
+    ["Call +91 98765 43210", /98765/],
+    ["Call 9876543210", /9876543210/],
+    ["Call 020-1234-5678 at work", /1234/],
+    ["See https://x.in/a", /x\.in/],
+    ["See www.example.com", /example/],
+    ["Our site mybakery.com is old", /mybakery/],
+    ["We sell on Zomato.in now", /Zomato/],
+    ["Mail a@b.com and call 98765 43210", /a@b|98765/],
+    ["Mail a@b.com, c@d.org and call 98765 43210 today", /a@b|c@d|98765/],
+  ];
+  for (const [text, leak] of cases) {
+    const m = mask(text);
+    assert.equal(m.length, text.length, text);
+    assert.ok(!leak.test(m), text);
+  }
+  // Positions after two emails and a phone number.
+  const two = "Mail a@b.com, c@d.org and call 98765 43210, budget 25k";
+  assert.ok(mask(two).endsWith("budget 25k"));
+});
+
+test("a point that says \u20B925,000 where the client wrote 25k keeps the client's words", () => {
+  const text = "We need a modern website with a gallery, budget 25k, by 5 March";
+  const d = createDraft(text, { engine: "own", projectType: "website",
+    points: [{ slot: "budget", label: "Budget", status: "confirmed", quotes: ["budget 25k"], value: "\u20B925,000" }] });
+  assert.equal(d.points[0].value, "budget 25k");
+});
+
+test("the words the labelled messages showed the lexicon was missing", () => {
+  for (const t of [
+    "We already have a rough concept for the logo",
+    "we would like to see a comprehensive collection",
+    "with regular check-ins to ensure the project is on track",
+    "a design that is easy to navigate",
+    "easy-to-understand content",
+    "they all seem a bit high",
+  ]) assert.ok(softWord(t), t);
+  // The same messages showed these are not requirements, so they must stay quiet.
+  for (const t of [
+    "Best regards,",
+    "We would aim to complete the redesign within the next 8-10 weeks",
+    "we agreed on a total of $5,000 for both the cover design",
+    "I hope you are doing great",
+    "We will provide a detailed brief with our requirements",
+    "The ideal candidate should have experience in writing about finance",
+  ]) assert.equal(softWord(t), undefined, t);
 });
