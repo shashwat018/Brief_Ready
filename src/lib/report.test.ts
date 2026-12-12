@@ -84,3 +84,12 @@ test("advice about an old website needs more than the word website", async () =>
   assert.deepEqual((await pick("Please redesign our old website for the bakery")).c.used, ["web-redesign"]);
   assert.match(freeWork({ ...fresh.d, report: { ...fresh.c, key: factsKey(fresh.d), reply: "" } }), /model wrote the summary, checked/);
 });
+
+test("joining words such as featuring do not cost a true summary sentence", async () => {
+  const d = await analyse("Hi, I run a small bakery in Pune. We need a website with our menu, a gallery and a contact page. Budget around 25k. Can you finish before Diwali?");
+  const input = reportInput(d, "plain", "", []);
+  const said = (summary: string) => checkShort(d, { summary, picks: [] }, input)?.guide.summary ?? "";
+  assert.equal(said("The client needs a website featuring their menu, a gallery and a contact page."), "The client needs a website featuring their menu, a gallery and a contact page.");
+  // What the client did not say is still left out.
+  assert.equal(said("The client needs a website featuring online orders."), "");
+});

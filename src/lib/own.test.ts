@@ -151,3 +151,11 @@ test("the bakery request reports the six missing decisions the proposal names", 
   for (const slot of ["text", "domain", "updates", "revisions", "done", "contact"]) assert.ok(open.includes(slot), `${slot} in ${open.join(", ")}`);
   assert.ok(d.questions.filter((q) => q.on).length <= 7);
 });
+
+test("a page named after \"with\" joins the list of pages that follows it", async () => {
+  const d = await analyse("We need a website with our menu, a gallery and a contact page.");
+  assert.deepEqual(of(d, "deliverable").map((p) => p.quotes[0]), ["We need a website"]);
+  assert.deepEqual(of(d, "pages")[0]?.items, ["Menu", "Gallery", "Contact page"]);
+  // Without a list of pages after it, the sentence stays as it was.
+  assert.match(of(await analyse("We need a website with online booking, and a logo too."), "deliverable")[0]?.quotes[0] ?? "", /with online booking/);
+});

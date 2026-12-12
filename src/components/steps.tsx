@@ -20,6 +20,9 @@ const Tick = ({ on, onChange, children }: { on: boolean; onChange: () => void; c
   </label>
 );
 
+/** The answers are in the client's words, so "We will" is the client and "You will" is the freelancer. Said next to each one, they cannot be read the wrong way round. */
+const whose = (option: string) => (/^(?:we|our own)\b(?! share)/i.test(option) ? "the client" : /^you\b/i.test(option) ? "you, the freelancer" : "");
+
 /** Tick, write, Next. The last page is `children`. */
 export function Steps({ draft, save, turn, onType, kept, shown, children }: Props) {
   const form = draft.form!;
@@ -39,7 +42,7 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
         <p className="font-medium">Step {at + 1} of {steps.length}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">{steps.map((_, i) => <span key={i} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= at ? "bg-fern" : "bg-linen"}`} />)}</div>
         <h1 id="step-title" tabIndex={-1} className="title mt-7 text-[2.6rem] outline-none md:text-6xl">{title}</h1>
-        <p className="mt-3 text-lg text-forest/85">The questions are worded for the client. Tick what they told you and skip the rest, which stays open.</p>
+        <p className="mt-3 text-lg text-forest/85">The questions are worded for the client, so “we” is the client and “you” is you. Tick what they told you and skip the rest, which stays open.</p>
         {draft.why && <p className="mt-4 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">{draft.why}</p>}
         <details className="mt-4">
           <summary className="w-fit cursor-pointer py-1 font-medium">What the client wrote</summary>
@@ -73,7 +76,7 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
                 {ticks.date && <input type="date" aria-label={`Date. ${q.text}`} value={text} onChange={(e) => set(q, [], e.target.value)} className="field mt-3 block min-h-12 sm:max-w-xs" />}
                 {ticks.options.length > 0 && (
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {ticks.options.map((o) => <Tick key={o} on={picked.includes(o)} onChange={() => set(q, toggle(ticks, picked, o), ticks.date ? "" : text)}>{o}</Tick>)}
+                    {ticks.options.map((o) => <Tick key={o} on={picked.includes(o)} onChange={() => set(q, toggle(ticks, picked, o), ticks.date ? "" : text)}>{o}{whose(o) && <span className="text-forest/75"> ({whose(o)})</span>}</Tick>)}
                   </div>
                 )}
                 {ticks.write && <input value={text} placeholder={ticks.write} aria-label={`${q.text} ${ticks.write}`} onChange={(e) => set(q, picked, e.target.value)} className="field mt-3 min-h-12" />}

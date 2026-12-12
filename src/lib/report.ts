@@ -55,7 +55,7 @@ export const linesOf = (message: string) =>
   [...new Set(clientOnly(message).split(/(?<=[.!?])\s+|\n+|;\s+/).map((s) => s.trim().replace(/[.!]+$/, "")))].filter((s) => terms(s).length > 1 && s.length <= 300).slice(0, 30);
 
 // Words a summary needs that say nothing about the project
-const GLUE = new Set(terms("client clients they their wants needs asks would like run runs running project called owner business set given about within using through during looking able requires currently view manage manages uses says"));
+const GLUE = new Set(terms("client clients they their wants needs asks would like run runs running project called owner business set given about within using through during looking able requires currently view manage manages uses says including includes featuring features showing shows has have having along plus"));
 const NOT = /\b(?:no|not|none|never|without|nothing|unclear|only|\w+n[’']t)\b(?:\s+\w+)?/gi;
 // They name the kind of job, so they do not show that a note fits: "need a website" is no sign of an old one to replace.
 const KIND = new Set(terms("website websites site web app apps application mobile logo logos brand branding video videos film content article articles blog marketing project work new"));
