@@ -1,7 +1,7 @@
 # BriefReady
 
 Paste a vague client request and get a draft brief that separates what is **Confirmed**, what is **Unclear** and what is **Missing**, with the client's own words as evidence. You also get the questions to ask, a plan and a reply to send.
-
+**Live site:** https://brief-ready-ochre.vercel.app/
 Made for freelancers who get messages like "I need a modern website, budget around 25k".
 
 Team Codegasm: Siddhant, Gagandeepsingh, Suhan, Stuti, Shashwat (team leader).
