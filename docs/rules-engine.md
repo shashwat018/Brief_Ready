@@ -15,7 +15,7 @@ something the client said.
 |---|---|
 | `src/lib/evidence.ts` | Finds the quote in the request. Rejects a changed number, date, currency or "not" |
 | `src/lib/review.ts` | Hides personal data, builds the draft, demotes a point that says more than its quote |
-| `src/lib/lexicon.ts` | 162 vague words and 72 hedges, with the readings to offer the client |
+| `src/lib/lexicon.ts` | 168 vague words and 73 hedges, with the readings to offer the client |
 | `src/lib/own.ts` | Reads a whole message without a key: slots, gaps, questions, rules only mode |
 | `src/lib/checklists.ts` | The decisions each kind of project needs |
 
@@ -86,7 +86,7 @@ banner says so. A judge never sees an error page.
   quotes the model had tidied up.
 - The claim check moved earlier too. Without it a point could gain a currency the client never
   wrote.
-- The lexicon grew from the 38 words of the first draft to 162 words and 72 hedges, which meets
+- The lexicon grew from the 38 words of the first draft to 168 words and 73 hedges, which meets
   the "about 150 terms" of the Round 1 proposal.
 - Splitting a point into a Confirmed fact and an Unclear qualifier now covers hedges as well as
   vague words. Before, one "maybe" at the end of a list left the whole list open.
