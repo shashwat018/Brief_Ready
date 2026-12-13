@@ -1,9 +1,83 @@
 # The AI pipeline
 
-Written by Suhan from the team's plan, at Shashwat's request on 13 December, because the
-submission needs improvement I2 and Gagandeepsingh had not filed it yet. **Gagandeepsingh is the
-owner of this part and the reviewer of this file.** The technology and implementation answer for
-the AI pipeline stays his to write; this file holds only the Round 3 improvement.
+Technology and implementation details for the Round 2 submission. Gagandeepsingh's half.
+Suhan covers the rules engine and Stuti the frontend in their own sections. Suhan wrote the
+Round 3 improvement I2 below, and Gagandeepsingh reviewed it.
+
+## What this part is for
+
+Our own model in the browser reads every request and the rules decide what is Confirmed. The AI
+adds what a small model cannot write well: a short summary of the job and the library advice that
+fits it. It never decides what is Confirmed, and nothing it writes reaches the screen unless it
+can be traced to the client's words.
+
+## Where the code is
+
+| File | What it does |
+|---|---|
+| `src/lib/model.ts` | The prompts and the calls to Groq, Gemini, Ollama and Claude |
+| `src/lib/report.ts` | What is sent, and `checkShort`, which checks every sentence and pick that comes back |
+| `src/lib/serve.ts` | What both AI routes share: same site only, size cap, limits, the stream, no message in the log |
+| `src/app/api/analyse/route.ts`, `src/app/api/report/route.ts` | The two routes. Each masks the text again |
+| `src/lib/analyse.ts` | The browser side: masks, asks, and falls back to our own reader and report |
+| `src/lib/library.ts` | The advice notes the AI chooses from |
+
+## Technology and implementation
+
+### The models
+
+- **GPT-OSS 120B** (OpenAI) through Groq, free plan, is the only AI on the live site. When it is
+  busy or fails, **GPT-OSS 20B** on Groq steps in.
+- Gemini 3.5 Flash-Lite is an optional third. No key is set for it on the live site.
+- Both Groq calls use temperature 0, low reasoning effort, a strict JSON schema and at most 1,500
+  tokens of answer. The whole attempt stops after 60 seconds.
+- The free plan allows 8,000 tokens a minute for each model, about 5 reports a minute, so about 10
+  with both.
+- The code can also use Claude Haiku 5.5 and Sonnet 5.5, or Llama 3.1 8B through Ollama on the
+  developer's own computer. None of these is used on the live site, and the Claude key is deleted.
+
+### What the AI is asked
+
+When the freelancer presses Finish, the brief, the plan and the reply are already on the page,
+written by rules. The AI then gets the client's message line by line, what the client plainly
+said, and the 12 library notes that fit this request best. It returns two things:
+
+1. **summary**: two or three short sentences about the client and the job.
+2. **picks**: a line of the message and the id of the note that line is about.
+
+It does not read the message into points, and it does not write the plan or the reply.
+
+### Masking
+
+- The browser hides emails, phone numbers of ten digits or more and links, with or without
+  `http`, before anything is sent. Each is replaced by bullets of the same length.
+- The server hides them again, in every string it receives, in case something else calls it.
+- Names and the rest of the message do reach Groq. The README says so under Privacy.
+
+### The summary checks
+
+A small model invents things, so `checkShort` keeps only what it can trace.
+
+- A summary sentence stays only when every meaningful word in it is in what the client plainly
+  said, or is a longer form of such a word ("translate" and "translation").
+- It must hold no figure the client did not give, and no "not" the client did not write.
+- It must not speak as the freelancer: no "I", "my", "we" or "our".
+- A pick stays only when its line is really in the client's message, its note was one of the 12
+  offered, and the note and the line share a word that is not just the kind of job, such as
+  "website".
+- Each note is used once, one line backs at most two notes, and at most five picks are shown.
+- If nothing is left after the checks, the built-in report stays as it is.
+
+### When the AI fails
+
+- The built-in brief, plan and reply are already on the page, so the freelancer loses nothing.
+- If the 120B model is busy or fails, the 20B model is asked, then Gemini if its key is set.
+- The freelancer sees one plain sentence: the AI is not connected, is busy, has reached its limit
+  (with the minutes to wait), or could not finish. The built-in report stays.
+- Limits: 120 reads an hour for each internet address and 500 a day for the whole site. A read
+  done by our own reader in the browser does not count.
+- The server log gets only the kind of failure, never the text, because a model's error can repeat
+  parts of the message.
 
 ## Round 3, improvement I2: a second reader, behind the same gate
 
@@ -72,3 +146,21 @@ dropped for that request.
 
 Nothing here is built. Section 1.2 of the build plan says no Round 3 feature starts before the
 Round 2 submission is in, and none has.
+
+## Completed features, AI pipeline
+
+One line each, for the "List of completed features" answer.
+
+- An AI summary and advice picks on the live site, through GPT-OSS 120B on Groq, with GPT-OSS 20B
+  stepping in when it is busy.
+- Emails, phone numbers and links hidden in the browser before the AI sees the message, and again
+  on the server.
+- Every AI sentence and pick checked against the client's words, and dropped when it cannot be
+  traced.
+- The full brief, plan and reply without any AI, so a failed or slow AI costs the freelancer
+  nothing.
+- A plain sentence for each kind of AI failure, and a wait time when the limit is reached.
+- Limits for each visitor and for the whole site, with reads done in the browser not counted.
+- No message text in any log, and no key in the browser.
+- Optional readers and writers for Claude, Gemini and a local Llama model through Ollama, off on
+  the live site.
