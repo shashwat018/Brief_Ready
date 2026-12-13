@@ -267,7 +267,7 @@ export function Workspace({ sample }: { sample: string | null }) {
       {draft && resumed && (
         <div role="status" data-screen className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ochre-line bg-ochre-bg px-5 py-3 md:px-8">
           <button type="button" onClick={startOver} className="btn btn-sage">Start a new request</button>
-          <p>This is the request you saved in this browser earlier.</p>
+          <p>This is the request you saved in this browser earlier. Starting a new one replaces it, and you can undo that.</p>
         </div>
       )}
 

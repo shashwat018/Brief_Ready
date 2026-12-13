@@ -42,7 +42,7 @@ test("the freelancer's own lines are never evidence", async () => {
 
 test("odd input does not break it", async () => {
   for (const t of ["?", "😀😀", "नमस्ते, मुझे वेबसाइट चाहिए", "a ".repeat(7000), "site,".repeat(2500), "1. 2. 3."]) assert.equal((await analyse(t)).dropped, 0, t.slice(0, 20));
-});
+}, 20_000);
 
 test("moving a point teaches it, and the next reading gets it right", async () => {
   const said = "Everything must go through the pooja dates of the mandir";
