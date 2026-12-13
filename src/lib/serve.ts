@@ -30,7 +30,7 @@ const refuse = (status: number, error: string, more = {}) => Response.json({ err
  * Answers with one JSON object per line: { found } for each part as it is ready, then { result } or { error }.
  * `parse` returns null for a request that makes no sense. What is sent is never stored or logged.
  */
-export async function serve<T>(req: Request, name: string, most: number, parse: (body: unknown) => T | null, run: (input: T, signal: AbortSignal, found: (part: string) => void) => Promise<unknown>) {
+export async function serve<T>(req: Request, name: string, most: number, parse: (body: unknown) => T | null, run: (input: T, signal: AbortSignal, found: (part: string) => void) => Promise<unknown>, ready = () => true) {
   // Browsers set this header themselves, so other sites cannot spend our budget through their visitors.
   if (!["same-origin", null].includes(req.headers.get("sec-fetch-site"))) return refuse(403, "failed");
   // A character can take six bytes when escaped.
@@ -40,6 +40,8 @@ export async function serve<T>(req: Request, name: string, most: number, parse: 
   let input: T | null = null;
   try { input = parse(JSON.parse(raw)); } catch {}
   if (input === null) return refuse(400, "failed");
+  // Nothing here can do this job, so the browser does it. Such a visit must not use up the hourly limit.
+  if (!ready()) return refuse(503, "own");
   const minutes = wait(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local");
   if (minutes) return refuse(429, "limit", { minutes });
 

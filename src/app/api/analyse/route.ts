@@ -1,5 +1,5 @@
 import { MAX_INPUT } from "@/lib/checklists";
-import { readMessage } from "@/lib/model";
+import { readMessage, readsOnServer } from "@/lib/model";
 import { mask } from "@/lib/review";
 import { serve } from "@/lib/serve";
 
@@ -11,4 +11,4 @@ export const POST = (req: Request) =>
     const request = (body as { request?: unknown } | null)?.request;
     return typeof request === "string" && request.trim() && request.length <= MAX_INPUT ? request : null;
     // The browser masks first. This repeats it in case something else calls the route.
-  }, (request, signal, found) => readMessage(mask(request), signal, found));
+  }, (request, signal, found) => readMessage(mask(request), signal, found), readsOnServer);
