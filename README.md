@@ -90,10 +90,6 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 | Dataset | 39 messages in `training/check.json`. No outside dataset |
 | 3D logo | Made in Blender with a script |
 
-## AI disclosure
-
-Claude Code (Anthropic) wrote most of the code, tests, training phrases, advice notes and documents, directed by team members. Most check messages were written by a Llama model and labelled by Claude. [AI_NOTES.md](AI_NOTES.md) lists the uses and who reviews each. [CONTRIBUTIONS.md](CONTRIBUTIONS.md) says who did what.
-
 ## Known limits
 
 - The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
@@ -105,7 +101,19 @@ Claude Code (Anthropic) wrote most of the code, tests, training phrases, advice 
 
 ## Next
 
-1. Test with 5 to 8 freelancers and fix what stops them.
-2. Collect 30 real requests with permission, remove names, and let two people label them.
-3. Train the reader again and report the new score on messages it has not seen.
-4. Add more Indian languages after Hinglish.
+Round 3 improvements, planned and not built yet:
+
+1. *I1, the Evidence Lock* ([docs/rules-engine.md](docs/rules-engine.md)): a key noun check, highlighting in both directions, and short or repeated quotes.
+2. *I2, a second reader* ([docs/ai-pipeline.md](docs/ai-pipeline.md)): the AI also reads the masked message behind the same checks, and where the two readers disagree the point becomes a question for the client. It also flags messages that are not requests and a wrong kind of project.
+3. *I3, a client answer page* ([docs/frontend.md](docs/frontend.md)): the client ticks answers on their phone, and the answers come back as a link that fills the brief.
+
+Alongside them:
+
+- Test with 5 to 8 freelancers and fix what stops them.
+- Collect 30 real requests with permission, remove names, and let two people label them.
+- Train the reader again and report the new score on messages it has not seen.
+- Add more Indian languages after Hinglish.
+
+## AI disclosure
+
+Most of the code and documents were written with Claude Code (Anthropic), directed by the team. [AI_NOTES.md](AI_NOTES.md) lists each use and who reviewed it.
