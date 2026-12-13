@@ -54,7 +54,7 @@ The first two sets were written with AI help, together with the code they test. 
 1. **Read.** Our own small model runs in the browser. It cuts the message into parts and gives each part a topic. It knows English and Hinglish.
 2. **Check.** Rules look for every quote in the message and decide: Confirmed, Unclear or Missing.
 3. **Ask.** The freelancer ticks boxes for what is still open, or sends the questions to the client.
-4. **Finish.** The brief, the plan and the reply are there at once. If the AI is on, it adds a short summary and picks the advice that fits. Its words are checked too, and what cannot be traced to the client is left out.
+4. **Finish.** The brief, the plan and the reply are there at once. On the live site an AI model (GPT-OSS through Groq) then adds a short summary and picks the advice that fits. Emails, phone numbers and links are hidden before the message is sent to it. Its words are checked against the client's message, and what cannot be traced to the client is left out. If the AI does not answer, BriefReady writes the whole report itself.
 5. **Send.** One click opens the reply or the questions in WhatsApp, Gmail or another app, already written. The freelancer chooses the client and presses Send. BriefReady sends nothing itself.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) has the details, the decisions and the reasons.
@@ -63,14 +63,15 @@ The first two sets were written with AI help, together with the code they test. 
 
 Any host that runs Next.js works. It needs no database. Set one secret in the host's settings: `GROQ_API_KEY`. Never put it in the code. Without the key the site still works with its own reader and report.
 
-- `GEMINI_API_KEY` is optional. Gemini 3.5 Flash-Lite then steps in when both Groq models are busy or fail. On its free plan Google may use the text to improve its products, people may read it, and Google says not to send personal or confidential information ([source](https://aistudio.google.com/docs/terms)). The site tells visitors when this key is set. A project with billing turned on does not have this problem.
+- `GEMINI_API_KEY` is optional, and it is not set on the live site. Gemini 3.5 Flash-Lite then steps in when both Groq models are busy or fail. On its free plan Google may use the text to improve its products, people may read it, and Google says not to send personal or confidential information ([source](https://aistudio.google.com/docs/terms)). The site tells visitors when this key is set. A project with billing turned on does not have this problem.
 - Switch on Zero Data Retention in [Groq's data controls](https://console.groq.com/settings/data-controls) first.
 - The limits in `READS_PER_HOUR` and `READS_PER_DAY` are counted in the server's memory, so add the host's own rate limit on `/api/*` too.
 
 ## Privacy
 
+- Our own reader reads every request in the browser, with no key and no account.
 - With the AI off, the message never leaves the browser.
-- With the AI on, emails, phone numbers and links are hidden first. Names and the rest of the message do reach the AI service.
+- The live site has the AI on. Before the message is sent to Groq, emails, phone numbers and links are hidden. Names and the rest of the message do reach the AI service.
 - BriefReady has no database and does not log messages. The draft stays in the browser, and Delete draft removes it.
 - A brief link holds the whole brief. It is packed, not encrypted: anyone who has the link can read it.
 - Groq says it does not keep requests by default, but may log some for up to 30 days to solve errors or look into abuse, unless that is switched off ([source](https://console.groq.com/docs/your-data)).
@@ -84,8 +85,8 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 | Tests | Vitest, Playwright, axe-core |
 | Fonts | Italiana, Hanken Grotesk, Newsreader (Google Fonts) |
 | Our own model | Trained in this project with `npm run train` on `training/phrases.txt` |
-| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan. Gemini 3.5 Flash-Lite (Google) as an optional third |
-| Other AI it can use | Llama 3.1 8B (Meta) through Ollama, or Claude Haiku 5.5 and Sonnet 5.5 (Anthropic) |
+| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan. This is the only AI service on the live site, and it writes only the short summary and picks the advice. Gemini 3.5 Flash-Lite (Google) is an optional third, with no key set on the live site |
+| Other AI it can use | Llama 3.1 8B (Meta) through Ollama, or Claude Haiku 5.5 and Sonnet 5.5 (Anthropic). These are optional settings in the code. None is used on the live site |
 | Dataset | 39 messages in `training/check.json`. No outside dataset |
 | 3D logo | Made in Blender with a script |
 
