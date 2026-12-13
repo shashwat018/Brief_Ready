@@ -67,7 +67,7 @@ export interface Writer { on: boolean; busy: boolean; found: string[]; failed: s
 const NOTES: Record<Draft["engine"], string> = {
   own: "BriefReady's own model sorted this message in your browser. It can file things in the wrong place: correct it with Move to, and it learns for the next message.",
   model: "AI sorted this message, and every quote was checked against it. Read it through before you quote.",
-  sample: "This is a worked example. The team labelled the points by hand and wrote the plan with Claude.",
+  sample: "This is a worked example, prepared in advance. The team labelled the points by hand and wrote this plan with Claude's help while building BriefReady.",
   rules: "Only word rules were used here: vague words and missing decisions are flagged, and nothing is marked Confirmed for you. Read each quote and confirm what is right.",
 };
 
