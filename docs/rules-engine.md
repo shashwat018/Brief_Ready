@@ -115,7 +115,7 @@ cues and the word families, that appears nowhere in the client's message. Not me
 the quote, absent from the whole message, so an honest paraphrase is never punished.
 
 How we prove it: 20 seeded readings whose value adds one such word, all demoted to Unclear, and
-Confirmed precision on the 15 held out requests no lower than it is now.
+Confirmed precision on the 16 held out requests no lower than it is now.
 
 ### I1b. Highlighting in both directions
 

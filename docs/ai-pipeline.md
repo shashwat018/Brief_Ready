@@ -52,9 +52,11 @@ It must also stay inside the privacy promise. The AI reads the **masked** messag
 `writeFree` already receives, after emails, phone numbers and links are hidden in the browser and
 again on the server.
 
-And it must stay inside the time budget. One read is 98 ms to 1.4 s today, and the gate asks for a
-result in under 10 seconds. A second reader over the network has to fit in that, or be dropped for
-that request.
+And it must stay inside the time budget. The Round 2 build plan asks for a result in under 10
+seconds. Measured on `main` on 13 December, one read of the 16 held out messages takes 7 ms at the
+fastest, 24 ms in the middle and 37 ms at the slowest, and about 1.1 s for a deliberately awkward
+input of 2,500 commas. A second reader over the network has to fit inside what is left, or be
+dropped for that request.
 
 ### How we prove it
 
@@ -63,7 +65,7 @@ that request.
 | It reads no worse | The held out score stays above 73%, and the count of wrong Confirmed points does not rise |
 | Disagreements become questions, not guesses | On the held out set, every point where the readers differ comes out Unclear with a question |
 | It knows a non-request | 20 messages that are not requests, all flagged, none turned into a brief |
-| It knows the kind of project | The project type is right on all 15 held out messages |
+| It knows the kind of project | The project type is right on all 16 held out messages, against 12 of 16 today |
 | It never becomes a dependency | With the AI switched off, the full flow still produces a brief |
 
 ### Not started
