@@ -103,10 +103,26 @@ function splitAtHedge(text: string): [string, string] | undefined {
   return [head, tail];
 }
 
+/**
+ * "We need a website with our menu, a gallery and a contact page": the menu is a page like the other two,
+ * but the reader keeps it with the website. When a list of pages follows straight after a comma,
+ * what comes after "with" joins that list.
+ */
+function pagesAfterWith(found: Segment[], text: string): Segment[] {
+  return found.map((s, i) => {
+    const next = found[i + 1], prev = found[i - 1];
+    const join = (a: Segment, b: Segment) => a.topic === "deliverable" && b.topic === "pages" && /^\s*,\s*$/.test(text.slice(a.end, b.start));
+    const cut = (a: Segment) => { const at = /\swith\s+(?=\S)/i.exec(text.slice(a.start, a.end)); return at && at.index > 0 ? at : undefined; };
+    if (next && join(s, next) && cut(s)) return { ...s, end: s.start + cut(s)!.index, text: text.slice(s.start, s.start + cut(s)!.index) };
+    if (prev && join(prev, s) && cut(prev)) { const at = cut(prev)!, start = prev.start + at.index + at[0].length; return { ...s, start, text: text.slice(start, s.end) }; }
+    return s;
+  });
+}
+
 /** Reads a whole message. Every part of it ends up in a point or in the list of asides. */
 export function readWith(whole: string, r: Reader, as?: ProjectType): Extraction {
   const text = clientOnly(mask(whole));
-  const found = segments(text, r);
+  const found = pagesAfterWith(segments(text, r), text);
   const type = as ?? projectType(found, r).type;
   const asides: string[] = [];
   const points = found.flatMap((raw): ExtractedPoint[] => {
