@@ -42,7 +42,7 @@ the same way the brief link does today. That part of a link never reaches our se
 ### What is missing today
 
 Today the questions go out as text, by WhatsApp or email. The client answers in free text, and
-the freelancer pastes that answer into the Reply tab, where it is matched to the questions by
+the freelancer pastes that answer under "Paste the answers" at the bottom of the Questions tab, where it is matched to the questions by
 number. That works when the client writes "1. b, 2. yes". It works less well when they answer
 out of order, skip the numbers or write a paragraph, and anything not matched stays open for
 another round of messages.
@@ -92,7 +92,7 @@ One line each, for the "List of completed features" answer.
 - The client's message beside the review, with every piece of evidence underlined in place.
 - Questions written for WhatsApp, Hinglish, email or plain text, opened in WhatsApp or email
   with one click. BriefReady itself sends nothing.
-- A Reply tab that matches the client's answers to the questions by number, previews what
+- A "Paste the answers" section in the Questions tab that matches the client's answers to the questions by number, previews what
   will change, and applies it with Undo.
 - Copy, download or print any tab.
 - A link that holds the whole brief, with an option to leave phone numbers, emails and links
