@@ -180,10 +180,10 @@ const claude: Run = async ({ model = "claude-haiku-5-5", system, format, user },
 
 const parse = <T>(format: z.ZodType<T>, text: string) => { try { return format.parse(JSON.parse(text)); } catch (e) { throw new ReadError("failed", e); } };
 
-/** Calls onFound with the name of each detail as it is read. Without Claude, BriefReady's own model reads in the browser at once. */
 /** Reading on the server needs a Claude key. Without one the browser's own reader reads every message. */
 export const readsOnServer = () => !!process.env.ANTHROPIC_API_KEY;
 
+/** Calls onFound with the name of each detail as it is read. Without Claude, BriefReady's own model reads in the browser at once. */
 export async function readMessage(message: string, signal: AbortSignal, onFound: (label: string) => void): Promise<Reading> {
   if (!readsOnServer()) throw new ReadError("own");
   let seen = 0;
