@@ -77,6 +77,8 @@ export function Workspace({ sample }: { sample: string | null }) {
   // An example opened by link is never saved, so it cannot replace the user's own draft.
   const [words, setWords] = useState(() => read<string[]>(WORDS, []));
   const [draft, setDraft] = useState<Draft | null>(() => (example ? withForm(watchAll(createDraft(example.text, example.extraction), words)) : saved()));
+  // Coming back to the workspace opens the saved draft, not an empty box. Said plainly, nobody wonders where the box went.
+  const [resumed, setResumed] = useState(() => !example && draft !== null);
   const [terms, setTerms] = useState(() => read(TERMS, ""));
   const [packages, setPackages] = useState(() => read(PACKAGES, STARTER));
   const [setup, setSetup] = useState(false);
@@ -131,7 +133,7 @@ export function Workspace({ sample }: { sample: string | null }) {
   const notify: Notify = (message) => setToast({ message });
 
   /** A brief from a code keeps its questions and labels. A new reading starts fresh. */
-  const open = (d: Draft, packed = false) => { stopReport(); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); };
+  const open = (d: Draft, packed = false) => { stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); };
   // Same settings, new reading. Labels start again because the evidence changed.
   const reviewAgain = (d: Draft) => {
     let next = setLenient({ ...watchAll(d, words), assuming: draft!.assuming, offer: draft!.offer, quote: draft!.quote }, !!draft!.lenient);
@@ -204,6 +206,7 @@ export function Workspace({ sample }: { sample: string | null }) {
     stopReport();
     if (example) return router.push("/workspace");
     setToast({ message: "Draft deleted from this browser", undo: draft! });
+    setResumed(false);
     setDraft(null);
     setEditing(false);
   };
@@ -261,6 +264,12 @@ export function Workspace({ sample }: { sample: string | null }) {
         <button type="button" onClick={openSetup} className="act order-1 min-h-11 sm:order-none">My terms and packages</button>
         {draft && <button type="button" onClick={startOver} className="btn btn-beige max-sm:px-3">{example ? "Use my own request" : "Delete draft"}</button>}
       </header>
+      {draft && resumed && (
+        <div role="status" data-screen className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ochre-line bg-ochre-bg px-5 py-3 md:px-8">
+          <button type="button" onClick={startOver} className="btn btn-sage">Start a new request</button>
+          <p>This is the request you saved in this browser earlier. Starting a new one replaces it, and you can undo that.</p>
+        </div>
+      )}
 
       {!draft ? <Composer onOpen={open} lessons={lessons} /> : !details ? (
         <Steps draft={draft} save={setDraft} turn={turn} onType={changeType} kept={!example} shown={shown}>

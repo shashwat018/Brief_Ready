@@ -64,10 +64,12 @@ test("from a pasted message to a brief, without the AI", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the draft survives a reload, and one click deletes it", async ({ page }) => {
+test("the draft survives a reload, says so, and one click deletes it", async ({ page }) => {
   await review(page);
   await page.reload();
   await expect(page.getByText("Step 1 of")).toBeVisible();
+  // Coming back, the page says this is the saved draft and offers a new one.
+  await expect(page.getByText("This is the request you saved in this browser earlier.")).toBeVisible();
   await page.getByRole("button", { name: "Delete draft" }).click();
   await expect(page.locator("#request")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("briefready-draft"))).toBeNull();
@@ -99,4 +101,12 @@ test("the security headers are sent", async ({ request }) => {
   expect(csp).not.toContain("unsafe-eval");
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["x-powered-by"]).toBeUndefined();
+});
+
+test("leaving and coming back, a new request is one click away", async ({ page }) => {
+  await review(page);
+  await page.goto("/");
+  await page.goto("/workspace");
+  await page.getByRole("button", { name: "Start a new request" }).click();
+  await expect(page.locator("#request")).toBeVisible();
 });
