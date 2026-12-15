@@ -117,6 +117,28 @@ the quote, absent from the whole message, so an honest paraphrase is never punis
 How we prove it: 20 seeded readings whose value adds one such word, all demoted to Unclear, and
 Confirmed precision on the 16 held out requests no lower than it is now.
 
+**Built.** `addsThing` in `src/lib/evidence.ts`, called from `createDraft` beside the vague word
+and negation guards. The check is family level, not word level: the value's thing word is forgiven
+when the client's message holds any word from the same family, so "a blog" stands on a request that
+says "articles" and falls on one that only says "a menu page". On the example above the point now
+reads Unclear, the card shows the client's own "a menu page", and the reason is `The request does
+not mention "blog"`. Before the change the same reading was Confirmed with the invented blog on
+screen.
+
+The numbers. All 20 seeded readings are demoted, in `src/lib/noun.test.ts`, and six honest
+paraphrases of the client's own words stay Confirmed. The guard was run over every Confirmed value
+the own reader produces on all 39 messages in `training/check.json`, 297 of them, and fired on
+none, which is what we expect: the own reader builds every value out of the quote, so only the
+large model reader can invent a thing. `npm run check` is unchanged at 264 of 275 tune and 136 of
+187 test, because that harness scores the segmenter and the project type and never calls
+`createDraft`. The suite went from 101 tests to 106.
+
+One known limit, kept in the tests rather than hidden. "store" and "shop" sit in the business word
+family and not in the site family, so renaming a client's own "online store" an "ecommerce
+storefront" is demoted. Widening the site family needs `npm run train`, and "our store is on MG
+Road" would then count as a website, so the limit stands for now. The cost is one point the
+freelancer glances at, against a false Confirmed, which is the harm the README promises to prevent.
+
 ### I1b. Highlighting in both directions
 
 Hovering a point lights up the client's words today. The other direction, selecting text in the
@@ -136,10 +158,15 @@ How we prove it: a set of two word quotes each with one typo, all found, with nu
 negations still exact; and a set of requests where a quote appears twice, each point matched to
 the place it means.
 
-### Not started
+### Still to build
 
-None of this is built. Section 1.2 of the build plan says no Round 3 feature starts before the
-Round 2 submission is in, and nothing here has.
+I1a is built. I1b and I1c are not. Section 1.2 of the build plan held every Round 3 feature until
+the Round 2 submission was in, which it now is.
+
+I1b is frontend work on top of data the rules engine already provides, since every point already
+carries its spans. Its stated proof, user tests with five to eight freelancers, cannot be run
+inside the Round 3 window, so the feature can ship but that proof cannot. This is flagged rather
+than quietly dropped.
 
 ## Changes from the Round 1 plan, in the rules engine
 

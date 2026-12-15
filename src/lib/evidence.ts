@@ -1,4 +1,5 @@
 import type { Span } from "./types.ts";
+import { familiesOf } from "./families.ts";
 
 /**
  * Evidence Lock (I1). A model often corrects the client's spelling when it copies a quote. This finds the client's own
@@ -76,4 +77,40 @@ export function leftOutNot(text: string, { start, end }: Span) {
   const before = /(?<![\p{L}\p{M}])(not|never|without|cannot|\p{L}+n['’]t|no)(?:\s+[\p{L}\p{M}]+){0,2}\s+$/iu.exec(text.slice(Math.max(0, start - 60), start));
   const after = /^\s+(?:bhi\s+)?(nahi|nahin|nai|mat)(?![\p{L}\p{M}])/iu.exec(text.slice(end, end + 20));
   return (before ?? after)?.[1];
+}
+
+/**
+ * I1a, the key noun check. Families whose words name something to make or a feature to build. A
+ * Confirmed value may not introduce one of these that the client's message never mentions, in any
+ * family the word belongs to. Family level, not word level, so an honest paraphrase is never
+ * punished: "a blog" stands when the client wrote "articles", and falls when the client only ever
+ * wrote about a menu page.
+ */
+const THINGS = new Set(
+  "site software phoneapp brand film writing promote otherjob feature page account pay connect reach item pictures records overlay sound story social".split(" "),
+);
+
+/**
+ * Members of those families that are ordinary English as well as deliverables. A value that names
+ * one of these proves nothing, so the check stays quiet rather than demoting an honest reading.
+ */
+const ORDINARY = new Set(
+  ("about home services section sections tab list map chat card cards tag tags data entries pay cash link links sync import export compatible"
+    + " contact phone email button copy content write written system tool model shots track sound voice story identity leads followers google")
+    .split(" "),
+);
+
+/**
+ * The deliverable or feature word a value names that the client's message never does. Undefined
+ * when every thing the value names is the client's own.
+ */
+export function addsThing(value: string, message: string): string | undefined {
+  const said = new Set<string>();
+  for (const t of tokens(message)) for (const f of familiesOf(t.word)) said.add(f);
+  for (const t of tokens(value)) {
+    if (ORDINARY.has(t.word)) continue;
+    const mine = familiesOf(t.word).filter((f) => THINGS.has(f));
+    if (mine.length && !mine.some((f) => said.has(f))) return t.word;
+  }
+  return undefined;
 }

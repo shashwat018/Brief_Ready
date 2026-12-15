@@ -1,5 +1,5 @@
 import { askedBy, askOf, ASSUME, CHECKLISTS, SECTIONS, SLOTS, TYPES } from "./checklists.ts";
-import { closeMatch, leftOutNot, saysMore } from "./evidence.ts";
+import { addsThing, closeMatch, leftOutNot, saysMore } from "./evidence.ts";
 import { guideFor } from "./know.ts";
 import { approxAt, clauseAt, clientOnly, softWord } from "./lexicon.ts";
 import { slotFor, TOPICS } from "./topics.ts";
@@ -65,9 +65,13 @@ export function createDraft(text: string, extraction: Extraction, quoted = clien
       if (!p.value || !sameFigures(p.value, quotes.join(" ")) || saysMore(p.value, quotes.join(" "))) point.value = quotes.join(", ");
       // The copy counts too, so a vague word with a typo is still a vague word.
       const soft = [...quotes, ...p.quotes].map(softWord).find(Boolean), not = spans.map((s) => leftOutNot(quoted, s)).find(Boolean);
+      const thing = addsThing(point.value ?? "", quoted);
       if (spans.length < p.quotes.length) Object.assign(point, { status: "unclear", reason: "Part of the evidence is not in the request." });
       else if (soft) Object.assign(point, { status: "unclear", reason: `"${soft}" leaves this open.` });
       else if (not) Object.assign(point, { status: "unclear", reason: `"${not}" stands right beside these words.` });
+      // I1a: a value may not name a thing to make that the client never mentioned. Their words replace it,
+      // because an invented deliverable must not stay on the card beside their quote.
+      else if (thing) Object.assign(point, { status: "unclear", reason: `The request does not mention "${thing}".`, value: quotes.join(", ") });
     }
     const rough = spans.map((s) => approxAt(text, s.start, s.end));
     if (point.status === "unclear" && spans.length === p.quotes.length && rough.every(Boolean)) point.approx = rough.join(", ");
