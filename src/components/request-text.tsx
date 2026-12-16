@@ -18,14 +18,28 @@ interface Props {
 const hostOf = (node: Node): HTMLElement | null =>
   ((node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as HTMLElement))?.closest("[data-start]") as HTMLElement | null) ?? null;
 
-/** Where a selection boundary sits in the client's message, or null when it is outside the text. */
+/** The end of a rendered piece: where it starts, plus the text it shows. */
+const endOf = (host: HTMLElement) => Number(host.dataset.start) + (host.textContent?.length ?? 0);
+
+/**
+ * Where a selection boundary sits in the client's message, or null when it is outside the text.
+ * On a text node the offset counts characters. On an element it counts children, not characters, so
+ * it names the child the boundary sits before, or the end of the last one when it sits after them all.
+ */
 function edge(node: Node, off: number): number | null {
-  const host = hostOf(node);
-  if (host) return Number(host.dataset.start) + (node.nodeType === Node.TEXT_NODE ? off : 0);
+  if (node.nodeType === Node.TEXT_NODE) {
+    const host = hostOf(node);
+    return host ? Number(host.dataset.start) + off : null;
+  }
   const kids = (node as HTMLElement).childNodes;
-  const kid = kids?.[Math.min(off, kids.length - 1)];
-  const outer = kid ? hostOf(kid) : null;
-  return outer ? Number(outer.dataset.start) : null;
+  if (off < kids.length) {
+    const before = hostOf(kids[off]);
+    if (before) return Number(before.dataset.start);
+  }
+  const last = kids.length ? hostOf(kids[kids.length - 1]) : null;
+  if (last) return endOf(last);
+  const self = hostOf(node);
+  return self ? (off ? endOf(self) : Number(self.dataset.start)) : null;
 }
 
 /** The client's message with each piece of evidence underlined in place. */
