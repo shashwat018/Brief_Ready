@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { analyse, finish, ON_SERVER } from "@/lib/analyse";
+import { analyse, finish, ON_SERVER, secondRead } from "@/lib/analyse";
 import { freeWork } from "@/lib/report";
 import { learn, NO_LESSONS, type Lessons } from "@/lib/brain";
 import { MAX_INPUT, TYPES } from "@/lib/checklists";
@@ -14,6 +14,7 @@ import { myWords } from "@/lib/lexicon";
 import { loadWeights } from "@/lib/own";
 import { applyReply, createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
+import { compare, secondNews } from "@/lib/second";
 import type { Draft, Package, ProjectType } from "@/lib/types";
 import { Check } from "./controls";
 import { copy } from "./copy";
@@ -28,6 +29,7 @@ import { PlanTab } from "./tab-plan";
 import { QuestionsTab } from "./tab-questions";
 import { ReplyTab } from "./tab-reply";
 import { ReviewTab, type Filter } from "./tab-review";
+import { Disagree, NotRequest, TypeChoice } from "./second";
 
 const DRAFT = "briefready-draft";
 const TERMS = "briefready-terms";
@@ -98,6 +100,23 @@ export function Workspace({ sample }: { sample: string | null }) {
   const [job, setJob] = useState<{ key: string; found: string[]; failed: string } | null>(null);
   const stopReport = () => { writing.current?.abort(); setJob(null); };
   useEffect(() => () => writing.current?.abort(), []);
+  // The AI's second reading (I2). The brief is already on the page and never waits for it.
+  const reading = useRef<AbortController>(null);
+  const latest = useRef(draft);
+  useEffect(() => { latest.current = draft; }, [draft]);
+  useEffect(() => () => reading.current?.abort(), []);
+  const readAgain = async (d: Draft) => {
+    reading.current?.abort();
+    if (!ON_SERVER || d.engine !== "own") return;
+    const now = (reading.current = new AbortController());
+    const ai = await secondRead(d.text, now.signal);
+    const cur = latest.current;
+    // A different message, or one the AI already read, is left as it is.
+    if (!ai || now.signal.aborted || !cur || cur.text !== d.text || cur.second) return;
+    const next = reform(compare(cur, ai));
+    setDraft(next);
+    notify(secondNews(next.second!));
+  };
 
   useEffect(() => { if (!example) write(DRAFT, draft); }, [draft, example]);
   useEffect(() => write(TERMS, terms), [terms]);
@@ -134,13 +153,17 @@ export function Workspace({ sample }: { sample: string | null }) {
   const notify: Notify = (message) => setToast({ message });
 
   /** A brief from a code keeps its questions and labels. A new reading starts fresh. */
-  const open = (d: Draft, packed = false) => { stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); };
+  const open = (d: Draft, packed = false) => {
+    stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0);
+    if (packed) reading.current?.abort(); else void readAgain(d);
+  };
   // Same settings, new reading. Labels start again because the evidence changed.
   const reviewAgain = (d: Draft) => {
     let next = setLenient({ ...watchAll(d, words), assuming: draft!.assuming, offer: draft!.offer, quote: draft!.quote }, !!draft!.lenient);
     if (draft!.typed) next = setType(next, draft!.type);
     stopReport();
     put(withForm(next), "Reviewed again. Your earlier changes were cleared.");
+    void readAgain(next);
     setEditing(false);
     setTab(TABS[0]);
     setFilter("all");
@@ -214,6 +237,7 @@ export function Workspace({ sample }: { sample: string | null }) {
   };
   const startOver = () => {
     stopReport();
+    reading.current?.abort();
     if (example) return router.push("/workspace");
     setToast({ message: "Draft deleted from this browser", undo: draft! });
     setResumed(false);
@@ -297,7 +321,9 @@ export function Workspace({ sample }: { sample: string | null }) {
         </div>
       )}
 
-      {!draft ? <Composer onOpen={open} lessons={lessons} /> : !details ? (
+      {!draft ? <Composer onOpen={open} lessons={lessons} /> : draft.notRequest?.length && !draft.asRequest ? (
+        <NotRequest draft={draft} shown={shown} onNew={startOver} onAnyway={() => { put({ ...draft, asRequest: true }, "Read as a request"); scrollTo({ top: 0, behavior: "instant" }); }} />
+      ) : !details ? (
         <Steps draft={draft} save={setDraft} turn={turn} onType={changeType} kept={!example} shown={shown}>
           <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} sendWith={sendWith} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
         </Steps>
@@ -327,6 +353,7 @@ export function Workspace({ sample }: { sample: string | null }) {
 
           <section aria-label="Your draft" className="min-w-0 pb-24 print:pb-0">
             <Readiness draft={draft} onType={changeType} />
+            <TypeChoice draft={draft} onType={changeType} className="mx-5 mb-6 md:mx-8" />
             <div ref={tabs} role="tablist" aria-label="Draft" onKeyDown={onTabKey} data-screen className="sticky top-0 z-20 flex overflow-x-auto border-y border-line bg-beige px-2 md:px-3">
               {tabList.map((t) => (
                 <button
@@ -352,6 +379,7 @@ export function Workspace({ sample }: { sample: string | null }) {
               {tab === "Review" && (
                 <>
                   <p className="mb-7 max-w-2xl text-olive">{NOTES[draft.engine]}</p>
+                  <Disagree draft={draft} shown={shown} onPick={pick} className="mb-7" />
                   {draft.dropped > 0 && <p className="mb-7 text-olive">{draft.dropped} {draft.dropped === 1 ? "point was" : "points were"} left out because the quote is not in the message.</p>}
                   <ReviewTab draft={draft} update={update} active={active} onActive={setActive} filter={filter} setFilter={setFilter} onLenient={lenient} shown={shown} />
                 </>
