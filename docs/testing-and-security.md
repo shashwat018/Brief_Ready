@@ -21,21 +21,25 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 103 tests in 13 files |
-| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 10 tests on each, one skipped on the phone because it has no Tab key |
+| Unit tests | Vitest, in `src/lib` and `tests` | 155 tests in 18 files |
+| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 21 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
 
-The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer. Three of them put a fixed answer where the AI would be, so the path the live site really takes is tested too: a summary sentence the client never said is left out, a busy AI or a reached limit leaves the whole brief with the reason and Try again, and pressing Review twice or reloading in the middle breaks nothing.
+The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer. Three of them put a fixed answer where the AI would be, so the path the live site really takes is tested too: a summary sentence the client never said is left out, a busy AI or a reached limit leaves the whole brief with the reason and Try again, and pressing Review twice or reloading in the middle breaks nothing. The tests for the AI's second reading (I2) do the same: where the two readers disagree, a message that is not a request, and an AI that never answers.
+
+`tests/e2e/edges.spec.ts` holds what a stranger does that the happy path does not: a question link cut off when it was copied, a damaged answer link, answers to another list of questions or opened with no brief, and a message neither reader takes for a request.
 
 ## Security
 
 - **Keys stay on the server.** The browser talks only to our own site. The AI is called from the server.
 - **Personal data is hidden twice.** The browser hides emails, phone numbers and links before anything is sent, and the server hides them again in case something else calls it.
-- **No message is logged.** When the AI fails, the server log gets only the kind of failure, never the text, because error messages from a model can repeat parts of the request.
+- **No message is logged.** When the AI fails, the server log gets only the kind of failure: an error's name, a status number or one of our own short reasons such as "time limit". Never its text, because error messages from a model can repeat parts of the request. A test makes four kinds of failure carry the client's words and checks the log for them.
+- **What the AI sees (I2).** At Review the masked message goes to Groq for a second reading, and at Finish again for the summary. The brief never waits: the browser gives up on the second reading after 9 seconds. The AI can only add doubt: it never makes anything Confirmed.
+- **The client answer page (I3).** The questions and the answers travel in the part of the link after #, which browsers never send to a server, so nothing is stored. Phone numbers, emails and links are taken out of the questions first, search engines are asked not to keep the page, and a damaged or edited link changes nothing.
 - **Only our own pages can use the AI.** A request sent from another site is refused (403). A request that is not valid is refused (400). A request that is too long is refused (413).
 - **A time limit on the AI.** Every AI job ends after 55 seconds, even one that stops answering. The visitor is told the AI is busy and keeps the built in report. The routes may run for 60 seconds, the most the Vercel Hobby plan allows, so the answer always arrives first.
-- **Limits.** 120 reads an hour for each internet address and 500 a day for the whole site. When a limit is reached, our own reader and report still work.
+- **Limits.** 120 reads an hour for each internet address and 500 a day for the whole site. With I2 a finished brief uses two, so that is 60 briefs an hour for one address. When a limit is reached, our own reader and report still work.
 - **Security headers on every page,** checked by a browser test:
   - A Content Security Policy that lets the page load scripts, styles, fonts and data only from this site, and never shows it inside another site's page.
   - `X-Content-Type-Options: nosniff`, a strict referrer policy, no camera, microphone or location, and HTTPS only.
@@ -45,6 +49,8 @@ The browser tests run with no AI key, so they cost nothing and also show that th
 ## Fixed during testing
 
 - A message read by the browser's own reader still used up one of the visitor's 120 reads an hour, although no AI was used. So a finished brief cost two reads and a visitor could finish only 60 briefs an hour. The server now says at once that the browser reads, before it counts. A test sends 80 such reads with a limit of 40 and checks that none is refused. The browser tests pass with a limit of 2 an hour.
+- A failure that was not one of our own errors went into the server log as it was. A plain string or object thrown with the client's words in it would have put those words in the log. Now only its kind is logged. The test fails without the fix.
+- When both readers found no request, the page said "Neither our reader nor the AI found nothing here", which says the opposite. It now says "found anything". The browser test fails without the fix.
 - The other fixes from testing, each with a test that fails without it, are listed in [AI_NOTES.md](../AI_NOTES.md): a greeting said back to the client, "We will" and "You will" read the wrong way round, a page joined to the wrong part, true summary sentences dropped, and the saved draft reopened with no word about it.
 
 ## Round 3
@@ -54,6 +60,8 @@ Built inside the Round 3 window, from 17 December.
 - **AI time limit.** Before, an AI call that never answered kept the visitor waiting with no answer at all. Now it ends after 55 seconds with "The AI is busy right now", and the built in report stays. Two tests: a call that never finishes is ended and told to stop, and a slow call that finishes in time is not cut short. The first fails without the fix.
 - **Route limit.** Both AI routes were set to run for up to 300 seconds, above the 60 the Vercel Hobby plan allows. They are now set to 60.
 - **Tests for the AI path and for doing things twice,** listed under The tests.
+- **Security check of I2 and I3.** Read the new AI reading path and the client answer page for what leaves the browser, what is counted and what is logged. Two fixes came out of it, under Fixed during testing.
+- **Browser tests for broken and misplaced links,** in `tests/e2e/edges.spec.ts`.
 
 ## Completed features, testing, security and the live site
 
@@ -69,3 +77,5 @@ One line each, for the "List of completed features" answer.
 - No message text in any log, and no key in the code or its history.
 - Every AI job ends after 55 seconds, and the visitor keeps the built in report.
 - Browser tests for the AI path, with a fixed answer in place of the AI.
+- Browser tests for cut off, damaged and misplaced links.
+- A test that no failure puts the client's words in the server log.
