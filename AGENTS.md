@@ -30,7 +30,7 @@ Everything else in this repository serves that promise. So:
 | Screens and components | `src/components/` |
 | Routes and API endpoints | `src/app/` |
 | Unit tests, beside the code they test | `src/lib/*.test.ts` |
-| Browser tests | `tests/e2e/site.spec.ts` |
+| Browser tests | `tests/e2e/` |
 | Reader training data and the accuracy harness | `training/` |
 | Longer explanations, one per area | `docs/` |
 
