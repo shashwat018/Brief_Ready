@@ -16,36 +16,36 @@ const at = (text: string, quote: string) => {
 
 test("I1c: a two word quote with one corrected word is found", () => {
   const pairs: [quote: string, text: string, found: string][] = [
-    ["gallary page", "We want a gallery page", "gallery page"],
-    ["contct form", "Please add a contact form", "contact form"],
-    ["bokking system", "a booking system for the clinic", "booking system"],
-    ["paymnt gateway", "set up a payment gateway", "payment gateway"],
-    ["produt photos", "we need product photos", "product photos"],
-    ["wedding invte", "design our wedding invite", "wedding invite"],
-    ["online strore", "build an online store", "online store"],
-    ["logo desgin", "the logo design is urgent", "logo design"],
+    ["servces page", "we want a services page", "services page"],
+    ["portflio site", "build a portfolio site", "portfolio site"],
+    ["newsltter signup", "add a newsletter signup", "newsletter signup"],
+    ["checkut page", "fix the checkout page", "checkout page"],
+    ["testimonals section", "a testimonials section please", "testimonials section"],
+    ["subscripton plan", "set up a subscription plan", "subscription plan"],
+    ["inventry list", "we need an inventory list", "inventory list"],
+    ["deliviery charges", "add delivery charges", "delivery charges"],
   ];
   for (const [quote, text, found] of pairs) assert.equal(at(text, quote), found, quote);
 });
 
 test("I1c: numbers, dates and negations stay exact", () => {
   for (const [quote, text] of [
-    ["no blog", "we do not need a blog"],
-    ["four pages", "we need five pages"],
-    ["five pages", "we need four pages"],
-    ["30k budget", "our 25k budget is fixed"],
-    ["March launch", "a May launch please"],
+    ["two pages", "we need three pages"],
+    ["seven videos", "we need eight videos"],
+    ["no captions", "we do not want captions"],
+    ["40k budget", "our 45k budget is set"],
+    ["June launch", "a July launch please"],
   ] as [string, string][]) assert.equal(at(text, quote), null, quote);
 });
 
 test("I1c: both words must sit in one sentence, as the client wrote them", () => {
-  assert.equal(at("We want a gallery page. Pages matter", "gallary pages"), null);
+  assert.equal(at("we want a services page. Pages matter", "servces pages"), null);
 });
 
 test("I1c: only one word may differ, and a quote of another length is left to closeMatch", () => {
-  assert.equal(at("we want a galery pag", "gallery page"), null);
-  assert.equal(at("We want a gallery page", "gallery"), null);
-  assert.equal(at("We want a gallery page here", "a gallary page"), null);
+  assert.equal(at("we want a servces pag", "services page"), null);
+  assert.equal(at("we want a services page", "services"), null);
+  assert.equal(at("we want a services page here", "a servces page"), null);
 });
 
 /**
@@ -58,29 +58,29 @@ const draft = (text: string, points: ExtractedPoint[]) =>
   createDraft(text, { engine: "model", projectType: "website", points });
 
 test("I1c: every place the client wrote the same words is found", () => {
-  const text = "A contact form on the about page, and a contact form on the services page.";
-  assert.deepEqual(everyAt("a contact form", text).map((s) => s.start), [0, 38]);
+  const text = "A booking form on the home page, and a booking form on the classes page.";
+  assert.deepEqual(everyAt("a booking form", text).map((s) => s.start), [0, 37]);
   assert.deepEqual(everyAt("a sitemap", text), []);
 });
 
 test("I1c: of several places, the one after the quote before it", () => {
-  const places = [{ start: 0, end: 10 }, { start: 40, end: 50 }, { start: 80, end: 90 }];
+  const places = [{ start: 0, end: 12 }, { start: 45, end: 57 }, { start: 90, end: 102 }];
   assert.equal(nearest(places, 0).start, 0);
-  assert.equal(nearest(places, 11).start, 40);
-  assert.equal(nearest(places, 51).start, 80);
+  assert.equal(nearest(places, 13).start, 45);
+  assert.equal(nearest(places, 58).start, 90);
   // Nothing after it, so the nearest rather than nothing: a reading out of order still lands.
-  assert.equal(nearest(places, 200).start, 80);
+  assert.equal(nearest(places, 300).start, 90);
 });
 
 test("I1c: two quotes inside one point take the first place and then the second", () => {
-  const text = "A contact form on the about page, and a contact form on the services page.";
-  const d = draft(text, [point("features", "Both forms", ["a contact form", "a contact form"])]);
-  assert.deepEqual(d.points[0].spans.map((s) => s.start), [0, 38]);
+  const text = "A booking form on the home page, and a booking form on the classes page.";
+  const d = draft(text, [point("features", "Both forms", ["a booking form", "a booking form"])]);
+  assert.deepEqual(d.points[0].spans.map((s) => s.start), [0, 37]);
 });
 
 test("I1c: a reading given out of order keeps every span", () => {
-  const text = "A gallery page and a contact form.";
-  const d = draft(text, [point("features", "Form", ["a contact form"]), point("pages", "Gallery", ["A gallery page"])]);
+  const text = "A services page and a booking form.";
+  const d = draft(text, [point("features", "Form", ["a booking form"]), point("pages", "Services", ["A services page"])]);
   assert.deepEqual(d.points.map((p) => p.spans.length), [1, 1]);
   assert.equal(d.dropped, 0);
 });
@@ -93,7 +93,7 @@ test("I1c: a reading given out of order keeps every span", () => {
  * reader's own segment position carried into createDraft, which it holds and does not pass on.
  */
 test("I1c: known limit, two points quoting the same words share the first place", () => {
-  const text = "Five pages for the shop, and five pages for the blog.";
-  const d = draft(text, [point("pages", "Shop pages", ["five pages"]), point("features", "Blog pages", ["five pages"])]);
+  const text = "Three videos for the launch, and three videos for the follow up.";
+  const d = draft(text, [point("pages", "Launch videos", ["three videos"]), point("features", "Follow up videos", ["three videos"])]);
   assert.deepEqual(d.points.map((p) => p.spans[0].start), [0, 0]);
 });
