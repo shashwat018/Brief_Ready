@@ -111,6 +111,57 @@ test("leaving and coming back, a new request is one click away", async ({ page }
   await expect(page.locator("#request")).toBeVisible();
 });
 
+test("the client answers on their own page, and their link fills the brief", async ({ page, context, baseURL }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  await review(page);
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  await page.getByRole("button", { name: "All details" }).click();
+  await page.getByRole("tab", { name: "Questions" }).click();
+  await page.getByRole("button", { name: "Copy answer link" }).click();
+  await expect(page.getByText("Answer link copied.")).toBeVisible();
+  const ask = await page.evaluate(() => navigator.clipboard.readText());
+  expect(ask).toMatch(/\/answer#BRQ1\.[\w-]+$/);
+  // The phone number in the request never travels in the link.
+  expect(ask).not.toContain("98470");
+
+  // The client, on their phone: no sign in, the same questions, "Not sure" always there.
+  const client = await context.newPage();
+  client.on("pageerror", (e) => errors.push(e.message));
+  await client.goto(new URL(ask).pathname + new URL(ask).hash);
+  const questions = client.getByRole("group");
+  await expect(questions.first()).toBeVisible();
+  await check(client, "answer page");
+  const count = await questions.count();
+  expect(count).toBeGreaterThan(1);
+  for (let i = 0; i < count; i++) await expect(questions.nth(i).getByRole("radio", { name: "Not sure" })).toBeVisible();
+  // The first question has choices: tick one. The second is left as "Not sure".
+  const first = questions.first();
+  const picked = (await first.getByRole("radio").first().locator("..").textContent())!.trim();
+  await first.getByRole("radio").first().check();
+  await questions.nth(1).getByRole("radio", { name: "Not sure" }).check();
+  await client.getByRole("button", { name: "Make my answer link" }).click();
+  await expect(client.getByRole("heading", { name: "Your answers are ready" })).toBeVisible();
+  await check(client, "answers ready");
+  const back = new URL((await client.getByRole("link", { name: "Send with WhatsApp" }).getAttribute("href"))!).searchParams.get("text")!.match(/https?:\/\/\S+/)![0];
+  expect(back).toMatch(/\/workspace#BRA1\./);
+  await client.close();
+
+  // Back with the freelancer: the link fills the brief, and only the ticked answer is Confirmed.
+  await page.goto(new URL(back).pathname + new URL(back).hash);
+  await expect(page.getByText("The client’s answers are in: 1 confirmed")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Questions", selected: true })).toBeVisible();
+  const changed = page.getByRole("heading", { name: "What changed" }).locator("xpath=..").getByRole("listitem");
+  await expect(changed).toHaveCount(1);
+  await expect(changed.first()).toContainText(picked);
+  await page.getByRole("tab", { name: "Review" }).click();
+  await expect(page.getByText(`“${picked}”`).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 /** The live site's AI, replaced by a fixed answer: no key, no cost, the same every run. */
 const aiSays = (page: Page, answer: { status?: number; lines?: object[]; json?: object }) =>
   page.route("**/api/report", (r) => answer.json
