@@ -71,7 +71,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 
 - Our own reader reads every request in the browser, with no key and no account.
 - With the AI off, the message never leaves the browser.
-- The live site has the AI on. Before the message is sent to Groq, emails, phone numbers and links are hidden. Names and the rest of the message do reach the AI service.
+- The live site has the AI on. With I2 the message goes to Groq when Review is pressed, for a second reading, and again at Finish. Before it is sent, emails, phone numbers and links are hidden. Names and the rest of the message do reach the AI service.
 - BriefReady has no database and does not log messages. The draft stays in the browser, and Delete draft removes it.
 - A brief link holds the whole brief. It is packed, not encrypted: anyone who has the link can read it.
 - Groq says it does not keep requests by default, but may log some for up to 30 days to solve errors or look into abuse, unless that is switched off ([source](https://console.groq.com/docs/your-data)).
@@ -104,7 +104,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 Round 3 improvements, planned and not built yet:
 
 1. *I1, the Evidence Lock* ([docs/rules-engine.md](docs/rules-engine.md)): a key noun check, highlighting in both directions, and short or repeated quotes.
-2. *I2, a second reader* ([docs/ai-pipeline.md](docs/ai-pipeline.md)): the AI also reads the masked message behind the same checks, and where the two readers disagree the point becomes a question for the client. It also flags messages that are not requests and a wrong kind of project.
+2. *I2, a second reader* ([docs/ai-pipeline.md](docs/ai-pipeline.md)): the AI also reads the masked message behind the same checks, and where the two readers disagree the point becomes a question for the client. It also flags messages that are not requests and a wrong kind of project. Built on the branch `gagan/i2`, not merged yet.
 3. *I3, a client answer page* ([docs/frontend.md](docs/frontend.md)): the client ticks answers on their phone, and the answers come back as a link that fills the brief.
 
 Alongside them:
