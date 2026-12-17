@@ -168,11 +168,63 @@ How we prove it: a set of two word quotes each with one typo, all found, with nu
 negations still exact; and a set of requests where a quote appears twice, each point matched to
 the place it means.
 
+**Built, with the second half narrowed after measurement.**
+
+For short quotes, `shortMatch` in `src/lib/evidence.ts` handles exactly two words by anchoring
+rather than scanning. One of the two must match the client's text exactly; that word is the anchor,
+and only its neighbour may differ. That is stricter than letting either of two words slip, which
+would allow half a short quote to be wrong. The pair must also sit inside one sentence, as it did
+when the client wrote it. The forgiveness never reaches what the Evidence Lock holds, because
+`typo()` refuses numbers, dates, counts and negations, so "four pages" never finds "five pages" and
+"no blog" never finds "a blog". `evidenceAt` calls it last, after `locate` and `closeMatch`, so
+nothing that already matched changes.
+
+For repeated quotes, `locate` found one occurrence and stopped. It is now one line over `everyAt`,
+which finds them all, and a point places its own quotes in the order it wrote them: each takes the
+first place at or after the quote before it, and the nearest when there is none. Finding every place
+first and choosing afterwards, rather than searching from a position, is what lets the choice look
+backwards as well as forwards, so a reading given out of order still lands somewhere sensible.
+
+The choice is deliberately not carried from one point to the next, and this is the part worth
+reporting. The first attempt carried it. Measured against every point the own reader produces on all
+39 messages in `training/check.json`, 529 of them, that version moved 8 spans: four off the opening
+sentence and onto the email signature, where "Green Solutions", "Sparkle Inc" and "Hire A Freelancer"
+appear a second time, and one off "March 1st, 2023", the start date, onto "February 20th, 2023", the
+date for replying. Kept inside one point it moves 2 spans, both of them a second quote that had
+matched an earlier duplicate and now sits beside the first, as in "I've attached our brand guidelines
+and some inspiration images to get you started". No point was gained or lost either way.
+
+So two separate points quoting the same words still share the first place. Telling a genuine second
+mention from a signature needs the reader's own segment position carried through to `createDraft`,
+which the own reader holds and does not pass on. That is the next step. The limit is asserted in the
+tests rather than left unsaid. The suite grew by nine tests.
+
 ### Still to build
 
-I1a is built. I1b is on its own branch. I1c is being written again from a different starting point,
-because its first version reproduced work done before the Round 3 window opened, which Rule 1 does
-not allow.
+All three parts of I1 are built. I1a and I1c are on this branch; I1b is on its own, cut from main,
+because it shares no code with either.
+
+Every one of them was written inside the Round 3 window. First versions of I1a and I1c, written on
+15 December, reproduced work done before the window opened, which Rule 1 does not allow. Those were
+withdrawn and both were written again from a different starting point: I1a now reads the checklists'
+own slot cues instead of word families and a list kept by hand, and I1c anchors a short quote on the
+word that matches exactly instead of scanning, and finds every place a quote appears before choosing
+between them.
+
+The rewrite was done in two passes, and the second is worth recording. The code was written fresh,
+but the examples the tests run on were carried over from the withdrawn versions: 13 of the 20 seeded
+readings for I1a were identical to the earlier ones, and the short quote pairs for I1c traced back
+the same way. Review caught it. Every example in `src/lib/added.test.ts` and `src/lib/quotes.test.ts`
+has since been replaced with new requests, new quotes and new added things, so neither the code nor
+the data it is tested on comes from before the window.
+
+Replacing them was not bookkeeping. The new examples immediately exposed two false refusals that the
+old ones never reached. A cue can match a longer phrase in one text and a shorter one in the other,
+so a client writing "a mobile app for deliveries" against a reading of "A delivery app" had "app"
+called an added thing; one name being part of the other is now treated as the same thing. And the
+typo rule compared a whole phrase against single words, so it forgave "website" for "websit" but not
+"contact form" for "contct form"; it now decides word by word. Both are fixed, and the measurements
+were run again afterwards.
 
 ## Changes from the Round 1 plan, in the rules engine
 
