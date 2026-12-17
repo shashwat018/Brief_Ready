@@ -15,16 +15,34 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * Matches whole words only, so "25" never matches inside "250".
  * Use evidenceAt where the client's own text is shown afterwards: it also forgives a typo.
  */
-export function locate(quote: string, text: string): Span | null {
+/**
+ * I1c. Every place the client wrote these exact words. A quote they wrote twice has two, and the
+ * point that owns it decides which one it means, rather than always taking the first.
+ */
+export function everyAt(quote: string, text: string): Span[] {
   // ponytail: a pattern this long overflows the stack in some engines, so a very long quote must match exactly.
   if (quote.length > 2000) {
     const words = quote.trim(), start = text.indexOf(words), end = start + words.length;
-    return start < 0 || /[\p{L}\p{N}]$/u.test(text.slice(Math.max(0, start - 2), start)) || /^(?:[\p{L}\p{N}]|[.,]\d)/u.test(text.slice(end, end + 2)) ? null : { start, end };
+    return start < 0 || /[\p{L}\p{N}]$/u.test(text.slice(Math.max(0, start - 2), start)) || /^(?:[\p{L}\p{N}]|[.,]\d)/u.test(text.slice(end, end + 2)) ? [] : [{ start, end }];
   }
   const body = quote.trim().split(/\s+/).map((w) => escape(w).replace(/['’]/g, "['’]").replace(/["“”]/g, '["“”]')).join("\\s+");
-  if (!body) return null;
-  const m = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}]|[.,]\\d)`, "iu").exec(text);
-  return m && { start: m.index, end: m.index + m[0].length };
+  if (!body) return [];
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}]|[.,]\\d)`, "giu");
+  return [...text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+}
+
+export function locate(quote: string, text: string): Span | null {
+  return everyAt(quote, text)[0] ?? null;
+}
+
+/**
+ * I1c. Of several places the client wrote the same words, the one this point means: the first that
+ * starts at or after the quote before it, and otherwise the nearest, so a reading given out of order
+ * still lands somewhere sensible instead of always on the first.
+ */
+export function nearest(places: Span[], after: number): Span {
+  return places.find((s) => s.start >= after)
+    ?? places.reduce((best, s) => (Math.abs(s.start - after) < Math.abs(best.start - after) ? s : best));
 }
 
 /** Where the client wrote this, also when the quote was copied with a corrected typo. Show the text at this place, not the copy. */
@@ -54,7 +72,17 @@ export function createDraft(text: string, extraction: Extraction, quoted = clien
   let dropped = 0;
   const points: Point[] = [];
   for (const [i, p] of extraction.points.entries()) {
-    const spans = p.quotes.map((q) => evidenceAt(q, quoted)).filter((s) => s !== null);
+    // I1c: a point's own quotes are placed in the order it wrote them, each choosing the occurrence
+    // nearest the one before it. The choice is never carried from one point to the next: across points
+    // it cannot tell a second mention from the email signature at the bottom of the message.
+    const spans: Span[] = [];
+    for (const q of p.quotes) {
+      const places = everyAt(q, quoted);
+      const found = places.length
+        ? (spans.length ? nearest(places, spans[spans.length - 1].end) : places[0])
+        : (closeMatch(q, quoted) ?? shortMatch(q, quoted));
+      if (found) spans.push(found);
+    }
     if (!spans.length || !SECTIONS[sectionOf(p.slot)]) { dropped++; continue; }
     // Show the client's own text at that spot, never the copy we were given.
     const quotes = spans.map((s) => text.slice(s.start, s.end));
