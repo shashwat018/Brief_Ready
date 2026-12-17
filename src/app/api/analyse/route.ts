@@ -3,7 +3,8 @@ import { readMessage, readsOnServer } from "@/lib/model";
 import { mask } from "@/lib/review";
 import { serve } from "@/lib/serve";
 
-export const maxDuration = 300;
+// The Vercel Hobby plan allows 60 seconds. serve() ends every AI job before that.
+export const maxDuration = 60;
 
 /** POST { request } and get what the client said, as a Reading. */
 export const POST = (req: Request) =>
