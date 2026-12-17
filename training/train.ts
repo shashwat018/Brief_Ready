@@ -8,8 +8,10 @@ import type { ProjectType } from "../src/lib/types.ts";
 
 const here = (name: string) => new URL(name, import.meta.url);
 
-// The same phrases always give the same model.
-let seed = 11;
+// The same phrases always give the same model. It is the average of one training run for each seed: a single run
+// depends on the order it saw the examples in, and its odds decide where messages are cut. SEEDS=11 trains one run.
+const SEEDS = (process.env.SEEDS ?? "11,12,13,14,15").split(",").map(Number);
+let seed = SEEDS[0];
 const random = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff);
 const pick = <T,>(list: readonly T[]) => list[Math.floor(random() * list.length)];
 
@@ -21,6 +23,8 @@ const FILL: Record<string, string[]> = {
   n: "2,3,4,5,6,8,10,12,15,20,25,30,40,50,100,200,500,two,three,four,five,ten,twenty".split(","),
   person: "Priya,Rahul,Meera,John,Sarah,Amit,Fatima,David,Anita,Karan,Lakshmi,Maria,Vikram,Neha,Tom".split(","),
   app: "Starbucks,Uber,Swiggy,Apple,Airbnb,Zomato,Nike,Instagram,Amazon,Netflix,Urban Company,Canva,Spotify".split(","),
+  // What a business shows on its own site
+  item: "menu,price list,rate card,room tariffs,class timetable,batch timings,fee structure,course list,results,toppers list,faculty profiles,doctor profiles,treatment list,service charges,membership plans,packages,tour itineraries,floor plans,project brochures,product catalogue,opening hours,offers,combo deals,bridal packages,event packages,daily specials,school calendar,admission process".split(","),
 };
 const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k) => pick(FILL[k]));
 
@@ -54,7 +58,7 @@ const HINT: Record<string, ProjectType> = {
 interface Example { x: Features; topic: number; type: number; firm: number }
 const PER_PHRASE = 16;
 
-export function examples(source: string): Example[] {
+export function examples(source: string, round = 0): Example[] {
   const out: Example[] = [];
   let topic = "", type: ProjectType | undefined;
   for (const line of source.split(/\r?\n/)) {
@@ -66,6 +70,8 @@ export function examples(source: string): Example[] {
       type = (kind as ProjectType) ?? HINT[t];
       continue;
     }
+    // Each phrase draws its variants from its own stream, so adding a phrase does not change how the others are varied.
+    seed = (round + [...line].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261)) & 0x7fffffff;
     for (let i = 0; i < PER_PHRASE; i++) {
       let s = fill(line);
       if (i) s = pick(BEFORE) + s + pick(AFTER);
@@ -110,8 +116,14 @@ export function quantise(w: Float32Array) {
 }
 
 if (process.argv[1]?.endsWith("train.ts")) {
-  const data = examples(readFileSync(here("phrases.txt"), "utf8"));
-  const w = train(data);
+  const source = readFileSync(here("phrases.txt"), "utf8");
+  const w = new Float32Array(ROWS * BUCKETS);
+  let data: Example[] = [];
+  for (const s of SEEDS) {
+    data = examples(source, s);
+    seed = s;
+    train(data).forEach((v, i) => (w[i] += v / SEEDS.length));
+  }
   const shared = here("lessons.txt");
   let lessons = 0;
   for (const code of existsSync(shared) ? readFileSync(shared, "utf8").split(/\s+/).filter((l) => l.startsWith("BRL1.")) : []) {

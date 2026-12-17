@@ -3,6 +3,7 @@ import { MAX_INPUT } from "./checklists.ts";
 import { clientOnly } from "./lexicon.ts";
 import { eachLine } from "./lines.ts";
 import { readOwn } from "./own.ts";
+import type { SecondReading } from "./model.ts";
 import { makeReport, reportInput, type Short, type Written } from "./report.ts";
 import { createDraft, mask, type Style } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
@@ -25,7 +26,7 @@ const WHY: Record<string, string> = {
 /** Carries a sentence that can be shown to the user. Without one, the own reader is the one that was chosen. */
 class Unread extends Error {}
 
-async function ask<T>(path: "analyse" | "report", body: object, { onFound, signal }: Options): Promise<T> {
+async function ask<T>(path: "analyse" | "report" | "second", body: object, { onFound, signal }: Options): Promise<T> {
   const limit = AbortSignal.timeout(290_000);
   const res = await fetch(`/api/${path}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -53,6 +54,20 @@ async function readOnServer(request: string, options: Options): Promise<Extracti
     // The plan around this comes from the library until the report is written.
     guide: { title, summary, plan: [], needs: [], excluded: [], checks: [], risks: [] },
   };
+}
+
+/**
+ * Round 3, I2: the AI reads the masked message as a second reader, after our own draft is on the screen.
+ * Null when there is no AI, it is busy or slow, or anything fails: the draft then stays exactly as it is.
+ */
+export async function secondReading(d: Draft, signal?: AbortSignal): Promise<SecondReading | null> {
+  if (!ON_SERVER || d.engine !== "own" || d.text.length > MAX_INPUT) return null;
+  const limit = AbortSignal.timeout(25_000);
+  try {
+    return await ask<SecondReading>("second", { request: mask(d.text) }, { signal: signal ? AbortSignal.any([signal, limit]) : limit });
+  } catch {
+    return null;
+  }
 }
 
 /** The report for a finished brief. Throws an error with a sentence for the user, and the built-in plan stays. */

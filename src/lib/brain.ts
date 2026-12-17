@@ -93,7 +93,8 @@ export function firmness(text: string, r: Reader) { return 1 / (1 + Math.exp(-sc
 export interface Segment extends Span { text: string; topic: string; sure: number }
 
 // Places where a client may turn to something else. The scores decide which of them really are turns.
-const TURN = /[,;:]\s*|\s[-–—]\s+|\s+(?=(?:and|but|also|plus|because|so that|where|with|by|before|within|aur|lekin|par|kyunki|jisme|toh)\s)/gi;
+// Never inside a number such as 30,000 or 1,20,000.
+const TURN = /(?:(?<!\d)[,;:]|[,;:](?!\d))\s*|\s[-–—]\s+|\s+(?=(?:and|but|also|plus|because|so that|where|with|by|before|within|aur|lekin|par|kyunki|jisme|toh)\s)/gi;
 const SENTENCE = /(?:[^.!?\n]|[.](?=[^\s])|(?<=\b(?:dr|mr|mrs|ms|prof|rs|no|approx|vs|st))[.])+[.!?]*/gi;
 /** What starting another segment costs. Higher keeps sentences whole. */
 const COST = 0.05;

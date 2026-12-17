@@ -1,0 +1,369 @@
+{
+  "_": "Sentences with the topics that are right for them. 'select' and 'report' may be used to choose between trained models (report was scored once on 15 Dec, then joined the choosing sets). 'final' is never used to choose: score it once, after the model is chosen.",
+  "select": [
+    [
+      "our dishes and their rates should be on the website",
+      "pages"
+    ],
+    [
+      "put the haircut and facial charges on the site",
+      "pages"
+    ],
+    [
+      "visitors must see every room category with its price per night",
+      "pages|features"
+    ],
+    [
+      "we need the weekly batch schedule for zumba and yoga on the site",
+      "pages"
+    ],
+    [
+      "add a section introducing each of our dentists",
+      "pages"
+    ],
+    [
+      "the coaching fees for class 11 and 12 should be visible",
+      "pages"
+    ],
+    [
+      "display last year's JEE selections",
+      "pages"
+    ],
+    [
+      "clients can reserve their chair with a particular stylist",
+      "features"
+    ],
+    [
+      "visitors can apply for a demo class",
+      "features"
+    ],
+    [
+      "people should be able to narrow down homes by locality and price",
+      "features"
+    ],
+    [
+      "let patients fix a time with the doctor online",
+      "features"
+    ],
+    [
+      "customers book a plumber visit for a time that suits them",
+      "features"
+    ],
+    [
+      "we are open 11 to 11 except tuesdays",
+      "contact"
+    ],
+    [
+      "put a map so people can find the cafe",
+      "contact"
+    ],
+    [
+      "list our addresses in Pune and Mumbai",
+      "contact"
+    ],
+    [
+      "our hotel is listed on agoda and it must stay in sync",
+      "integrations"
+    ],
+    [
+      "there should be buttons to order us on swiggy",
+      "integrations|features"
+    ],
+    [
+      "no refund once the order is shipped",
+      "rules"
+    ],
+    [
+      "exchange within 10 days with the bill",
+      "rules"
+    ],
+    [
+      "people donating should get a tax receipt",
+      "payments"
+    ]
+  ],
+  "report": [
+    [
+      "the thali menu with today's prices must be on the home page",
+      "pages"
+    ],
+    [
+      "each treatment like root canal and braces needs its own page",
+      "pages"
+    ],
+    [
+      "show the suites and deluxe rooms with what each one costs",
+      "pages|features"
+    ],
+    [
+      "publish the monthly and yearly membership rates",
+      "pages"
+    ],
+    [
+      "a page listing our faculty and their experience",
+      "pages"
+    ],
+    [
+      "put the bridal makeup packages on the site",
+      "pages"
+    ],
+    [
+      "guests can pick their check in and check out dates and book",
+      "features"
+    ],
+    [
+      "users should be able to sort plots by size and price",
+      "features"
+    ],
+    [
+      "parents can register their child for the summer camp online",
+      "features"
+    ],
+    [
+      "members reserve a spot in the spin class from their phone",
+      "features"
+    ],
+    [
+      "people choose a cake size, flavour and write a message on it",
+      "features"
+    ],
+    [
+      "customers request a car service and get a pickup time",
+      "features"
+    ],
+    [
+      "we stay closed on sundays and open at 10 on other days",
+      "contact"
+    ],
+    [
+      "show how to reach the resort from the airport",
+      "contact"
+    ],
+    [
+      "a big call button and our whatsapp number for bookings",
+      "contact"
+    ],
+    [
+      "the site should pull our ratings from google maps",
+      "integrations"
+    ],
+    [
+      "new bookings must go into our hotel software automatically",
+      "integrations"
+    ],
+    [
+      "orders should show up in our zomato dashboard too",
+      "integrations"
+    ],
+    [
+      "cancellations made 48 hours before get a full refund",
+      "rules"
+    ],
+    [
+      "the project registration number must appear on every ad",
+      "rules"
+    ],
+    [
+      "customers can pay cash when the parcel arrives",
+      "payments"
+    ],
+    [
+      "the booking needs a 20 percent advance paid online",
+      "payments"
+    ],
+    [
+      "humare menu ke saath rate bhi dikhao",
+      "pages"
+    ],
+    [
+      "doctor ka appointment online book ho jaye",
+      "features"
+    ],
+    [
+      "subah 7 se raat 10 baje tak khula hai",
+      "contact"
+    ],
+    [
+      "swiggy aur zomato ke link daal dena",
+      "integrations|features"
+    ],
+    [
+      "the app should let riders see where their parcel is",
+      "features"
+    ],
+    [
+      "we want an app where tenants can pay rent every month",
+      "payments|features"
+    ],
+    [
+      "make a 30 second reel showing our new dishes",
+      "deliverable|quantity"
+    ],
+    [
+      "the video should show our salon interior and the team",
+      "footage|script|deliverable"
+    ]
+  ],
+  "final": [
+    [
+      "we would like the site to show our lunch combos and what they cost",
+      "pages"
+    ],
+    [
+      "every service like hair spa and keratin should be listed with rates",
+      "pages"
+    ],
+    [
+      "a separate page for the honeymoon suite with photos",
+      "pages"
+    ],
+    [
+      "the yoga timings for morning and evening batches should be online",
+      "pages|contact"
+    ],
+    [
+      "include a team page with our three physiotherapists",
+      "pages"
+    ],
+    [
+      "visitors can reserve a table for a birthday dinner",
+      "features"
+    ],
+    [
+      "students should be able to download their hall tickets",
+      "features"
+    ],
+    [
+      "shoppers can add items to a wishlist and buy later",
+      "features"
+    ],
+    [
+      "the owner gets an email whenever someone books a slot",
+      "features"
+    ],
+    [
+      "we open at 6 in the morning for the gym",
+      "contact"
+    ],
+    [
+      "mention that we have parking next to the shop and a map",
+      "contact"
+    ],
+    [
+      "listings should be pulled from our property software",
+      "integrations"
+    ],
+    [
+      "the stock should stay in sync with our billing software",
+      "integrations"
+    ],
+    [
+      "customers must accept the cancellation terms before paying",
+      "rules"
+    ],
+    [
+      "pay through upi or card at checkout",
+      "payments"
+    ],
+    [
+      "we need it live before the wedding season in november",
+      "deadline"
+    ],
+    [
+      "our budget for the app is around 2 lakh",
+      "budget"
+    ],
+    [
+      "half the payment now and the rest on delivery",
+      "payterms"
+    ],
+    [
+      "it should work on both android and iphone",
+      "platforms"
+    ],
+    [
+      "users sign in with their phone number and an otp",
+      "accounts"
+    ],
+    [
+      "we already have about 500 customers in an excel sheet",
+      "data|situation"
+    ],
+    [
+      "i need four instagram posts every week",
+      "quantity|period|channels"
+    ],
+    [
+      "the reels should have hindi subtitles",
+      "captions|language"
+    ],
+    [
+      "use upbeat background music in the video",
+      "music"
+    ],
+    [
+      "the raw clips are around 2 hours in total",
+      "footage"
+    ],
+    [
+      "we want three logo options to choose from",
+      "concepts"
+    ],
+    [
+      "the logo has to work on our delivery bags and the signboard",
+      "usage|assets"
+    ],
+    [
+      "deliver the final files as png and svg",
+      "files"
+    ],
+    [
+      "the articles should rank for words like best cafe in pune",
+      "seo|topics"
+    ],
+    [
+      "the site should be in english and marathi",
+      "language"
+    ],
+    [
+      "i will send you the photos of the food next week",
+      "media|material"
+    ],
+    [
+      "we do not want any pop ups on the website",
+      "avoid"
+    ],
+    [
+      "the domain is already registered with godaddy",
+      "domain"
+    ],
+    [
+      "after launch please maintain it for six months",
+      "support"
+    ],
+    [
+      "my partner will approve the final design",
+      "revisions"
+    ],
+    [
+      "we run a dental clinic with two branches in thane",
+      "about"
+    ],
+    [
+      "most of our patients are elderly people",
+      "audience"
+    ],
+    [
+      "we want more people to book appointments online",
+      "goals"
+    ],
+    [
+      "right now everything is written in a register",
+      "situation"
+    ],
+    [
+      "can you share some of your previous work",
+      "ask"
+    ]
+  ]
+}

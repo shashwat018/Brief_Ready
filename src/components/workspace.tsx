@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { analyse, finish, ON_SERVER } from "@/lib/analyse";
+import { analyse, finish, ON_SERVER, secondReading } from "@/lib/analyse";
 import { freeWork } from "@/lib/report";
 import { learn, NO_LESSONS, type Lessons } from "@/lib/brain";
 import { MAX_INPUT, TYPES } from "@/lib/checklists";
@@ -14,6 +14,7 @@ import { myWords } from "@/lib/lexicon";
 import { loadWeights } from "@/lib/own";
 import { applyReply, createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
+import { merge } from "@/lib/second";
 import type { Draft, Package, ProjectType } from "@/lib/types";
 import { Check } from "./controls";
 import { copy } from "./copy";
@@ -97,6 +98,16 @@ export function Workspace({ sample }: { sample: string | null }) {
   const writing = useRef<AbortController>(null);
   const [job, setJob] = useState<{ key: string; found: string[]; failed: string } | null>(null);
   const stopReport = () => { writing.current?.abort(); setJob(null); };
+  // Round 3, I2: the AI reads the message a second time after our draft is shown. If it does not answer, nothing changes.
+  const checking = useRef<AbortController>(null);
+  useEffect(() => () => checking.current?.abort(), []);
+  const checkAgain = async (d: Draft) => {
+    checking.current?.abort();
+    const now = (checking.current = new AbortController());
+    const s = await secondReading(d, now.signal);
+    if (!s || now.signal.aborted) return;
+    setDraft((cur) => (cur && cur.text === d.text && !cur.second ? reform(merge(cur, s)) : cur));
+  };
   useEffect(() => () => writing.current?.abort(), []);
 
   useEffect(() => { if (!example) write(DRAFT, draft); }, [draft, example]);
@@ -134,13 +145,14 @@ export function Workspace({ sample }: { sample: string | null }) {
   const notify: Notify = (message) => setToast({ message });
 
   /** A brief from a code keeps its questions and labels. A new reading starts fresh. */
-  const open = (d: Draft, packed = false) => { stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); };
+  const open = (d: Draft, packed = false) => { stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); if (!packed) checkAgain(d); };
   // Same settings, new reading. Labels start again because the evidence changed.
   const reviewAgain = (d: Draft) => {
     let next = setLenient({ ...watchAll(d, words), assuming: draft!.assuming, offer: draft!.offer, quote: draft!.quote }, !!draft!.lenient);
     if (draft!.typed) next = setType(next, draft!.type);
     stopReport();
     put(withForm(next), "Reviewed again. Your earlier changes were cleared.");
+    checkAgain(next);
     setEditing(false);
     setTab(TABS[0]);
     setFilter("all");
@@ -342,6 +354,22 @@ export function Workspace({ sample }: { sample: string | null }) {
                 <div data-screen className="mb-5 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">
                   {again.busy ? <Progress {...again} /> : <><p>{draft.why}</p><button type="button" className="btn btn-beige" onClick={() => again.run(draft.text)}>Try again</button></>}
                 </div>
+              )}
+              {draft.second?.notRequest && (
+                <div data-screen className="mb-5 max-w-3xl border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">
+                  <p>The AI does not read this as a request for work. Check the message before you send any questions.</p>
+                </div>
+              )}
+              {draft.second?.type && draft.second.type !== draft.type && (
+                <div data-screen className="mb-5 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">
+                  <p>Our reader chose {TYPES[draft.type]}. The AI reads this as {TYPES[draft.second.type]}.</p>
+                  <button type="button" className="btn btn-beige" onClick={() => changeType(draft.second!.type!)}>Use {TYPES[draft.second.type]}</button>
+                </div>
+              )}
+              {!!(draft.second?.changed || draft.second?.added) && (
+                <p data-screen className="mb-5 max-w-3xl text-sm text-forest/85">
+                  The AI read this message too.{draft.second.changed ? ` ${draft.second.changed} ${draft.second.changed === 1 ? "point it read" : "points it read"} differently ${draft.second.changed === 1 ? "is" : "are"} now Unclear.` : ""}{draft.second.added ? ` ${draft.second.added} ${draft.second.added === 1 ? "part only it found is" : "parts only it found are"} marked for you to check.` : ""}
+                </p>
               )}
               {isSparse(draft) && (
                 <div data-screen className="mb-7 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">

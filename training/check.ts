@@ -3,6 +3,8 @@
 // "tune" messages were read while writing the training phrases, so that score flatters the reader.
 // "test" messages were written after the reader was frozen, and scored once. Quote only that score.
 // After improving the reader with the test mistakes, move those messages to "tune" and collect new ones.
+// On 15 December 2026 the reader was trained on the test mistakes (training/phrases.txt). Since then the "test" score
+// shows messages it has learned from, not unseen ones. Unseen messages need a new set.
 import { readFileSync } from "node:fs";
 import { NO_LESSONS, projectType, segments, type Reader } from "../src/lib/brain.ts";
 import { SCALE, VALUES } from "../src/lib/brain-weights.ts";

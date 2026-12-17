@@ -28,6 +28,11 @@ I would like to hire you to design our website
 website revamp for {biz}
 a website where people can find us
 we want to rebuild the site from scratch
+looking for a freelancer for a web development project
+web development project opportunity
+freelance opportunity for a web development project
+UX/UI design for our website
+ux ui designer for a website redesign
 
 # deliverable/webapp
 we need a web app
@@ -52,6 +57,12 @@ need an erp for our factory
 online portal banana hai
 need someone to build a tool that tracks our orders
 we want custom software
+we need a system where teachers mark attendance and parents get updates
+a system where staff record orders on their phone
+we want software where managers approve leave requests
+a portal where students see their marks and fees
+a system to manage patients and send them reminders
+an online system where members renew and get a message
 
 # deliverable/mobile
 we need a mobile app
@@ -93,6 +104,7 @@ logo aur packaging dono chahiye
 looking for someone to design our logo and packaging
 need a menu card design
 a new look for our brand
+seeking a branding design for our new product
 
 # deliverable/video
 need a video edited
@@ -134,6 +146,9 @@ script writer needed
 we want well written articles
 need email copy for our campaign
 write the text for our app
+create engaging e-learning modules for finance professionals
+e-learning content for finance professionals
+course content and lessons for an online academy
 
 # deliverable/marketing
 need someone to run our ads
@@ -156,6 +171,7 @@ help us promote our {biz}
 need an influencer campaign
 email marketing for our store
 posts banane wala chahiye
+we need SEO, SMM and Google Analytics set up
 
 # deliverable/other
 need a document translated
@@ -212,6 +228,10 @@ I have been running this {biz} since 2015
 we specialise in wedding cakes
 I am a lawyer practising in {city}
 my wife and I own a {biz}
+we are launching a new initiative
+I'm a project manager at an agency
+we are a well-known e-commerce platform
+we are a digital agency working with clients across india
 
 # situation
 our current site is very slow
@@ -241,6 +261,10 @@ our page has not grown in months
 we don't have anything online yet
 the app we have keeps crashing
 the old system is confusing
+already ek company ko contact kiya tha
+pehle ek developer se banwaya tha
+abhi sab kuch register mein likhte hai
+we tried another agency before but it did not work out
 
 # audience
 it is for our customers
@@ -293,6 +317,10 @@ to make the process faster
 the main objective is brand awareness
 help us stand out
 I want people to contact me after seeing it
+we expect a high volume of traffic
+enhance the user experience and increase conversions
+help them boost their online sales
+we want more sales from the website
 
 # features
 customers should be able to book online
@@ -341,6 +369,45 @@ able to see who has paid
 it must send an email after each order
 a blog section that we can write in
 instagram feed on the site
+customers should book a slot with their favourite barber
+people can sign up for a free trial class
+buyers should filter flats by budget and bhk
+people should order cakes online 2 days in advance
+patients should book an appointment with a doctor
+guests should book a room for their dates
+people can book a site visit
+parents should see homework and notices
+members can book a place in a class
+people can choose their stylist
+search properties by area and price
+custom cake order form with flavour and message
+students can apply for admission online
+customers can book a service at home
+guests check availability and book a table
+people can order food for pickup
+customers can track their order
+maybe a blog later
+we might add a blog later on
+perhaps a news section later
+parents get an sms when their child is absent
+send parents a whatsapp alert when a student is absent
+customers get a whatsapp message when the order is ready
+patients get a reminder the day before the appointment
+table booking ka option chahiye
+online appointment lene ka system ho
+a system to track attendance and fees
+keep track of stock and sales
+track student attendance and marks
+drivers update the delivery status from their phone
+staff can mark orders as delivered even without network
+field staff work offline and it syncs later
+delivery boys should see their orders for the day
+people can request a {biz} visit and pick a time
+customers ask for a pickup and choose a slot
+visitors fill a form to request a callback at a time that suits them
+clients choose a date and time and get a confirmation
+complex product categorization
+a recommendation engine
 
 # accounts
 customers need to log in
@@ -379,6 +446,16 @@ refunds should be possible
 customers can pay by card or cash
 checkout with paytm
 payment online ho jaye
+donors should get an 80G receipt
+we take cash on delivery and upi
+people can donate online
+pay the booking amount online
+advance payment for cake orders
+token amount online to confirm the booking
+tenants pay their rent in the app every month
+members pay the monthly fee online
+parents pay school fees through the site
+customers pay a deposit when they book
 
 # integrations
 it should connect to our tally
@@ -398,6 +475,18 @@ google sheet mein data aana chahiye
 pull the listings from our system
 should sync with our accounting software
 hook it up to our erp
+link to our zomato and swiggy pages
+sync with booking.com so rooms are not double booked
+connect with makemytrip and airbnb
+show google reviews on the homepage
+pull our reviews from google
+orders should come from swiggy too
+our channel manager should update the rooms
+connect it to our salon booking software
+appointments should go into our clinic software
+we are listed on agoda and booking.com and they must stay in sync
+our rooms are also sold on goibibo
+it should sync with our property management system
 
 # pages
 around 5 pages
@@ -419,6 +508,53 @@ it needs a team page
 sections for services testimonials and contact
 a page with our prices
 {n} product pages
+we want our full menu on the site with prices
+a menu page with all our dishes
+the menu should show the price of each item
+show the price list for haircuts and beard trims
+a page with our services and their prices
+rate list of all services
+a services page with what each one costs
+show our room types and tariffs
+a page for each room with photos
+show the class timetable and membership plans
+a page with the batch timings
+list all our doctors with their qualifications
+a page for each doctor
+a page for each treatment we offer
+show the fee structure for each course
+a page for every course with its fees
+show toppers and results from last year
+a results page with our top students
+a page for our faculty
+our teachers should be introduced on the site
+show our wedding packages with prices
+packages page with prices
+show veg and non veg dishes separately
+mark eggless items clearly
+a page with our tour packages and itinerary
+a page for each project with floor plans
+a gallery of our past events
+menu mein prices bhi dikhane hain
+rate card wala page chahiye
+doctors ki list with timings
+har course ki fees dikhani hai
+with a menu page
+with a contact page and a gallery
+with an about us page
+with a page for our services
+with a booking page
+with home about and contact pages
+put our {item} on the site
+our {item} should be on the website
+the site must show our {item}
+publish our {item} online
+display the {item} clearly
+add a section for the {item}
+visitors should see the {item}
+{item} ka page chahiye
+website pe {item} dikhana hai
+we want the {item} on the home page
 
 # contact
 people should contact us by whatsapp
@@ -433,6 +569,19 @@ customers should be able to call directly
 put our phone number on every page
 a way for visitors to reach us
 enquiries should come on whatsapp
+we are open from 8am to 11pm, closed on Mondays
+show our opening hours
+timings 10 se 9 baje tak
+add a google map with directions to our shop
+show our address on a map
+people should find our location easily
+show all our branches with addresses
+open all seven days from 9 to 9
+shop timings and address on every page
+directions to the clinic on google maps
+our hours change on holidays
+the address of each branch with a map
+dukaan ka address aur map
 
 # budget
 our budget is {money}
@@ -468,6 +617,11 @@ we are looking at {money}
 we understand prices have gone up
 budget isn't a problem
 keep the cost low
+{money} kharch karenge
+itna kharcha kar sakte hai {money}
+humara budget {money} hai
+{money} tak de sakte hai
+pay is 10,000 for 5000 records
 
 # payterms
 we can pay half in advance
@@ -535,6 +689,13 @@ how long will it take
 our season starts in {date}
 need this done by monday
 first language by {date}
+it should take about {n} weeks to finish
+we expect around 6-8 weeks to complete it
+the whole thing should be done in about {n} weeks
+roughly two months to complete
+tight deadline of January 15th
+aaj ki deadline hai
+3-4 days mein chahiye
 
 # period
 every month
@@ -569,6 +730,8 @@ best time to call is morning
 our team is away in {date}
 shaam ko call karna
 I can meet this week
+available to start work by March 1st
+we will be conducting interviews with shortlisted candidates
 
 # quantity
 we need {n} of them
@@ -595,6 +758,13 @@ each video is 8 to 10 minutes
 the book has {n} pages
 4 blogs per month
 there are {n} chapters
+about {n} minutes each
+each one around 3-4 minutes long
+they will be about 5 to 7 minutes long
+each video roughly 60 seconds
+{n} videos a week, about 10 minutes each
+a 3-4 hours a week commitment
+about 5 hours per week
 
 # format
 vertical for reels
@@ -653,6 +823,9 @@ mobile friendly
 it must look good on phones
 works on all devices
 responsive design
+responsive design that works well on desktop and mobile
+a responsive front-end
+it must look good on desktop tablet and mobile
 
 # store
 publish it on the play store
@@ -714,6 +887,9 @@ I have attached a rough outline
 we have wireframes
 I'll send you the list
 scanned copies are available
+a high-level design document and user flow diagrams
+we have a rough concept for the logo
+already have 1000+ records
 
 # data
 we have {n} products in excel
@@ -754,6 +930,10 @@ some animations and transitions
 hindi subtitles
 add effects and transitions
 thumbnail for each video
+some colour grading
+colour correction and smooth transitions
+basic colour grading and sound fixes
+add a lower third with names
 
 # music
 you can pick the music
@@ -766,6 +946,9 @@ use royalty free music
 female voice over
 no music only voice
 music should be calm
+voiceover for one of the characters
+I can provide the audio file
+our in-house team handles sound design and music
 
 # script
 the script is ready
@@ -776,6 +959,8 @@ we have a storyboard
 story aap banao
 I have a rough idea of the story
 follow the outline I send
+I've got a script written out already
+the script is ready
 
 # topics
 topics are decided
@@ -840,6 +1025,13 @@ to share on whatsapp
 for an exhibition
 will be submitted to the court
 to be used for visa application
+they are for instagram ads
+these videos are for social media ads
+it will run as a youtube ad
+for our facebook and instagram campaigns
+to be shown on screens in our store
+they are meant for social media ads
+for running ads on instagram and facebook
 
 # language
 it must be in english and malayalam
@@ -890,6 +1082,17 @@ similar to what {app} does
 thoda premium lagna chahiye
 accha dikhna chahiye
 something that stands out
+our brand colours are deep green and cream
+brand colors are navy and gold
+we use maroon and white in our branding
+open to your ideas on the look
+our brand colours are #2E865F and white
+use our brand colours, a dark blue and a light grey
+we like a clean look with lots of white space
+limited to a maximum of three colors
+a more polished and refined design
+high-quality work on a tight timeline
+a mix of animation and live-action
 
 # existing
 keep our current logo
@@ -988,6 +1191,20 @@ the translation has to be notarised
 plagiarism free
 rera number should be on every ad
 patient data has to be safe
+returns accepted within 7 days
+show our cancellation policy for bookings
+refund policy should be clear
+we need a gst invoice for every order
+the rera number has to be shown
+health claims have to be approved by the doctor
+we cannot show prices of medicines
+cancellations made {n} hours before get a full refund
+no refund after the booking date
+exchange allowed within {n} days with the bill
+items can be returned within a week if unused
+a cancellation fee applies after {n} hours
+performance and security are top priorities
+you will sign a contract with our agency
 
 # updates
 I should be able to update it myself
@@ -1002,6 +1219,7 @@ she is not technical
 something we can handle without a developer
 a simple admin to add photos
 khud se product daal sake
+a wordpress cms for easy content management
 
 # support
 need support after launch
@@ -1035,6 +1253,12 @@ I need to check with my partner
 approval principal sir denge
 everything goes through {person} first
 we'll want to see a draft first
+a dedicated project manager who will be coordinating with you
+our technical lead will collaborate with you
+the lead developer will be responsible for overseeing your work
+a project manager who will be in charge of the project
+regular check-ins with our team
+our team lead reviews every delivery
 
 # files
 need the source files
@@ -1071,6 +1295,7 @@ we publish it ourselves
 hum khud post karenge
 put it live on our blog
 uploading to youtube will be done by you
+it will be published on our client's learning management system
 
 # name
 the brand is called {person} foods
@@ -1115,6 +1340,11 @@ I would like to know your timeline and fees
 please quote your best price
 send your rates
 let me know what you think
+the freelancer should work independently and manage their time
+reply to this email by the 20th
+please propose your plan of action
+tell us how you will ensure data accuracy
+please mention your experience writing about finance
 
 # aside
 hi
@@ -1169,6 +1399,7 @@ let me explain
 so here is what we need
 
 // ---------- Longer and more formal ways to say the same things ----------
+waiting for your response
 
 # deliverable/website
 request for website redesign

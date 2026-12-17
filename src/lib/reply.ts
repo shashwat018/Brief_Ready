@@ -259,9 +259,9 @@ export function replyText(d: Draft, style: Style, terms: string, packages: Packa
   const single = d.points.map(whole)
     .filter((p) => (p.status === "confirmed" || (p.plain && p.status === "unclear" && !p.changed)) && !p.quotes.some((q) => CHATTER.test(q)) && !SKIP.test(p.label) && !(picked && p.source === "reply" && p.slot === "budget") && [...p.quotes, ...(p.noted ? [p.value ?? ""] : [])].every((q) => mask(q) === q))
     .map((p) => ({ ...p }));
-  // "We need a system" and "where teachers mark attendance" are two points, but one sentence.
+  // "We need a system" and "where teachers mark attendance", or "and parents get a message", are two points but one sentence.
   const tails = single.filter((p) => {
-    if (d.engine !== "own" || p.source !== "request" || !/^(?:where|which|that|so that|with)\b/i.test(p.quotes[0] ?? "")) return false;
+    if (d.engine !== "own" || p.source !== "request" || !/^(?:where|which|that|so that|with|and|aur)\b/i.test(p.quotes[0] ?? "")) return false;
     const head = single.find((o) => o.slot === "deliverable" && o.spans.length && o.spans.at(-1)!.end <= p.spans[0].start && !d.text.slice(o.spans.at(-1)!.end, p.spans[0].start).trim());
     if (!head) return false;
     head.spans = [{ start: head.spans[0].start, end: p.spans.at(-1)!.end }];

@@ -1,4 +1,6 @@
+import { clientOnly } from "./lexicon.ts";
 import { mask, tidy } from "./review.ts";
+import { tradeGaps } from "./trades.ts";
 import type { Extraction, Guide, Point, ProjectType } from "./types.ts";
 
 /**
@@ -215,11 +217,13 @@ export const featuresIn = (points: Facts[], type: ProjectType) => {
 /** Decisions that come with what the client asked for and that they did not mention */
 export function gapsFor(type: ProjectType, points: Facts[], text: string): Gap[] {
   if (!USED.includes(type)) return [];
-  return featuresIn(points, type).flatMap(({ ask }) => {
+  const asked = featuresIn(points, type).flatMap(({ ask }) => {
     if (!ask || ask.unless?.test(text)) return [];
     const { section, label, affects, why, question } = ask;
     return [{ section, label, affects, why, question }];
   }).slice(0, 5);
+  // What this kind of business needs and the client did not mention, such as a menu for a cafe.
+  return [...asked, ...tradeGaps(clientOnly(text), type === "mobile").filter((g) => !asked.some((a) => a.label === g.label))];
 }
 
 const ROUGH = /^(?:Deadline|Budget)$/;

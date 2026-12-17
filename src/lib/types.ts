@@ -165,4 +165,6 @@ export interface Draft {
   asides?: Span[];
   /** Why another reader than the chosen one read this message */
   why?: string;
+  /** What the second reader, the AI, made of the message. See merge in second.ts. */
+  second?: { changed: number; added: number; /** It reads another kind of project */ type?: ProjectType; /** It reads no request for work */ notRequest?: boolean };
 }
