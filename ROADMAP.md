@@ -3,6 +3,10 @@
 Where BriefReady goes after the hackathon, in the order we would build it, with what each item
 costs. Everything here is work that is **not** in the product today.
 
+Two items have come off this list since it was written, both built during Round 3. Saying so when a
+message is not a request shipped as part of I2, and collecting the client's answers shipped as I3's
+answer page. Half of the second remains, and it is still below.
+
 ## Who it is for
 
 **Today: the solo freelancer in India who takes work over WhatsApp and email.** That is who the
@@ -31,51 +35,48 @@ calls a client's own "online store" an "ecommerce storefront" is refused by the 
 needs care, because "our store is on MG Road" must not start counting as a website. Cost: a day plus
 a retrain and a rerun of `npm run check`.
 
-**3. Say so when a message is not a request.** Paste nonsense today and the product files it
-confidently as a website project. It should say it cannot read this as a client request and ask for
-the original message. This is the first thing a stranger tries and the worst moment in the product.
-Cost: two to three days, and it is already in flight as part of I2.
-
-**4. Rate limits that survive a restart.** Limits are counted in memory, so each server instance
+**3. Rate limits that survive a restart.** Limits are counted in memory, so each server instance
 counts separately and a deploy resets them. Moving the counter to a shared store is the first time
 this product needs one at all. Cost: a day, plus a hosted Redis or equivalent, a few dollars a month.
 
 ## Three months
 
-**5. More than eight project types.** The checklists cover website, web app, mobile app, branding,
+**4. More than eight project types.** The checklists cover website, web app, mobile app, branding,
 video, content writing, marketing and other. Photography, interior design, architecture and event
 work all arrive with the same vague-brief problem and none of them fit. Each new type is a checklist,
 training phrases and labelled check messages. Cost: about a week each, mostly labelling.
 
-**6. A check set we can defend.** Today's 39 messages were labelled by an AI, and none is confirmed
+**5. A check set we can defend.** Today's 39 messages were labelled by an AI, and none is confirmed
 to be a real client's message. The proposal said 50, of which 30 real, with two independent
 labellers. Until that exists, every accuracy number we publish, our own included, is softer than it
 looks. Cost: two weeks, and it is the single most valuable thing on this list for the product's
 credibility.
 
-**7. Marathi, Tamil and Bengali.** Hinglish works because the training phrases include it. The same
+**6. Marathi, Tamil and Bengali.** Hinglish works because the training phrases include it. The same
 approach extends, and India's freelance market is not English-first. Cost: a fortnight per language,
 again mostly labelling.
 
-**8. A quote from the settled brief.** The brief already knows what is confirmed, what is open, the
+**7. A quote from the settled brief.** The brief already knows what is confirmed, what is open, the
 freelancer's own packages and their terms. The next document a freelancer writes by hand is the
 quote, and every fact in it is already on screen. Cost: a week, and it is the clearest path to
 something people would pay for.
 
 ## Six months and beyond
 
-**9. Studio accounts.** Shared terms, shared packages, a library of past briefs. This is the point
+**8. Studio accounts.** Shared terms, shared packages, a library of past briefs. This is the point
 where the product stops being account-free and needs a real datastore, which changes the privacy
 promise on the front page. That promise is worth keeping as the default, so accounts should be
 opt-in and the single-user product must keep working untouched. Cost: three to four weeks, plus
 hosting and a written privacy policy.
 
-**10. Send the questions and collect the answers.** The freelancer copies seven questions into
-WhatsApp today and pastes the reply back by hand. The matcher behind that already works. Closing the
-loop through the WhatsApp Business API would remove the only manual step left in the journey. Cost:
-a month, plus WhatsApp Business approval, which is the slow part, and per-message fees.
+**9. Send the questions through WhatsApp.** I3 closed half of this. The freelancer copies one answer
+link, the client ticks their answers on their own phone, and the answers come back inside the link
+with nothing stored on a server. The link is still pasted into WhatsApp by hand. Sending it through
+the WhatsApp Business API, and reading the reply back the same way, would remove the last manual
+step in the journey. Cost: a month, plus WhatsApp Business approval, which is the slow part, and
+per-message fees.
 
-**11. A paid tier.** Free stays usable, because a freelancer checking one message a week is how
+**10. A paid tier.** Free stays usable, because a freelancer checking one message a week is how
 people find it. Charging would start at studio accounts and quote generation, not at the reading
 itself.
 

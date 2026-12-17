@@ -9,6 +9,8 @@ Everything working in the live product. Nothing here is planned or partial.
 - BriefReady's own model reads the message in your browser, so the message itself is not sent anywhere for the reading.
 - The kind of project is recognised automatically, across 8 types: website, web app, mobile app, branding, video, content writing, marketing and other.
 - Six sample requests to try, including a one-line request, a Hinglish request and a clinic chat thread.
+- When a message asks for no work, the product says so and shows the message back, instead of filing it confidently as a project. It names which reader found nothing, and you can go ahead anyway.
+- Where the two readers disagree about the kind of project, both readings are shown and you choose.
 - Reopen any brief later from its link or code.
 
 ## The Evidence Lock
@@ -22,6 +24,9 @@ Everything working in the live product. Nothing here is planned or partial.
 - A value that names a deliverable the client never mentioned is refused and replaced by their own words.
 - A quote the client wrote twice is placed where its point means it.
 - 168 vague words and 73 hedges are flagged, each with the readings to put to the client, grouped as in ISO/IEC/IEEE 29148.
+- An AI model reads the masked message a second time, behind the same checks, and the two readings are compared.
+- The second reader can only ever raise a doubt: it may move a point out of Confirmed, never into it.
+- Where the two readers disagree about a point, it becomes a question for the client instead of a confirmed value.
 
 ## The brief
 
@@ -29,6 +34,7 @@ Everything working in the live product. Nothing here is planned or partial.
 - A count of how many decisions are settled out of how many exist.
 - Each field carries where it came from: from the request, from the client's reply, added by you, or noted by you.
 - Hovering a point lights up the client's words it rests on.
+- Selecting any stretch of the client's message lights up every point resting on those words, and the selection holds while you read them.
 - A plain-language summary of the whole request.
 
 ## Questions for the client
@@ -38,6 +44,10 @@ Everything working in the live product. Nothing here is planned or partial.
 - Copy them, or send them through WhatsApp, Gmail or your email app.
 - Paste the client's answers back and they are matched to the right question, including loose formats such as "1. b", "Q1: b" and "1) a 2) c".
 - An answer that settles nothing, such as a bare "yes", is left unsettled rather than guessed at.
+- Copy one answer link to send instead. The client ticks their answers on their own phone, with no sign in and nothing to install.
+- The client can write words of their own next to a ticked choice, and they are sent along with it.
+- The answers travel back inside the link itself, fill the brief, and can be undone. Nothing is stored on a server at any point.
+- A damaged, cut off, or mismatched answer link changes nothing in the brief and says what to do.
 
 ## The checklist
 
