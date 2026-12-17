@@ -71,7 +71,9 @@ test("the log still says which of our own reasons ended a job", () => {
   expect(logged(new ReadError("busy", "time limit").cause)).toBe("time limit");
   expect(logged(429)).toBe(429);
   expect(logged(new SyntaxError("Unexpected token in the client's words"))).toBe("SyntaxError");
-  expect(logged("The client wrote: we need a logo")).toBe("string");
+  expect(logged("max_tokens")).toBe("max_tokens");
+  // Any other text is only its kind, however short or plain it looks.
+  for (const text of ["The client wrote: we need a logo", "we need a logo", "need a site by may"]) expect(logged(text)).toBe("string");
 });
 
 test("a job that fails leaves no timer running", async () => {

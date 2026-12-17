@@ -27,12 +27,15 @@ function wait(who: string) {
 /** The most an AI job may take. Under the 60 seconds the routes are allowed to run, so the visitor always gets an answer. */
 export const AI_LIMIT = 55_000;
 
+/** The reasons our own code gives as text: ours, and the stop reasons Claude can send. A new one logs as "string" until it is added here. */
+const REASONS = new Set(["time limit", "nothing to look up", "max_tokens", "stop_sequence", "tool_use", "pause_turn", "refusal", "model_context_window_exceeded"]);
+
 /**
- * What the log may say about why a job failed: an error's name, a status number, or one of our own short reasons
- * such as "time limit". Anything else could hold part of the message, so only its kind is kept.
+ * What the log may say about why a job failed: an error's name, a status number, or one of REASONS.
+ * Anything else could hold part of the message, so only its kind is kept.
  */
 export const logged = (cause: unknown) =>
-  cause instanceof Error ? cause.name : typeof cause === "number" || (typeof cause === "string" && /^[a-z_ ]{1,30}$/.test(cause)) ? cause : typeof cause;
+  cause instanceof Error ? cause.name : typeof cause === "number" || (typeof cause === "string" && REASONS.has(cause)) ? cause : typeof cause;
 
 const refuse = (status: number, error: string, more = {}) => Response.json({ error, ...more }, { status });
 
