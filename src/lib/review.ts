@@ -1,5 +1,5 @@
 import { askedBy, askOf, ASSUME, CHECKLISTS, SECTIONS, SLOTS, TYPES } from "./checklists.ts";
-import { addedThing, closeMatch, leftOutNot, saysMore } from "./evidence.ts";
+import { addedThing, closeMatch, leftOutNot, saysMore, shortMatch } from "./evidence.ts";
 import { guideFor } from "./know.ts";
 import { approxAt, clauseAt, clientOnly, softWord } from "./lexicon.ts";
 import { slotFor, TOPICS } from "./topics.ts";
@@ -28,7 +28,8 @@ export function locate(quote: string, text: string): Span | null {
 }
 
 /** Where the client wrote this, also when the quote was copied with a corrected typo. Show the text at this place, not the copy. */
-export const evidenceAt = (quote: string, text: string) => locate(quote, text) ?? closeMatch(quote, text);
+// I1c: shortMatch is the last resort, for the two word quotes closeMatch will not look at.
+export const evidenceAt = (quote: string, text: string) => locate(quote, text) ?? closeMatch(quote, text) ?? shortMatch(quote, text);
 
 /** Hides personal data without changing any position, so spans still fit the original. */
 export const mask = (text: string) =>

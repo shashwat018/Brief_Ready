@@ -37,6 +37,29 @@ const typo = (a: string, b: string) =>
   a[0] === b[0] && Math.min(a.length, b.length) > 4 && !exact(a) && !exact(b) && a !== `${b}s` && b !== `${a}s` && oneSlip(a, b);
 
 /**
+ * I1c. A two word quote where the model corrected one of the client's words. closeMatch needs three
+ * words before it forgives anything, so "gallary page" was dropped rather than matched to
+ * "gallery page", and a model reader produces short quotes constantly.
+ *
+ * One of the two words must still match exactly. That word is the anchor, and only its neighbour may
+ * differ, which is stricter than letting either of two words slip. typo() refuses numbers, dates,
+ * counts and negations, so "four pages" never finds "five pages" and "no blog" never finds "a blog".
+ */
+export function shortMatch(quote: string, text: string): Span | null {
+  const q = tokens(quote);
+  if (q.length !== 2) return null;
+  const t = tokens(text);
+  for (let i = 0; i + 1 < t.length; i++) {
+    // The two words have to sit in one sentence, as they did when the client wrote them.
+    if (t[i + 1].stop) continue;
+    const left = t[i].word === q[0].word, right = t[i + 1].word === q[1].word;
+    const fits = (left && (right || typo(q[1].word, t[i + 1].word))) || (right && typo(q[0].word, t[i].word));
+    if (fits) return { start: t[i].start, end: t[i + 1].end };
+  }
+  return null;
+}
+
+/**
  * Finds a quote that differs from the text only by punctuation inside a sentence and by a typo in at most one word of four.
  * Same words, same order. Quotes under three words must match exactly.
  */
