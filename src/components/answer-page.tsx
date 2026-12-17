@@ -37,7 +37,8 @@ export function AnswerPage() {
     const answers = sheet.questions.flatMap((q, i): Answer[] => {
       const pick = ticked[i] !== undefined && ticked[i] < choicesOf(q).length ? ticked[i] : undefined;
       const text = words[i]?.trim() || undefined;
-      return pick !== undefined || text ? [{ n: i + 1, ...(pick !== undefined ? { pick } : { text }) }] : [];
+      // Words written next to a ticked choice go along with it.
+      return pick !== undefined || text ? [{ n: i + 1, ...(pick !== undefined && { pick }), ...(text && { text }) }] : [];
     });
     setLink(`${location.origin}/workspace#${await packAnswers({ key: sheet.key, answers })}`);
     setNote("");
@@ -65,7 +66,7 @@ export function AnswerPage() {
   return (
     <Frame>
       <h1 className="title text-4xl md:text-5xl">A few questions about your project</h1>
-      <p className="mt-4 max-w-xl text-lg">Tick the answer that fits, or write it in your own words. If you do not know yet, choose “{NOT_SURE}”: that is a fine answer.</p>
+      <p className="mt-4 max-w-xl text-lg">Tick the answer that fits, write it in your own words, or both: everything you write is sent along. If you do not know yet, choose “{NOT_SURE}”: that is a fine answer.</p>
       <form className="mt-8" onSubmit={finish}>
         <ol className="divide-y divide-line border-y border-line">
           {sheet.questions.map((q, i) => {
@@ -83,7 +84,7 @@ export function AnswerPage() {
                     ))}
                   </div>
                   <label className="mt-3 block">
-                    <span className="text-sm text-olive">{choices.length > 1 ? "Or in your own words" : "Your answer"}</span>
+                    <span className="text-sm text-olive">{choices.length > 1 ? "Anything to add, or your answer in your own words" : "Your answer"}</span>
                     <textarea rows={2} value={words[i] ?? ""} onChange={(e) => setWords({ ...words, [i]: e.target.value })} className="field mt-1 resize-y" />
                   </label>
                 </fieldset>

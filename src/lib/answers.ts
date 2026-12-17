@@ -10,7 +10,7 @@ import type { Question } from "./types.ts";
 /** What the client's page needs: the questions as they were sent, and a key that ties the answers to that list. */
 export interface Sheet { key: string; questions: Pick<Question, "text" | "options" | "yesNo" | "assume">[] }
 
-/** One answer, by question number. `pick` is the place of the choice the client ticked. Neither means "Not sure". */
+/** One answer, by question number. `pick` is the place of the choice the client ticked, `text` their own words. Neither means "Not sure". */
 export interface Answer { n: number; pick?: number; text?: string }
 
 export interface Answers { key: string; answers: Answer[] }
@@ -38,6 +38,7 @@ export function choicesOf(q: Sheet["questions"][number]): { label: string; say: 
 /**
  * The client's answers as matches, ready for applyReply. A ticked option is the client's own choice, so it is
  * Confirmed. Written words go through the same check as a pasted reply, so "maybe" still stays Unclear.
+ * Words written next to a ticked choice are kept with it as the client's evidence, and vague ones keep the point open.
  */
 export function toMatches(sent: Question[], { answers }: Answers, lenient = false): Match[] {
   const seen = new Set<number>();
@@ -46,9 +47,13 @@ export function toMatches(sent: Question[], { answers }: Answers, lenient = fals
     if (!question || seen.has(n)) return [];
     seen.add(n);
     const choice = pick === undefined ? undefined : choicesOf(question)[pick];
-    if (choice && question.options?.includes(choice.say)) return [{ n, question, answer: choice.label, value: choice.say, firm: true }];
-    if (choice) return [{ n, question, answer: choice.label, ...judge(question, choice.say, lenient) }];
     const words = text?.trim();
-    return words ? [{ n, question, answer: words, ...judge(question, words, lenient) }] : [];
+    if (!choice) return words ? [{ n, question, answer: words, ...judge(question, words, lenient) }] : [];
+    const ticked = question.options?.includes(choice.say) ? { value: choice.say, firm: true } : judge(question, choice.say, lenient);
+    if (!words) return [{ n, question, answer: choice.label, ...ticked }];
+    // The choice still says what was picked. A word such as "maybe" in what they added means it is not settled yet.
+    const added = judge(question, words, lenient);
+    const soft = !added.firm && added.reason && !/bare yes or no/.test(added.reason);
+    return [{ n, question, answer: `${choice.label}. ${words}`, ...ticked, ...(soft && { firm: false, reason: added.reason }) }];
   });
 }

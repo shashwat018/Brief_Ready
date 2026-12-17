@@ -51,3 +51,12 @@ test("a damaged or edited link opens nothing", async () => {
   assert.equal(await unpackAnswers(await packAnswers({ key: "x", answers: [{ n: 50, pick: 0 }] })), null);
   assert.equal(await unpackSheet("BRQ1.nonsense"), null);
 });
+
+test("words written next to a ticked choice are kept with it, and a vague word keeps the point open", () => {
+  const matches = toMatches(sent, { key: sheetKey(sent), answers: [{ n: 1, pick: 0, text: "with cake orders" }, { n: 6, pick: 0, text: "maybe only some of it" }] });
+  assert.deepEqual(matches.map((m) => [m.n, m.value, m.answer, m.firm]), [
+    [1, "Yes, at launch", "Yes, at launch. with cake orders", true],
+    [6, "We will send it", "We will send it. maybe only some of it", false],
+  ]);
+  assert.match(matches[1].reason!, /still leaves this open/);
+});

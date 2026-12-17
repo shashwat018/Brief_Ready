@@ -142,6 +142,8 @@ test("the client answers on their own page, and their link fills the brief", asy
   const first = questions.first();
   const picked = (await first.getByRole("radio").first().locator("..").textContent())!.trim();
   await first.getByRole("radio").first().check();
+  // Words written next to a ticked choice go back with it.
+  await first.getByRole("textbox").fill("for the cake orders");
   await questions.nth(1).getByRole("radio", { name: "Not sure" }).check();
   await client.getByRole("button", { name: "Make my answer link" }).click();
   await expect(client.getByRole("heading", { name: "Your answers are ready" })).toBeVisible();
@@ -158,7 +160,7 @@ test("the client answers on their own page, and their link fills the brief", asy
   await expect(changed).toHaveCount(1);
   await expect(changed.first()).toContainText(picked);
   await page.getByRole("tab", { name: "Review" }).click();
-  await expect(page.getByText(`“${picked}”`).first()).toBeVisible();
+  await expect(page.getByText(`${picked}. for the cake orders`).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
