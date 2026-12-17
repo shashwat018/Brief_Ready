@@ -1,0 +1,76 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { packAnswers } from "../../src/lib/code.ts";
+
+// Round 3: what a stranger or a judge does that the happy path does not. Broken links, links in the wrong place, odd messages.
+
+const REQUEST = "I run a small bakery in Pune and need a website with 5 pages. Budget is ₹25,000.";
+
+/** WCAG 2.1 A and AA, and nothing wider than the screen */
+async function check(page: Page, where: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations.map((v) => v.id), where).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${where} fits the screen`).toBeLessThanOrEqual(0);
+}
+
+function watch(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+async function review(page: Page, text = REQUEST) {
+  await page.goto("/workspace");
+  await page.locator("#request").fill(text);
+  await page.getByRole("button", { name: "Review this request" }).click();
+}
+
+test("a question link that was cut off, or has nothing after it, tells the client what to do", async ({ page }) => {
+  const errors = watch(page);
+  for (const link of ["/answer#BRQ1.abc", "/answer#BRQ1.", "/answer"]) {
+    await page.goto(link);
+    await expect(page.getByRole("heading", { name: "This link is not complete" }), link).toBeVisible();
+    await expect(page.getByText("Ask the person who sent it to send it again.")).toBeVisible();
+  }
+  await check(page, "a cut off question link");
+  expect(errors).toEqual([]);
+});
+
+test("a damaged answer link changes nothing in the brief", async ({ page }) => {
+  const errors = watch(page);
+  await review(page);
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  await page.goto("/workspace#BRA1.AAAAAAAAAAAAAAAAAAAAAAAA");
+  await expect(page.getByText("This answer link is damaged or incomplete. Ask the client to send it again.")).toBeVisible();
+  // The link is taken out of the address bar, so a reload does not try it again.
+  expect(new URL(page.url()).hash).toBe("");
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("answers to another list of questions, or with no brief open, are not applied", async ({ page }) => {
+  const errors = watch(page);
+  const answers = await packAnswers({ key: "another list", answers: [{ n: 1, pick: 0 }] });
+
+  // On a new device, with no brief open yet.
+  await page.goto(`/workspace#${answers}`);
+  await expect(page.getByText("These are a client’s answers. Open the brief you asked them about, then open their link again.")).toBeVisible();
+
+  // With a brief open, but not the list these answers are for.
+  await review(page);
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  await page.goto(`/workspace#${answers}`);
+  await expect(page.getByText("These answers are for a different list of questions, so nothing was changed.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("when both readers find no request, the page says so in plain words", async ({ page }) => {
+  await page.route("**/api/analyse", (r) => r.fulfill({
+    contentType: "application/x-ndjson",
+    body: [{ started: true }, { result: { projectType: "other", asides: [], points: [], request: false } }].map((l) => JSON.stringify(l) + "\n").join(""),
+  }));
+  await review(page, "Happy Diwali to you and your family!");
+  await expect(page.getByRole("heading", { name: "This is not a request" })).toBeVisible();
+  await expect(page.getByText("Neither our reader nor the AI found anything here that asks for work")).toBeVisible();
+  await check(page, "neither reader found a request");
+});
