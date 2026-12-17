@@ -9,6 +9,7 @@ import { Export } from "./export";
 import { StatusIcon } from "./marks";
 import { Advice, Notes } from "./tab-plan";
 import { ReplyTab } from "./tab-reply";
+import { Disagree, TypeChoice } from "./second";
 import type { Notify, Update, Writer } from "./workspace";
 
 interface Props { draft: Draft; save: (d: Draft) => void; turn: (step: number, end: boolean) => void; onType: (t: ProjectType) => void; /** False for an example, which is never saved */ kept: boolean; shown: (s: string) => string; children: React.ReactNode }
@@ -44,12 +45,14 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
         <h1 id="step-title" tabIndex={-1} className="title mt-7 text-[2.6rem] outline-none md:text-6xl">{title}</h1>
         <p className="mt-3 text-lg text-forest/85">The questions are worded for the client, so “we” is the client and “you” is you. Tick what they told you and skip the rest, which stays open.</p>
         {draft.why && <p className="mt-4 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">{draft.why}</p>}
+        {at === 0 && <Disagree draft={draft} shown={shown} className="mt-4" />}
         <details className="mt-4">
           <summary className="w-fit cursor-pointer py-1 font-medium">What the client wrote</summary>
           <p className="said mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-fern pl-4 text-xl leading-normal">{shown(draft.text)}</p>
         </details>
 
         <div className="mt-9 space-y-10">
+          {at === 0 && <TypeChoice draft={draft} onType={onType} />}
           {at === 0 && (
             <label className="block text-xl font-semibold tracking-tight">
               Type of project
