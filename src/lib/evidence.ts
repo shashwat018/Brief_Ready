@@ -110,6 +110,13 @@ function mentioned(text: string): Set<string> {
  */
 export function addedThing(value: string, message: string): string | undefined {
   const said = mentioned(message);
-  for (const thing of mentioned(value)) if (!said.has(thing)) return thing;
+  const words = tokens(message).map((t) => t.word);
+  for (const thing of mentioned(value)) {
+    if (said.has(thing)) continue;
+    // Correcting the client's spelling is not inventing a thing. The Evidence Lock's own typo rule
+    // decides, so "website" stands when the client wrote "websit".
+    if (words.some((w) => typo(thing, w))) continue;
+    return thing;
+  }
   return undefined;
 }
