@@ -209,7 +209,22 @@ Every one of them was written inside the Round 3 window. First versions of I1a a
 withdrawn and both were written again from a different starting point: I1a now reads the checklists'
 own slot cues instead of word families and a list kept by hand, and I1c anchors a short quote on the
 word that matches exactly instead of scanning, and finds every place a quote appears before choosing
-between them. Nothing from the withdrawn versions is carried over.
+between them.
+
+The rewrite was done in two passes, and the second is worth recording. The code was written fresh,
+but the examples the tests run on were carried over from the withdrawn versions: 13 of the 20 seeded
+readings for I1a were identical to the earlier ones, and the short quote pairs for I1c traced back
+the same way. Review caught it. Every example in `src/lib/added.test.ts` and `src/lib/quotes.test.ts`
+has since been replaced with new requests, new quotes and new added things, so neither the code nor
+the data it is tested on comes from before the window.
+
+Replacing them was not bookkeeping. The new examples immediately exposed two false refusals that the
+old ones never reached. A cue can match a longer phrase in one text and a shorter one in the other,
+so a client writing "a mobile app for deliveries" against a reading of "A delivery app" had "app"
+called an added thing; one name being part of the other is now treated as the same thing. And the
+typo rule compared a whole phrase against single words, so it forgave "website" for "websit" but not
+"contact form" for "contct form"; it now decides word by word. Both are fixed, and the measurements
+were run again afterwards.
 
 ## Changes from the Round 1 plan, in the rules engine
 
