@@ -21,12 +21,12 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 101 tests in 13 files |
-| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 7 tests on each, one skipped on the phone because it has no Tab key |
+| Unit tests | Vitest, in `src/lib` and `tests` | 103 tests in 13 files |
+| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 10 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
 
-The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer.
+The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer. Three of them put a fixed answer where the AI would be, so the path the live site really takes is tested too: a summary sentence the client never said is left out, a busy AI or a reached limit leaves the whole brief with the reason and Try again, and pressing Review twice or reloading in the middle breaks nothing.
 
 ## Security
 
@@ -34,6 +34,7 @@ The browser tests run with no AI key, so they cost nothing and also show that th
 - **Personal data is hidden twice.** The browser hides emails, phone numbers and links before anything is sent, and the server hides them again in case something else calls it.
 - **No message is logged.** When the AI fails, the server log gets only the kind of failure, never the text, because error messages from a model can repeat parts of the request.
 - **Only our own pages can use the AI.** A request sent from another site is refused (403). A request that is not valid is refused (400). A request that is too long is refused (413).
+- **A time limit on the AI.** Every AI job ends after 55 seconds, even one that stops answering. The visitor is told the AI is busy and keeps the built in report. The routes may run for 60 seconds, the most the Vercel Hobby plan allows, so the answer always arrives first.
 - **Limits.** 120 reads an hour for each internet address and 500 a day for the whole site. When a limit is reached, our own reader and report still work.
 - **Security headers on every page,** checked by a browser test:
   - A Content Security Policy that lets the page load scripts, styles, fonts and data only from this site, and never shows it inside another site's page.
@@ -45,6 +46,14 @@ The browser tests run with no AI key, so they cost nothing and also show that th
 
 - A message read by the browser's own reader still used up one of the visitor's 120 reads an hour, although no AI was used. So a finished brief cost two reads and a visitor could finish only 60 briefs an hour. The server now says at once that the browser reads, before it counts. A test sends 80 such reads with a limit of 40 and checks that none is refused. The browser tests pass with a limit of 2 an hour.
 - The other fixes from testing, each with a test that fails without it, are listed in [AI_NOTES.md](../AI_NOTES.md): a greeting said back to the client, "We will" and "You will" read the wrong way round, a page joined to the wrong part, true summary sentences dropped, and the saved draft reopened with no word about it.
+
+## Round 3
+
+Built inside the Round 3 window, from 17 December.
+
+- **AI time limit.** Before, an AI call that never answered kept the visitor waiting with no answer at all. Now it ends after 55 seconds with "The AI is busy right now", and the built in report stays. Two tests: a call that never finishes is ended and told to stop, and a slow call that finishes in time is not cut short. The first fails without the fix.
+- **Route limit.** Both AI routes were set to run for up to 300 seconds, above the 60 the Vercel Hobby plan allows. They are now set to 60.
+- **Tests for the AI path and for doing things twice,** listed under The tests.
 
 ## Completed features, testing, security and the live site
 
@@ -58,3 +67,5 @@ One line each, for the "List of completed features" answer.
 - The AI routes refuse other sites, requests that are not valid and requests that are too long.
 - Limits for each visitor and for the whole site, and the site keeps working when they are reached.
 - No message text in any log, and no key in the code or its history.
+- Every AI job ends after 55 seconds, and the visitor keeps the built in report.
+- Browser tests for the AI path, with a fixed answer in place of the AI.

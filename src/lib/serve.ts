@@ -24,6 +24,9 @@ function wait(who: string) {
   return 0;
 }
 
+/** The most an AI job may take. Under the 60 seconds the routes are allowed to run, so the visitor always gets an answer. */
+export const AI_LIMIT = 55_000;
+
 const refuse = (status: number, error: string, more = {}) => Response.json({ error, ...more }, { status });
 
 /**
@@ -52,14 +55,19 @@ export async function serve<T>(req: Request, name: string, most: number, parse: 
     async start(out) {
       const send = (line: object) => { if (!stop.signal.aborted) out.enqueue(encoder.encode(JSON.stringify(line) + "\n")); };
       send({ started: true });
+      // A job that ignores its signal still ends here: the visitor is told the AI is busy and keeps the built-in report.
+      const late = new AbortController();
+      const timer = setTimeout(() => late.abort(new ReadError("busy", "time limit")), AI_LIMIT);
+      const over = new Promise<never>((_, fail) => late.signal.addEventListener("abort", () => fail(late.signal.reason)));
       try {
-        send({ result: await run(input, stop.signal, (found) => send({ found })) });
+        send({ result: await Promise.race([run(input, AbortSignal.any([stop.signal, late.signal]), (found) => send({ found })), over]) });
       } catch (e) {
         const error = e instanceof ReadError ? e : new ReadError("failed", e);
         // The kind of failure only. Model errors can repeat parts of the message.
         if (!stop.signal.aborted && error.code !== "own") console.error(`${name}:`, error.code, error.cause instanceof Error ? error.cause.name : error.cause);
         send({ error: error.code });
       }
+      clearTimeout(timer);
       if (!stop.signal.aborted) out.close();
     },
     cancel: () => stop.abort(),
