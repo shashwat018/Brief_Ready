@@ -12,41 +12,49 @@ import { SAMPLES } from "./samples.ts";
  */
 
 test("I1a: a thing the client never mentioned is named", () => {
-  assert.equal(addedThing("A menu page and a blog", "We need a website with a menu page"), "blog");
-  assert.equal(addedThing("A logo and a brochure", "I want a logo for my cafe"), "brochure");
-  assert.equal(addedThing("An explainer video with a voiceover", "Need an explainer video"), "voiceover");
-  assert.equal(addedThing("WordPress site with Razorpay checkout", "Set up a WordPress site for us"), "razorpay");
+  assert.equal(addedThing("A one page site and a booking system", "Can you sort out a one page site for my yoga studio"), "booking");
+  assert.equal(addedThing("The about page and a blog", "Please write the about page for us"), "blog");
+  assert.equal(addedThing("A new website with a gallery", "Our gym wants a new website"), "gallery");
+  assert.equal(addedThing("A delivery app with payments", "We need a mobile app for deliveries"), "payment");
 });
 
 test("I1a: a value that names only the client's own things passes", () => {
-  assert.equal(addedThing("A menu page", "We need a website with a menu page"), undefined);
-  assert.equal(addedThing("A website with a gallery", "I need a website and a gallery"), undefined);
-  assert.equal(addedThing("Logo and packaging", "We need a logo and packaging"), undefined);
+  assert.equal(addedThing("A one page site", "Can you sort out a one page site for my yoga studio"), undefined);
+  assert.equal(addedThing("A website and a gallery", "Our gym wants a website and a gallery"), undefined);
+  assert.equal(addedThing("Letterhead and brochure", "Please design our letterhead and a brochure"), undefined);
+});
+
+/**
+ * A cue can match a longer phrase in one text and a shorter one in the other: "mobile app" in the
+ * client's message, "app" in the value. One naming part of the other is the same thing.
+ */
+test("I1a: a shorter name for the client's own thing is not an added thing", () => {
+  assert.equal(addedThing("A delivery app", "We need a mobile app for deliveries"), undefined);
+  assert.equal(addedThing("A site for the studio", "Can you sort out a one page site for my yoga studio"), undefined);
 });
 
 /** Money and dates are held exact by sameFigures, so their cues are not read here. */
 test("I1a: a budget or a deadline is never called an added thing", () => {
-  assert.equal(addedThing("₹25,000 by March", "The budget is ₹25,000 and we launch in March"), undefined);
-  assert.equal(addedThing("5 pages", "We need 5 pages"), undefined);
-  assert.equal(addedThing("500 upon completion", "We will pay 500 upon completion"), undefined);
+  assert.equal(addedThing("12,000 by October", "Our budget is 12,000 and we want it live in October"), undefined);
+  assert.equal(addedThing("3 pages", "We need 3 pages"), undefined);
+  assert.equal(addedThing("200 on signing", "We will pay 200 on signing"), undefined);
 });
 
 /** Correcting the client's spelling is not inventing a thing. The Evidence Lock's typo rule decides. */
 test("I1a: a corrected spelling is not an added thing", () => {
-  assert.equal(addedThing("A website with 5 pages", "we need a websit with 5 pages"), undefined);
-  assert.equal(addedThing("A gallery page", "we want a gallary page"), undefined);
-  assert.equal(addedThing("A brochure", "we want a borchure"), undefined);
+  assert.equal(addedThing("A website with 3 pages", "we need a wesbite with 3 pages"), undefined);
+  assert.equal(addedThing("A contact form", "please add a contct form"), undefined);
+  assert.equal(addedThing("A gallery", "we want a gallary"), undefined);
 });
 
 /**
  * A known limit, kept visible. The cues group a slot's words together but cannot say which of them
- * mean the same thing, so renaming the client's own "photos" as "pictures" is refused, even though
- * both sit in the same slot. The cost is one point the freelancer glances at, against a false
- * Confirmed, which is the harm the README promises to prevent. The own reader never trips it,
- * because it builds every value out of the client's own quote.
+ * mean the same thing, so renaming the client's own "photos" as "images" is refused. The cost is one
+ * point the freelancer glances at, against a false Confirmed, which is the harm the README promises
+ * to prevent. The own reader never trips it, because it builds every value out of the client's quote.
  */
 test("I1a: known limit, a synonym inside one slot is refused", () => {
-  assert.equal(addedThing("Product pictures", "I need photos of my products"), "picture");
+  assert.equal(addedThing("Product images", "I need photos of our products"), "image");
 });
 
 /** Wired into a draft: one reading of one request, as the large model reader hands it over. */
@@ -59,26 +67,26 @@ const only = (text: string, quote: string, value: string) =>
  * for. Every one must leave Confirmed, and the card must fall back to the client's own words.
  */
 const SEEDED: [message: string, quote: string, value: string][] = [
-  ["We need a website with a menu page", "a menu page", "A menu page and a blog"],
-  ["Please build our bakery website", "bakery website", "Bakery website with online payments"],
-  ["A site for the clinic", "A site for the clinic", "A site for the clinic with a booking system"],
-  ["I want a logo for my cafe", "a logo", "A logo and a brochure"],
-  ["We need product photos for the store", "product photos", "Product photos and a video"],
-  ["Write five articles about travel", "five articles", "Five articles and a blog"],
-  ["Our shop needs a catalogue", "a catalogue", "A catalogue and a login"],
-  ["Build an app for drivers", "an app for drivers", "An app for drivers with notifications"],
-  ["Redesign the homepage", "Redesign the homepage", "Redesign the homepage and the contact form"],
-  ["We want a video for our anniversary", "a video", "A video with subtitles"],
-  ["Need an explainer video", "explainer video", "An explainer video with a voiceover"],
-  ["Make a poster for the festival", "a poster", "A poster and a banner"],
-  ["We need help with our Facebook ads", "Facebook ads", "Facebook ads and a blog"],
-  ["A dashboard to see our sales", "A dashboard", "A dashboard with reports"],
-  ["Translate our manual into Hindi", "Translate our manual into Hindi", "Translate the manual into Hindi with subtitles"],
-  ["I run a salon and need a new website", "a new website", "A new website with a gallery"],
-  ["We want product descriptions", "product descriptions", "Product descriptions and product photos"],
-  ["Please design our wedding invite", "wedding invite", "Wedding invite and a website"],
-  ["We need a brochure for the expo", "a brochure", "A brochure and a logo"],
-  ["Set up a WordPress site for us", "WordPress site", "WordPress site with Razorpay checkout"],
+  ["Can you sort out a one page site for my yoga studio", "a one page site", "A one page site and a booking system"],
+  ["I need a logo for a new tea brand", "a logo for a new tea brand", "A logo and business cards"],
+  ["We want a short reel for Diwali", "a short reel", "A short reel with captions"],
+  ["Please write the about page for us", "the about page", "The about page and a blog"],
+  ["Our dental clinic needs a website", "a website", "A website with online payments"],
+  ["I run a tuition centre and want an app", "want an app", "An app with a login"],
+  ["Need product photos for our spice range", "product photos", "Product photos and a video"],
+  ["Looking for someone to redesign our brochure", "redesign our brochure", "Redesign the brochure and the packaging"],
+  ["We need a landing page for the new course", "a landing page", "A landing page with a contact form"],
+  ["Can you edit our wedding clips", "edit our wedding clips", "Edit the wedding clips and add music"],
+  ["My bakery needs a menu designed", "a menu designed", "A menu and an online orders form"],
+  ["We want to hire someone for our Instagram", "someone for our Instagram", "Instagram work and a blog"],
+  ["Please build a portal for our staff", "a portal for our staff", "A staff portal with notifications"],
+  ["I need someone to write our company profile", "write our company profile", "A company profile and a blog"],
+  ["We need a mobile app for deliveries", "a mobile app for deliveries", "A delivery app with payments"],
+  ["Our gym wants a new website", "a new website", "A new website with a gallery"],
+  ["Can you make a poster for the school fete", "a poster for the school fete", "A poster and a banner"],
+  ["We need subtitles on our training videos", "subtitles on our training videos", "Subtitles and a voiceover"],
+  ["I want a shop online for our sarees", "a shop online", "An online shop with a login"],
+  ["Please design our letterhead", "design our letterhead", "A letterhead and a brochure"],
 ];
 
 test("I1a: twenty added things all leave Confirmed, and the value falls back to the request", () => {

@@ -113,9 +113,13 @@ export function addedThing(value: string, message: string): string | undefined {
   const words = tokens(message).map((t) => t.word);
   for (const thing of mentioned(value)) {
     if (said.has(thing)) continue;
+    // A cue can match a longer phrase in one text and a shorter one in the other: "mobile app" in the
+    // client's message, "app" in the value. One naming part of the other is the same thing, not a new one.
+    if ([...said].some((w) => w === thing || w.split(" ").includes(thing) || thing.split(" ").includes(w))) continue;
     // Correcting the client's spelling is not inventing a thing. The Evidence Lock's own typo rule
-    // decides, so "website" stands when the client wrote "websit".
-    if (words.some((w) => typo(thing, w))) continue;
+    // decides, word by word, so "website" stands when the client wrote "websit" and "contact form"
+    // stands when they wrote "contct form".
+    if (thing.split(" ").every((part) => words.some((w) => w === part || typo(part, w)))) continue;
     return thing;
   }
   return undefined;
