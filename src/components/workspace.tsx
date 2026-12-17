@@ -6,7 +6,8 @@ import { analyse, finish, ON_SERVER } from "@/lib/analyse";
 import { freeWork } from "@/lib/report";
 import { learn, NO_LESSONS, type Lessons } from "@/lib/brain";
 import { MAX_INPUT, TYPES } from "@/lib/checklists";
-import { checkLessons, isBriefCode, packDraft, unpackDraft } from "@/lib/code";
+import { sheetOf } from "@/lib/answers";
+import { checkLessons, isBriefCode, packDraft, packSheet, unpackDraft } from "@/lib/code";
 import { reform, startForm } from "@/lib/form";
 import { lessonsFrom } from "@/lib/learn";
 import { myWords } from "@/lib/lexicon";
@@ -197,6 +198,15 @@ export function Workspace({ sample }: { sample: string | null }) {
     onSent();
     notify(COPIED);
   };
+  /** One link in place of the list: the client ticks their answers on their own page and sends a link back. */
+  const answerLink = async () => {
+    const list = outgoing(draft!);
+    const link = `${location.origin}/answer#${await packSheet(sheetOf(list))}`;
+    if (!(await copy(link, "", () => {}))) return notify("The link could not be copied. Try again.");
+    // Packages are not on the client's page, so none was offered with this list.
+    update({ ...draft!, sent: list, offered: [] });
+    notify("Answer link copied. Send it to the client: they tick their answers and send you a link back.");
+  };
   const sendWith = draft?.questions.some((q) => q.on) && <SendWith {...asking()} subject="Questions about your project" notify={notify} className="mt-4" />;
   const share = async () => {
     const link = `${location.origin}/workspace#${await packDraft(draft!, hide)}`;
@@ -333,7 +343,7 @@ export function Workspace({ sample }: { sample: string | null }) {
               {tab === "Brief" && <BriefTab share={share} draft={draft} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
               {/^(?:Plan|Reply)$/.test(tab) && ON_SERVER && <div className="mb-7 max-w-4xl"><Writing writer={writer} /></div>}
               {tab === "Plan" && guide && <PlanTab share={share} draft={draft} guide={guide} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
-              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} sendWith={sendWith} onSetup={openSetup} shown={shown} />}
+              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} answerLink={answerLink} sendWith={sendWith} onSetup={openSetup} shown={shown} />}
               {tab === "Reply" && <ReplyTab draft={draft} update={update} notify={notify} packages={offers} terms={terms} style={style} setStyle={setStyle} onSetup={openSetup} shown={shown} />}
             </div>
           </section>
