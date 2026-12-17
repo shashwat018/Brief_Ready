@@ -6,13 +6,13 @@ import { analyse, finish, ON_SERVER } from "@/lib/analyse";
 import { freeWork } from "@/lib/report";
 import { learn, NO_LESSONS, type Lessons } from "@/lib/brain";
 import { MAX_INPUT, TYPES } from "@/lib/checklists";
-import { sheetOf } from "@/lib/answers";
-import { checkLessons, isBriefCode, packDraft, packSheet, unpackDraft } from "@/lib/code";
+import { sheetKey, sheetOf, toMatches } from "@/lib/answers";
+import { checkLessons, isAnswersCode, isBriefCode, packDraft, packSheet, unpackAnswers, unpackDraft } from "@/lib/code";
 import { reform, startForm } from "@/lib/form";
 import { lessonsFrom } from "@/lib/learn";
 import { myWords } from "@/lib/lexicon";
 import { loadWeights } from "@/lib/own";
-import { createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
+import { applyReply, createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
 import type { Draft, Package, ProjectType } from "@/lib/types";
 import { Check } from "./controls";
@@ -223,6 +223,7 @@ export function Workspace({ sample }: { sample: string | null }) {
 
   // The brief is in the part after #, which browsers never send to a server.
   const openLink = useEffectEvent(async () => {
+    if (isAnswersCode(location.hash.slice(1))) return openAnswers();
     if (!isBriefCode(location.hash.slice(1))) return;
     const d = await unpackDraft(location.hash);
     history.replaceState(history.state, "", location.pathname + location.search);
@@ -232,6 +233,21 @@ export function Workspace({ sample }: { sample: string | null }) {
     setEditing(false);
     setToast({ message: undo ? "Brief opened from the link. Your own draft was replaced." : "Brief opened from the link", undo });
   });
+  /** The link back from the client's answer page fills this brief, with Undo. */
+  const openAnswers = async () => {
+    const got = await unpackAnswers(location.hash);
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (!got) return notify("This answer link is damaged or incomplete. Ask the client to send it again.");
+    if (!draft) return notify("These are a client’s answers. Open the brief you asked them about, then open their link again.");
+    const sent = draft.sent ?? [];
+    if (!sent.length || sheetKey(sent) !== got.key) return notify("These answers are for a different list of questions, so nothing was changed.");
+    const matches = toMatches(sent, got, draft.lenient);
+    if (!matches.length) return notify("The client answered “Not sure” to every question, so nothing was changed.");
+    const firm = matches.filter((m) => m.firm).length;
+    setDetails(true);
+    setTab("Questions");
+    update(applyReply(draft, matches), `The client’s answers are in: ${firm} confirmed${matches.length > firm ? `, ${matches.length - firm} still Unclear` : ""}`);
+  };
   useEffect(() => {
     const follow = () => void openLink();
     follow();
