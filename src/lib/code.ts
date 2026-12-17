@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import type { Answers, Sheet } from "./answers.ts";
 import { BUCKETS, ROWS, type Lessons } from "./brain.ts";
 import { MAX_INPUT, SECTIONS, SLOTS } from "./checklists.ts";
 import { guideFor } from "./know.ts";
@@ -12,7 +13,7 @@ import type { Draft, Point } from "./types.ts";
  * the code is the data, squeezed and written in letters that survive a link and a chat.
  * It is not encrypted. Whoever has the code can read the brief.
  */
-const BRIEF = "BR1.", LESSONS = "BRL1.";
+const BRIEF = "BR1.", LESSONS = "BRL1.", ASK = "BRQ1.", ANSWERS = "BRA1.";
 /** A small code can unpack into something huge, so stop well above any real brief. */
 const MAX_BYTES = 2_000_000;
 
@@ -43,6 +44,7 @@ async function unpack(prefix: string, text: string): Promise<unknown> {
 }
 
 export const isBriefCode = (text: string) => /^\s*(?:https?:\/\/\S+#)?BR1\.[\w-]{20}/.test(text);
+export const isAnswersCode = (text: string) => /^\s*(?:https?:\/\/\S+#)?BRA1\.[\w-]{8}/.test(text);
 
 // ---------- Briefs ----------
 
@@ -110,6 +112,31 @@ export async function unpackDraft(text: string): Promise<Draft | null> {
   } catch {
     return null;
   }
+}
+
+// ---------- The client answer page ----------
+
+const short = z.string().check(z.maxLength(1000));
+const sheet = z.object({
+  key: z.string().check(z.maxLength(40)),
+  questions: z.array(z.object({ text: short, options: opt(z.array(short).check(z.maxLength(12))), yesNo: opt(z.boolean()), assume: opt(short) })).check(z.minLength(1), z.maxLength(20)),
+});
+const answers = z.object({
+  key: z.string().check(z.maxLength(40)),
+  answers: z.array(z.object({ n: z.int().check(z.minimum(1), z.maximum(20)), pick: opt(z.int().check(z.minimum(0), z.maximum(12))), text: opt(short) })).check(z.maxLength(20)),
+});
+
+/** The questions for the client's page. Made from sheetOf, which has already hidden phone numbers, emails and links. */
+export const packSheet = (s: Sheet) => pack(ASK, s);
+export const packAnswers = (a: Answers) => pack(ANSWERS, a);
+
+/** Null when the link is damaged or edited into something else. */
+export async function unpackSheet(text: string): Promise<Sheet | null> {
+  try { const read = sheet.safeParse(await unpack(ASK, text)); return read.success ? (read.data as Sheet) : null; } catch { return null; }
+}
+
+export async function unpackAnswers(text: string): Promise<Answers | null> {
+  try { const read = answers.safeParse(await unpack(ANSWERS, text)); return read.success ? (read.data as Answers) : null; } catch { return null; }
 }
 
 // ---------- Lessons ----------
