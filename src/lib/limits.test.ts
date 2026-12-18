@@ -24,3 +24,16 @@ test("one visitor is stopped after 40 AI jobs in an hour, told how long to wait,
   vi.advanceTimersByTime(40 * 60_000);
   expect((await ask("1.1.1.1")).status).toBe(200);
 });
+
+test("after 500 AI jobs in a day from everyone together, the next visitor waits for the new day, which starts the counts again", async () => {
+  // Two days on, so the jobs of the test above belong to another day.
+  vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
+  // 500 different visitors, so no one reaches their own hourly limit first.
+  for (let i = 0; i < 500; i++) expect((await ask(`3.3.${i >> 8}.${i & 255}`)).status).toBe(200);
+  vi.advanceTimersByTime(2 * HOUR);
+  const stopped = await ask("4.4.4.4");
+  expect(stopped.status).toBe(429);
+  expect(await stopped.json()).toEqual({ error: "limit", minutes: 22 * 60 });
+  vi.advanceTimersByTime(22 * HOUR + 60_000);
+  expect((await ask("4.4.4.4")).status).toBe(200);
+});
