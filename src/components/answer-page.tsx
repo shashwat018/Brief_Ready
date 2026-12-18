@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { choicesOf, NOT_SURE, type Answer, type Sheet } from "@/lib/answers";
-import { packAnswers, unpackSheet } from "@/lib/code";
+import { LONGEST, packAnswers, unpackSheet } from "@/lib/code";
 import { sendLinks } from "@/lib/send";
 import { copy } from "./copy";
 import { Logo } from "./marks";
@@ -85,8 +85,10 @@ export function AnswerPage() {
                   </div>
                   <label className="mt-3 block">
                     <span className="text-sm text-olive">{choices.length > 1 ? "Anything to add, or your answer in your own words" : "Your answer"}</span>
-                    <textarea rows={2} value={words[i] ?? ""} onChange={(e) => setWords({ ...words, [i]: e.target.value })} className="field mt-1 resize-y" />
+                    <textarea rows={2} maxLength={LONGEST} value={words[i] ?? ""} onChange={(e) => setWords({ ...words, [i]: e.target.value })} className="field mt-1 resize-y" />
                   </label>
+                  {/* The link holds up to this much per answer, so the box stops there and says so. */}
+                  {!!words[i]?.length && <p className="mt-1 text-right text-sm text-olive tabular-nums">{words[i].length.toLocaleString("en-IN")} of {LONGEST.toLocaleString("en-IN")}</p>}
                 </fieldset>
               </li>
             );

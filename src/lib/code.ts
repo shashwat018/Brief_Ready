@@ -118,7 +118,9 @@ export async function unpackDraft(text: string): Promise<Draft | null> {
 
 // ---------- The client answer page ----------
 
-const short = z.string().check(z.maxLength(1000));
+/** The most a question, a choice or an answer can hold in the links. The boxes that feed them stop at the same number. */
+export const LONGEST = 1000;
+const short = z.string().check(z.maxLength(LONGEST));
 const sheet = z.object({
   key: z.string().check(z.maxLength(40)),
   questions: z.array(z.object({ text: short, options: opt(z.array(short).check(z.maxLength(12))), yesNo: opt(z.boolean()), assume: opt(short) })).check(z.minLength(1), z.maxLength(20)),

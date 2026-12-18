@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addQuestion, applyReply, assumption, matchReply, MAX_QUESTIONS, outgoing, packLine, questionsText, slotInfo, suggest, type Style } from "@/lib/review";
+import { LONGEST } from "@/lib/code";
 import { SAMPLES } from "@/lib/samples";
 import type { Draft, Package, Question } from "@/lib/types";
 import { Check, Segmented } from "./controls";
@@ -51,7 +52,7 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, a
                 <span className="text-lg font-semibold text-sea tabular-nums">{i + 1}</span>
                 <div>
                   <textarea
-                    key={q.text} rows={1} defaultValue={q.text} aria-label={`Question ${i + 1}`} className="inline-field text-lg leading-snug"
+                    key={q.text} rows={1} maxLength={LONGEST} defaultValue={q.text} aria-label={`Question ${i + 1}`} className="inline-field text-lg leading-snug"
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
                     onBlur={(e) => {
                       const v = e.target.value.trim();
@@ -63,7 +64,7 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, a
                     <label className="mt-1.5 block border-l-2 border-plum pl-3">
                       <span className="text-sm text-plum">{assumption(draft, q) ? "You propose" : "No safe answer to assume, so this is asked. Write one to propose it."}</span>
                       <textarea
-                        key={assumption(draft, q)} rows={1} defaultValue={assumption(draft, q)} className="inline-field !border-line"
+                        key={assumption(draft, q)} rows={1} maxLength={LONGEST} defaultValue={assumption(draft, q)} className="inline-field !border-line"
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
                         onBlur={(e) => { const v = e.target.value.trim(); if (v !== assumption(draft, q)) update(patch(q.id, { assume: v }), v ? "Assumption changed" : "This will be asked as a question"); }}
                       />
@@ -96,9 +97,10 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, a
       <form className="mt-9" onSubmit={(e) => { e.preventDefault(); if (own.trim()) { update(addQuestion(draft, own.trim()), "Question added"); setOwn(""); } }}>
         <label htmlFor="own" className="font-medium">Write your own question</label>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input id="own" value={own} disabled={full} onChange={(e) => setOwn(e.target.value)} aria-describedby={full ? "limit" : undefined} className="field !w-auto min-w-0 flex-1 basis-56 disabled:opacity-60" />
+          <input id="own" maxLength={LONGEST} value={own} disabled={full} onChange={(e) => setOwn(e.target.value)} aria-describedby={full ? "limit" : undefined} className="field !w-auto min-w-0 flex-1 basis-56 disabled:opacity-60" />
           <button className="btn btn-beige" disabled={full}>Add question</button>
         </div>
+        {!!own.length && <p className="mt-1 text-sm text-olive tabular-nums">{own.length.toLocaleString("en-IN")} of {LONGEST.toLocaleString("en-IN")}</p>}
         {full && <p id="limit" className="mt-2 text-sm text-olive">Seven is the limit, because clients skip long lists. Remove one to add another.</p>}
       </form>
 

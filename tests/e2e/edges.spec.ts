@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { packAnswers } from "../../src/lib/code.ts";
+import { packAnswers, packSheet, unpackAnswers } from "../../src/lib/code.ts";
 
 // Round 3: what a stranger or a judge does that the happy path does not. Broken links, links in the wrong place, odd messages.
 
@@ -134,4 +134,24 @@ test("the workspace says it is opening before any script runs, and holds still w
   await expect(page.getByRole("heading", { name: "Opening the workspace" })).toBeVisible();
   await check(page, "opening the workspace");
   await context.close();
+});
+
+// Found while testing the live site: a long answer made a link the freelancer's side called damaged, and the answers were lost.
+test("a client who writes more than the link holds is stopped at 1,000 characters, and their link still opens", async ({ page }) => {
+  const errors = watch(page);
+  const ask = await packSheet({ key: "k", questions: [{ text: "Tell us about your shop" }] });
+  await page.goto(`/answer#${ask}`);
+  const box = page.getByRole("textbox");
+  await box.fill("We bake cakes and breads in Pune. ".repeat(40));
+  const typed = await box.inputValue();
+  expect(typed.length).toBe(1000);
+  await expect(page.getByText("1,000 of 1,000")).toBeVisible();
+  await page.getByRole("button", { name: "Make my answer link" }).click();
+  const href = await page.getByRole("link", { name: "Send with WhatsApp" }).getAttribute("href");
+  const back = decodeURIComponent(new URL(href!).searchParams.get("text")!).match(/#(BRA1\.\S+)/)![1];
+  const answers = await unpackAnswers(back);
+  // All of it arrives, as written; only a space at the very end is trimmed, as with every answer.
+  expect(answers?.answers[0].text).toBe(typed.trim());
+  await check(page, "answers ready after a long answer");
+  expect(errors).toEqual([]);
 });
