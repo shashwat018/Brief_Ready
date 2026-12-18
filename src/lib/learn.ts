@@ -34,7 +34,9 @@ export function lessonsFrom(before: Draft, after: Draft): Lesson[] {
     if (p.slot !== was.slot || p.label !== was.label) add(p.quotes, { topic: topic(p) });
     else if (p.status !== was.status && p.changed) add(p.quotes, p.status === "confirmed" ? { topic: topic(p), firm: firm(p.quotes, true) } : { firm: firm(p.quotes, false) });
   }
-  const known = new Set((before.asides ?? []).map((s) => s.start));
-  add((after.asides ?? []).filter((s) => !known.has(s.start)).map((s) => after.text.slice(s.start, s.end)), { topic: "aside" });
+  // What the freelancer put aside themselves, which is the lesson. The reader's own asides are in d.asides and
+  // teach nothing: it put them there. Drafts saved before the two were separated hold dismissals in asides.
+  const known = new Set((before.ignored ?? []).map((s) => s.start));
+  add((after.ignored ?? []).filter((s) => !known.has(s.start)).map((s) => after.text.slice(s.start, s.end)), { topic: "aside" });
   return out.filter((l) => l.topic || l.type || l.firm !== undefined);
 }
