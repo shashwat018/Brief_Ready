@@ -89,7 +89,8 @@ the brief, which is not something the segment score can see.
 to be a real client's message. The proposal said 50, of which 30 real, with two independent
 labellers. Until that exists, every accuracy number we publish, our own included, is softer than it
 looks. Cost: two weeks, and it is the single most valuable thing on this list for the product's
-credibility.
+credibility. The check scores are also not run in CI, so a change that lowers them is caught only if
+someone runs `npm run check` by hand.
 
 **8. Marathi, Tamil and Bengali.** Hinglish works because the training phrases include it. The same
 approach extends, and India's freelance market is not English-first. Cost: a fortnight per language,
