@@ -205,6 +205,33 @@ test("a busy AI or a reached limit leaves the whole brief, says why, and offers 
   await expect(page.getByRole("textbox", { name: "Your reply to the client" })).toHaveValue(/25,000/);
 });
 
+// The three sentences a report can end with when the AI gives nothing usable. Each says what happened, and
+// Try again is offered only where asking again could come out differently.
+test("each way the AI can give nothing says what happened, and offers Try again only where it can help", async ({ page }) => {
+  // Asked, and the call failed: another try may work.
+  await aiSays(page, { lines: [{ error: "failed" }] });
+  await toTheEnd(page);
+  await expect(page.getByText("The AI could not finish this. BriefReady wrote this report by itself.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
+  // Answered, but nothing in it can be traced to the client's words: a second answer may be worded so it can.
+  await page.unroute("**/api/report");
+  await aiSays(page, { lines: [{ result: { summary: "They sell running shoes in Delhi and want a mobile app with a loyalty scheme.", picks: [] } }] });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("The AI's answer could not be matched to the client's words. BriefReady wrote this report by itself.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  for (const invented of ["Delhi", "loyalty"]) await expect(page.locator("main")).not.toContainText(invented);
+
+  // No sentences to quote: the same draft would fail the same way, so there is no Try again.
+  await page.unroute("**/api/report");
+  await aiSays(page, { lines: [{ error: "noquote" }] });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("The message had no sentences the AI could quote. BriefReady wrote this report by itself.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  // The brief and the reply are whole in every case.
+  await expect(page.getByRole("textbox", { name: "Your reply to the client" })).toHaveValue(/25,000/);
+});
+
 test("pressing Review twice, and reloading in the middle, break nothing", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
