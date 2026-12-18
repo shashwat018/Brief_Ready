@@ -24,3 +24,30 @@ test("when Groq is busy Gemini writes, and without its key nothing goes to Googl
     assert.deepEqual(asked, ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "gemini"]);
   } finally { globalThis.fetch = real; process.env = env; }
 });
+
+// A client writing on WhatsApp often sends one run-on line with no full stops. linesOf splits on
+// . ! ? newlines and semicolons, so such a message leaves nothing the AI is allowed to quote. That is
+// the message, not a fault in the AI, and the built-in report is already complete: the visitor is told
+// what happened instead of being shown a failure and a Try again that cannot succeed.
+test("a message with no full stops leaves nothing to quote, and no model is asked", async () => {
+  const real = globalThis.fetch, env = { ...process.env };
+  const runOn = "hi i need a website for my college club at VIT pune where we want to show all the events we have conducted over the years and also the trips and workshops plus we conduct an annual tech fest every year so students should be able to book tickets from the site itself and we also want a gallery for photos";
+  globalThis.fetch = (() => { throw new Error("no model may be asked when there is nothing to quote"); }) as typeof fetch;
+  try {
+    delete process.env.ANTHROPIC_API_KEY;
+    process.env.GROQ_API_KEY = "test-key";
+    const input = reportInput(await analyse(runOn), "email", "50% advance", []);
+    await assert.rejects(
+      writeReport(input, AbortSignal.timeout(5_000), () => {}),
+      (e: { code?: string }) => e.code === "noquote",
+    );
+    // The same words with full stops do have lines, so the reader gets past this check and asks a model.
+    const sentences = "Hi, I need a website for my college club at VIT Pune. We want to show the events we have conducted over the years. We also run an annual tech fest. Students should be able to book tickets from the site.";
+    await assert.rejects(
+      writeReport(reportInput(await analyse(sentences), "email", "50% advance", []), AbortSignal.timeout(5_000), () => {}),
+      (e: { code?: string; message?: string }) => e.code !== "noquote",
+    );
+  } finally {
+    globalThis.fetch = real; process.env = env;
+  }
+});

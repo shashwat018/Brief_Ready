@@ -74,6 +74,14 @@ A small model invents things, so `checkShort` keeps only what it can trace.
 - If the 120B model is busy or fails, the 20B model is asked, then Gemini if its key is set.
 - The freelancer sees one plain sentence: the AI is not connected, is busy, has reached its limit
   (with the minutes to wait), or could not finish. The built-in report stays.
+- A message that holds nothing the AI may quote is not a failure and does not say it is. `linesOf`
+  splits the client's words on full stops, question marks, exclamation marks, newlines and
+  semicolons, so one long run-on line, which is how people write on WhatsApp, leaves nothing to
+  quote from. No model is asked, and the page says the message had no sentences the AI could quote
+  and that BriefReady wrote the report by itself. What is lost is the summary, the client's own risk
+  quotes and the chosen advice; the built-in report is complete without them. Roadmap item 3 gives
+  them back. None of the 39 messages in `training/check.json` reaches this, which is why it went
+  unnoticed until the live site was tried with a real run-on message.
 - Limits: 120 reads an hour for each internet address and 500 a day for the whole site. A read
   done by our own reader in the browser does not count.
 - The server log gets only the kind of failure, never the text, because a model's error can repeat
