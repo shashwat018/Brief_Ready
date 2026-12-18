@@ -31,7 +31,8 @@ export const sheetOf = (sent: Question[]): Sheet => ({
 export function choicesOf(q: Sheet["questions"][number]): { label: string; say: string }[] {
   if (q.assume) return [{ label: "Yes, that is right", say: "yes" }];
   if (q.options?.length) return q.options.map((o) => ({ label: o, say: o }));
-  if (q.yesNo) return [{ label: "Yes", say: "yes" }, { label: "No", say: "no" }];
+  // Said as the client ticked it, so the brief shows "Yes", not "yes".
+  if (q.yesNo) return [{ label: "Yes", say: "Yes" }, { label: "No", say: "No" }];
   return [];
 }
 

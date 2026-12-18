@@ -60,3 +60,15 @@ test("words written next to a ticked choice are kept with it, and a vague word k
   ]);
   assert.match(matches[1].reason!, /still leaves this open/);
 });
+
+test("a ticked Yes or No reaches the brief as the client ticked it, capital and all", () => {
+  const n = sent.findIndex((q) => q.yesNo && !q.options?.length) + 1;
+  assert.ok(n > 0, "the sample has a yes or no question");
+  const key = sheetKey(sent);
+  for (const [pick, said] of [[0, "Yes"], [1, "No"]] as const) {
+    const [m] = toMatches(sent, { key, answers: [{ n, pick }] });
+    assert.equal(m.value, said);
+    assert.equal(m.answer, said);
+    assert.equal(m.firm, true);
+  }
+});

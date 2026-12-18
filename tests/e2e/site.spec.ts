@@ -125,8 +125,8 @@ test("the client answers on their own page, and their link fills the brief", asy
   const finish = page.getByRole("button", { name: "Finish", exact: true });
   for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
   await finish.click();
-  await page.getByRole("button", { name: "All details" }).click();
-  await page.getByRole("tab", { name: "Questions" }).click();
+  // Right where the freelancer lands after Finish, not only in All details, so a phone user finds it.
+  await expect(page.getByRole("button", { name: /^Copy \d+ questions? for the client$/ })).toBeVisible();
   await page.getByRole("button", { name: "Copy answer link" }).click();
   await expect(page.getByText("Answer link copied.")).toBeVisible();
   const ask = await page.evaluate(() => navigator.clipboard.readText());

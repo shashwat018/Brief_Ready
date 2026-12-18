@@ -325,7 +325,7 @@ export function Workspace({ sample }: { sample: string | null }) {
         <NotRequest draft={draft} shown={shown} onNew={startOver} onAnyway={() => { put({ ...draft, asRequest: true }, "Read as a request"); scrollTo({ top: 0, behavior: "instant" }); }} />
       ) : !details ? (
         <Steps draft={draft} save={setDraft} turn={turn} onType={changeType} kept={!example} shown={shown}>
-          <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} sendWith={sendWith} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
+          <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} answerLink={answerLink} sendWith={sendWith} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
         </Steps>
       ) : (
         <main className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
