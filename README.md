@@ -8,6 +8,23 @@ Made for freelancers who get messages like "I need a modern website, budget arou
 
 Team Codegasm: Siddhant, Gagandeepsingh, Suhan, Stuti, Shashwat (team leader).
 
+## Where to look
+
+| If you want | Go to |
+| --- | --- |
+| To use it | the live site above, or `npm install && npm run dev` |
+| What it does, feature by feature | [FEATURES.md](FEATURES.md) |
+| How it is put together | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| The three Round 3 improvements | [What Round 3 added](#what-round-3-added), below |
+| How the Evidence Lock works, and I1 | [docs/rules-engine.md](docs/rules-engine.md) |
+| How the AI is used and kept honest, and I2 | [docs/ai-pipeline.md](docs/ai-pipeline.md) |
+| The client answer page, and I3 | [docs/frontend.md](docs/frontend.md) |
+| How it was tested and secured | [docs/testing-and-security.md](docs/testing-and-security.md) |
+| What we would build next | [ROADMAP.md](ROADMAP.md) |
+| Who did what | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) |
+| Where AI was used, and who checked it | [AI_NOTES.md](AI_NOTES.md) |
+| How to add to this repository | [AGENTS.md](AGENTS.md) |
+
 ## What it promises
 
 - Nothing is Confirmed without a quote or an answer from the client.
@@ -99,20 +116,39 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
 
+## What Round 3 added
+
+The three improvements we named at the end of Round 2, all built inside the Round 3 window.
+
+**I1, a harder Evidence Lock** ([docs/rules-engine.md](docs/rules-engine.md)). A Confirmed value can no
+longer name a deliverable the client never mentioned. Selecting words in the client's message lights
+up every point resting on them. A two word quote is still found when the model corrected one of the
+client's words, and a quote the client wrote twice is placed where its point means it.
+
+**I2, a second reader** ([docs/ai-pipeline.md](docs/ai-pipeline.md)). An AI model reads the masked
+message independently and its reading is compared with ours. Where the two differ, the point becomes
+Unclear with a question for the client. The second reader can only ever raise a doubt: it may move a
+point out of Confirmed, never into it, and it may say a message is not a request but never that it
+is. Where the two disagree about the kind of project, both are shown and the freelancer picks.
+
+**I3, a client answer page** ([docs/frontend.md](docs/frontend.md)). The freelancer sends one link.
+The client answers on their own phone with no sign in, and the answers travel back inside the link
+itself and fill the brief, with Undo. Nothing is stored on a server at any point.
+
+Alongside them, every AI job now ends after 55 seconds inside the platform's own limit, and browser
+tests cover pressing Review twice, reloading mid read, a busy model, a reached limit and a model that
+never answers at all.
+
 ## Next
 
-Round 3 improvements, planned and not built yet:
-
-1. *I1, the Evidence Lock* ([docs/rules-engine.md](docs/rules-engine.md)): a key noun check, highlighting in both directions, and short or repeated quotes.
-2. *I2, a second reader* ([docs/ai-pipeline.md](docs/ai-pipeline.md)): the AI also reads the masked message behind the same checks, and where the two readers disagree the point becomes a question for the client. It also flags messages that are not requests and a wrong kind of project. Built on the branch `gagan/i2`, not merged yet.
-3. *I3, a client answer page* ([docs/frontend.md](docs/frontend.md)): the client ticks answers on their phone, and the answers come back as a link that fills the brief.
-
-Alongside them:
-
-- Test with 5 to 8 freelancers and fix what stops them.
-- Collect 30 real requests with permission, remove names, and let two people label them.
+- Carry the reader's segment position into the brief, so two points quoting the same words highlight
+  different occurrences.
+- Collect 30 real requests with permission, remove names, and let two people label them, so the
+  accuracy numbers below rest on real messages.
 - Train the reader again and report the new score on messages it has not seen.
 - Add more Indian languages after Hinglish.
+
+[ROADMAP.md](ROADMAP.md) has the full plan, in build order, with what each item costs.
 
 ## AI disclosure
 
