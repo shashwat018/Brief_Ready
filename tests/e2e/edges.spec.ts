@@ -89,3 +89,16 @@ test("a message with no work in it, made into a brief anyway, claims no kind of 
     await expect(page.getByText(/footage/i)).toHaveCount(0);
   }
 });
+
+test("a greeting made into a brief anyway gets a reply that asks what they want, not a plan", async ({ page }) => {
+  await page.route("**/api/analyse", () => {});
+  await page.route("**/api/report", () => {});
+  await review(page, "Happy Diwali");
+  await page.getByRole("button", { name: "It is a request, make the brief" }).click();
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 14 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  const reply = page.getByRole("textbox", { name: "Your reply to the client" });
+  await expect(reply).toHaveValue(/what you would like me to make/);
+  await expect(reply).not.toHaveValue(/How I will make it|To start, I need/);
+});
