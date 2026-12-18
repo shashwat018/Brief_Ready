@@ -24,8 +24,11 @@ const MONTH = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|
 const money = /(?:₹|\$|€|£|\brs\.?|\binr|\busd)\s?\d[\d,.]*\s?(?:k|l|lakhs?|lacs?|crores?)?(?![a-z])|\b\d[\d,.]*(?:\s?-\s?\d+)?\s?(?:k|lakhs?|lacs?|crores?|rupees|dollars|rs|inr|usd|euros?)\b/gi;
 const date = new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH})\\b|\\b(?:${MONTH})\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?\\b|\\b(?:january|february|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|diwali|holi|eid|christmas)\\b`, "gi");
 
+// "Happy Diwali" and "Eid Mubarak" wish the reader well. Only "before Diwali" or "by Eid" makes the day a date.
+const greeting = /\b(?:happy|merry|blessed)\s+(?:diwali|holi|eid|christmas)\b|\b(?:diwali|holi|eid|christmas)\s+(?:mubarak|greetings|wishes)\b/gi;
+
 export const tokens = (text: string) =>
-  text.toLowerCase().normalize("NFKC").replace(/[’]/g, "'").replace(/•+/g, " zhidden ").replace(date, " zdate ").replace(money, " zmoney ").replace(/\d[\d,.]*/g, " znum ")
+  text.toLowerCase().normalize("NFKC").replace(/[’]/g, "'").replace(/•+/g, " zhidden ").replace(greeting, " zgreet ").replace(date, " zdate ").replace(money, " zmoney ").replace(/\d[\d,.]*/g, " znum ")
     .match(/[\p{L}\p{M}]+(?:'[\p{L}]+)?/gu) ?? [];
 
 // Words that are in almost every message. They say little about the topic, so they count for less.
@@ -48,7 +51,7 @@ export function features(text: string): Features {
     const dull = COMMON.has(w), before = words[i - 1];
     add(`w ${w}`, dull ? 0.3 : 1);
     add(`b ${before ?? "^"} ${w}`, dull && (!before || COMMON.has(before)) ? 0.3 : 0.7);
-    if (w.length > 3 && !dull && !/^z(?:hidden|date|money|num)$/.test(w)) { const s = `<${w}>`; for (let j = 0; j + 4 <= s.length; j++) add(`c ${s.slice(j, j + 4)}`, 0.35); }
+    if (w.length > 3 && !dull && !/^z(?:hidden|greet|date|money|num)$/.test(w)) { const s = `<${w}>`; for (let j = 0; j + 4 <= s.length; j++) add(`c ${s.slice(j, j + 4)}`, 0.35); }
   });
   // Once per family, however many of its words are there. Two families together say more than each alone.
   const kin = [...new Set(words.flatMap(familiesOf))].sort();
