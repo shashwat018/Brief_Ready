@@ -4,7 +4,8 @@ import { ReportInput } from "@/lib/report";
 import { mask } from "@/lib/review";
 import { serve } from "@/lib/serve";
 
-export const maxDuration = 300;
+// The Vercel Hobby plan allows 60 seconds. serve() ends every AI job before that.
+export const maxDuration = 60;
 
 /** POST a ReportInput and get the report. The browser checks it with checkReport before showing it. */
 export const POST = (req: Request) =>

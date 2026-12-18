@@ -110,3 +110,176 @@ test("leaving and coming back, a new request is one click away", async ({ page }
   await page.getByRole("button", { name: "Start a new request" }).click();
   await expect(page.locator("#request")).toBeVisible();
 });
+
+test("the client answers on their own page, and their link fills the brief", async ({ page, context, baseURL }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  await review(page);
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  await page.getByRole("button", { name: "All details" }).click();
+  await page.getByRole("tab", { name: "Questions" }).click();
+  await page.getByRole("button", { name: "Copy answer link" }).click();
+  await expect(page.getByText("Answer link copied.")).toBeVisible();
+  const ask = await page.evaluate(() => navigator.clipboard.readText());
+  expect(ask).toMatch(/\/answer#BRQ1\.[\w-]+$/);
+  // The phone number in the request never travels in the link.
+  expect(ask).not.toContain("98470");
+
+  // The client, on their phone: no sign in, the same questions, "Not sure" always there.
+  const client = await context.newPage();
+  client.on("pageerror", (e) => errors.push(e.message));
+  await client.goto(new URL(ask).pathname + new URL(ask).hash);
+  const questions = client.getByRole("group");
+  await expect(questions.first()).toBeVisible();
+  await check(client, "answer page");
+  const count = await questions.count();
+  expect(count).toBeGreaterThan(1);
+  for (let i = 0; i < count; i++) await expect(questions.nth(i).getByRole("radio", { name: "Not sure" })).toBeVisible();
+  // The first question has choices: tick one. The second is left as "Not sure".
+  const first = questions.first();
+  const picked = (await first.getByRole("radio").first().locator("..").textContent())!.trim();
+  await first.getByRole("radio").first().check();
+  // Words written next to a ticked choice go back with it.
+  await first.getByRole("textbox").fill("for the cake orders");
+  await questions.nth(1).getByRole("radio", { name: "Not sure" }).check();
+  await client.getByRole("button", { name: "Make my answer link" }).click();
+  await expect(client.getByRole("heading", { name: "Your answers are ready" })).toBeVisible();
+  await check(client, "answers ready");
+  const back = new URL((await client.getByRole("link", { name: "Send with WhatsApp" }).getAttribute("href"))!).searchParams.get("text")!.match(/https?:\/\/\S+/)![0];
+  expect(back).toMatch(/\/workspace#BRA1\./);
+  await client.close();
+
+  // Back with the freelancer: the link fills the brief, and only the ticked answer is Confirmed.
+  await page.goto(new URL(back).pathname + new URL(back).hash);
+  await expect(page.getByText("The client’s answers are in: 1 confirmed")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Questions", selected: true })).toBeVisible();
+  const changed = page.getByRole("heading", { name: "What changed" }).locator("xpath=..").getByRole("listitem");
+  await expect(changed).toHaveCount(1);
+  await expect(changed.first()).toContainText(picked);
+  await page.getByRole("tab", { name: "Review" }).click();
+  await expect(page.getByText(`${picked}. for the cake orders`).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+/** The live site's AI, replaced by a fixed answer: no key, no cost, the same every run. */
+const aiSays = (page: Page, answer: { status?: number; lines?: object[]; json?: object }) =>
+  page.route("**/api/report", (r) => answer.json
+    ? r.fulfill({ status: answer.status, json: answer.json })
+    : r.fulfill({ contentType: "application/x-ndjson", body: [{ started: true }, ...answer.lines!].map((l) => JSON.stringify(l) + "\n").join("") }));
+
+async function toTheEnd(page: Page) {
+  await review(page);
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+}
+
+test("the AI's summary keeps what the client said and drops what they did not", async ({ page }) => {
+  // The budget is said plainly. Mumbai and a Friday deadline appear nowhere in the message.
+  await aiSays(page, { lines: [{ result: { summary: "The budget is ₹25,000. They are in Mumbai and need it by Friday.", picks: [] } }] });
+  await toTheEnd(page);
+  await expect(page.getByText("An AI model wrote the summary, checked against the client’s words.")).toBeVisible();
+  await expect(page.getByText("The budget is ₹25,000.", { exact: true })).toBeVisible();
+  for (const invented of ["Mumbai", "Friday"]) await expect(page.locator("main")).not.toContainText(invented);
+});
+
+test("a busy AI or a reached limit leaves the whole brief, says why, and offers another try", async ({ page }) => {
+  await aiSays(page, { lines: [{ error: "busy" }] });
+  await toTheEnd(page);
+  await expect(page.getByText("The AI is busy right now. BriefReady wrote this report by itself.")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Your reply to the client" })).toHaveValue(/25,000/);
+
+  await page.unroute("**/api/report");
+  await aiSays(page, { status: 429, json: { error: "limit", minutes: 12 } });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("The AI has reached its limit. Try again in 12 min. BriefReady wrote this report by itself.")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Your reply to the client" })).toHaveValue(/25,000/);
+});
+
+test("pressing Review twice, and reloading in the middle, break nothing", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/workspace");
+  await page.locator("#request").fill(REQUEST);
+  await page.getByRole("button", { name: "Review this request" }).dblclick();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const step = await page.getByText(/Step \d+ of/).textContent();
+  await page.reload();
+  await expect(page.getByText("This is the request you saved in this browser earlier.")).toBeVisible();
+  await expect(page.getByText(step!)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// ---------- Round 3, I2: the AI as a second reader ----------
+
+/** The AI's second reading of the message, replaced by a fixed answer. */
+const aiReads = (page: Page, result: object) =>
+  page.route("**/api/analyse", (r) => r.fulfill({ contentType: "application/x-ndjson", body: [{ started: true }, { result }].map((l) => JSON.stringify(l) + "\n").join("") }));
+
+test("where the AI reads a point differently, it becomes a question, and the AI never confirms anything", async ({ page }) => {
+  await aiReads(page, {
+    projectType: "website", asides: [], request: true,
+    points: [
+      { slot: "budget", status: "unclear", quotes: ["Budget is ₹25,000"], value: "", reason: "It may not include hosting." },
+      // Plain to the AI, open to our reader: it stays open.
+      { slot: "features", status: "confirmed", quotes: ["Maybe a blog later"], value: "A blog", reason: "" },
+    ],
+  });
+  await review(page);
+  const box = page.getByRole("region", { name: "Where our reader and the AI disagree" });
+  await expect(box).toBeVisible();
+  await expect(box).toContainText("Budget");
+  await expect(box).not.toContainText("hosting");
+  await check(page, "readers disagree");
+});
+
+test("an AI that never answers costs nothing: the brief is there at once", async ({ page }) => {
+  await page.route("**/api/analyse", () => {});
+  await page.goto("/workspace");
+  await page.locator("#request").fill(REQUEST);
+  const started = Date.now();
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  expect(Date.now() - started).toBeLessThan(5000);
+  await expect(page.getByRole("region", { name: "Where our reader and the AI disagree" })).toHaveCount(0);
+});
+
+test("a message that is not a request gets no brief until the freelancer says it is one", async ({ page }) => {
+  await page.goto("/workspace");
+  await page.locator("#request").fill("Happy Diwali to you and your family!");
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByRole("heading", { name: "This is not a request" })).toBeVisible();
+  await expect(page.getByText("Step 1 of")).toHaveCount(0);
+  await check(page, "not a request");
+  await page.getByRole("button", { name: "It is a request, make the brief" }).click();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  // It stays a request after a reload.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "This is not a request" })).toHaveCount(0);
+});
+
+test("the AI can say a message is not a request, and the freelancer still decides", async ({ page }) => {
+  await aiReads(page, { projectType: "other", asides: [], points: [], request: false });
+  await page.goto("/workspace");
+  await page.locator("#request").fill("I need a website for my shop. Budget is ₹20,000.");
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByRole("heading", { name: "This is not a request" })).toBeVisible();
+  await expect(page.getByText("The AI found nothing here that asks for work")).toBeVisible();
+  await page.getByRole("button", { name: "Paste another message" }).click();
+  await expect(page.locator("#request")).toBeVisible();
+});
+
+test("when the readers disagree about the kind of project, both are shown and the freelancer picks", async ({ page }) => {
+  await aiReads(page, { projectType: "webapp", asides: [], points: [], request: true });
+  await review(page);
+  const box = page.getByRole("region", { name: "Which kind of project is it?" });
+  await expect(box).toContainText("Our reader says Website, the AI says Web app.");
+  await check(page, "two kinds of project");
+  await box.getByRole("button", { name: "Web app" }).click();
+  await expect(page.getByRole("combobox", { name: "Type of project" })).toHaveValue("webapp");
+  await expect(box).toHaveCount(0);
+});

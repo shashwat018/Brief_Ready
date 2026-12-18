@@ -6,11 +6,12 @@ import { readOwn } from "./own.ts";
 import { makeReport, reportInput, type Short, type Written } from "./report.ts";
 import { createDraft, mask, type Style } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
+import { ownSaysNotRequest, SECOND_WAIT, SecondReading, toExtraction } from "./second.ts";
 import type { Draft, Extraction, Package, Report } from "./types.ts";
 
 /**
- * BriefReady's own model reads every message in the browser, without a key. A site can choose a large model
- * on its server instead, see README.md. The own model then steps in when that one cannot be used.
+ * BriefReady's own model reads every message in the browser, without a key. A site with an AI on its server,
+ * see README.md, also asks it for a second reading and for the report. The own reader's brief never waits for either.
  */
 export const ON_SERVER = process.env.NEXT_PUBLIC_READER === "server";
 
@@ -45,14 +46,20 @@ async function ask<T>(path: "analyse" | "report", body: object, { onFound, signa
   return done;
 }
 
-async function readOnServer(request: string, options: Options): Promise<Extraction> {
-  if (request.length > MAX_INPUT) throw new Unread(WHY.long);
-  const { title, summary, ...said } = await ask<Omit<Extraction, "engine" | "guide"> & { title: string; summary: string }>("analyse", { request }, options);
-  return {
-    ...said, engine: "model",
-    // The plan around this comes from the library until the report is written.
-    guide: { title, summary, plan: [], needs: [], excluded: [], checks: [], risks: [] },
-  };
+/**
+ * The AI's own reading of the message, masked first, or null when the AI is off, busy, at its limit, slow or wrong.
+ * Nothing waits for it: the own reader's brief is already on the page, and after SECOND_WAIT the answer is dropped.
+ */
+export async function secondRead(text: string, signal?: AbortSignal, wait = SECOND_WAIT): Promise<Extraction | null> {
+  const request = mask(text);
+  if (!ON_SERVER || !request.trim() || request.length > MAX_INPUT || SAMPLES.some((s) => s.text === text.trim())) return null;
+  const limit = AbortSignal.timeout(wait);
+  try {
+    const read = SecondReading.safeParse(await ask("analyse", { request }, { signal: signal ? AbortSignal.any([signal, limit]) : limit }));
+    return read.success ? toExtraction(read.data) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The report for a finished brief. Throws an error with a sentence for the user, and the built-in plan stays. */
@@ -70,20 +77,11 @@ export async function finish(d: Draft, style: Style, terms: string, packages: Pa
 
 interface Options { lessons?: Lessons; onFound?: (label: string) => void; signal?: AbortSignal }
 
-/** Throws when the signal is aborted, or when the own model cannot be loaded. */
-export async function analyse(text: string, { lessons, onFound, signal }: Options = {}): Promise<Draft> {
+/** BriefReady's own reader, always. Throws when the signal is aborted, or when the own model cannot be loaded. */
+export async function analyse(text: string, { lessons, signal }: Options = {}): Promise<Draft> {
   const sample = SAMPLES.find((s) => s.text === text.trim());
   if (sample) return createDraft(sample.text, sample.extraction);
-  const request = mask(text), quoted = clientOnly(request);
-  let why: string | undefined;
-  if (ON_SERVER) {
-    try {
-      return createDraft(text, await readOnServer(request, { onFound, signal }), quoted);
-    } catch (e) {
-      signal?.throwIfAborted();
-      const reason = e instanceof Unread ? e.message : WHY.failed;
-      why = reason ? `${reason} BriefReady's own reader read this message.` : undefined;
-    }
-  }
-  return { ...createDraft(text, await readOwn(text, lessons), quoted), why };
+  const draft = createDraft(text, await readOwn(text, lessons), clientOnly(mask(text)));
+  signal?.throwIfAborted();
+  return ownSaysNotRequest(draft) ? { ...draft, notRequest: ["ours"] } : draft;
 }

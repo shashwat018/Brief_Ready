@@ -12,9 +12,9 @@ import type { Update } from "./workspace";
 export const STYLES: Record<Style, string> = { whatsapp: "WhatsApp", hinglish: "Hinglish", email: "Email", plain: "Plain text" };
 const WHY = { 1: "Affects the price", 2: "Blocks the start", 3: "Affects quality" };
 
-interface Props { draft: Draft; update: Update; packages: Package[]; style: Style; setStyle: (s: Style) => void; send: () => void; sendWith: React.ReactNode; onSetup: () => void; shown: (s: string) => string }
+interface Props { draft: Draft; update: Update; packages: Package[]; style: Style; setStyle: (s: Style) => void; send: () => void; answerLink: () => void; sendWith: React.ReactNode; onSetup: () => void; shown: (s: string) => string }
 
-export function QuestionsTab({ draft, update, packages, style, setStyle, send, sendWith, onSetup, shown }: Props) {
+export function QuestionsTab({ draft, update, packages, style, setStyle, send, answerLink, sendWith, onSetup, shown }: Props) {
   const [own, setOwn] = useState("");
   const list = draft.questions.filter((q) => q.on);
   const rest = draft.questions.filter((q) => !q.on);
@@ -31,6 +31,7 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, s
             <Segmented label="Message style" value={style} options={STYLES} onChange={setStyle} />
             <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a href="#answers" className="act" onClick={(e) => { e.preventDefault(); document.getElementById("reply")?.focus(); document.getElementById("answers")?.scrollIntoView(); }}>Paste the answers</a>
+              <button type="button" className="btn btn-beige" onClick={answerLink}>Copy answer link</button>
               <button type="button" className="btn btn-sage" onClick={send}>Copy {list.length} {list.length === 1 ? "question" : "questions"}</button>
             </span>
           </div>

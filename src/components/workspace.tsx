@@ -2,17 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { analyse, finish, ON_SERVER } from "@/lib/analyse";
+import { analyse, finish, ON_SERVER, secondRead } from "@/lib/analyse";
 import { freeWork } from "@/lib/report";
 import { learn, NO_LESSONS, type Lessons } from "@/lib/brain";
 import { MAX_INPUT, TYPES } from "@/lib/checklists";
-import { checkLessons, isBriefCode, packDraft, unpackDraft } from "@/lib/code";
+import { sheetKey, sheetOf, toMatches } from "@/lib/answers";
+import { checkLessons, isAnswersCode, isBriefCode, packDraft, packSheet, unpackAnswers, unpackDraft } from "@/lib/code";
 import { reform, startForm } from "@/lib/form";
 import { lessonsFrom } from "@/lib/learn";
 import { myWords } from "@/lib/lexicon";
 import { loadWeights } from "@/lib/own";
-import { createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
+import { applyReply, createDraft, factsKey, freshReport, guideOf, isSparse, mask, missingPoints, outgoing, questionsText, readiness, setLenient, setType, unwatchWord, watchAll, watchWord, type Style } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
+import { compare, secondNews } from "@/lib/second";
 import type { Draft, Package, ProjectType } from "@/lib/types";
 import { Check } from "./controls";
 import { copy } from "./copy";
@@ -27,6 +29,7 @@ import { PlanTab } from "./tab-plan";
 import { QuestionsTab } from "./tab-questions";
 import { ReplyTab } from "./tab-reply";
 import { ReviewTab, type Filter } from "./tab-review";
+import { Disagree, NotRequest, TypeChoice } from "./second";
 
 const DRAFT = "briefready-draft";
 const TERMS = "briefready-terms";
@@ -97,6 +100,23 @@ export function Workspace({ sample }: { sample: string | null }) {
   const [job, setJob] = useState<{ key: string; found: string[]; failed: string } | null>(null);
   const stopReport = () => { writing.current?.abort(); setJob(null); };
   useEffect(() => () => writing.current?.abort(), []);
+  // The AI's second reading (I2). The brief is already on the page and never waits for it.
+  const reading = useRef<AbortController>(null);
+  const latest = useRef(draft);
+  useEffect(() => { latest.current = draft; }, [draft]);
+  useEffect(() => () => reading.current?.abort(), []);
+  const readAgain = async (d: Draft) => {
+    reading.current?.abort();
+    if (!ON_SERVER || d.engine !== "own") return;
+    const now = (reading.current = new AbortController());
+    const ai = await secondRead(d.text, now.signal);
+    const cur = latest.current;
+    // A different message, or one the AI already read, is left as it is.
+    if (!ai || now.signal.aborted || !cur || cur.text !== d.text || cur.second) return;
+    const next = reform(compare(cur, ai));
+    setDraft(next);
+    notify(secondNews(next.second!));
+  };
 
   useEffect(() => { if (!example) write(DRAFT, draft); }, [draft, example]);
   useEffect(() => write(TERMS, terms), [terms]);
@@ -133,13 +153,17 @@ export function Workspace({ sample }: { sample: string | null }) {
   const notify: Notify = (message) => setToast({ message });
 
   /** A brief from a code keeps its questions and labels. A new reading starts fresh. */
-  const open = (d: Draft, packed = false) => { stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0); };
+  const open = (d: Draft, packed = false) => {
+    stopReport(); setResumed(false); setDraft(packed ? withForm(d, LAST) : withForm(watchAll(d, words))); setDetails(false); setTab(TABS[0]); setFilter("all"); setToast(null); scrollTo(0, 0);
+    if (packed) reading.current?.abort(); else void readAgain(d);
+  };
   // Same settings, new reading. Labels start again because the evidence changed.
   const reviewAgain = (d: Draft) => {
     let next = setLenient({ ...watchAll(d, words), assuming: draft!.assuming, offer: draft!.offer, quote: draft!.quote }, !!draft!.lenient);
     if (draft!.typed) next = setType(next, draft!.type);
     stopReport();
     put(withForm(next), "Reviewed again. Your earlier changes were cleared.");
+    void readAgain(next);
     setEditing(false);
     setTab(TABS[0]);
     setFilter("all");
@@ -197,6 +221,15 @@ export function Workspace({ sample }: { sample: string | null }) {
     onSent();
     notify(COPIED);
   };
+  /** One link in place of the list: the client ticks their answers on their own page and sends a link back. */
+  const answerLink = async () => {
+    const list = outgoing(draft!);
+    const link = `${location.origin}/answer#${await packSheet(sheetOf(list))}`;
+    if (!(await copy(link, "", () => {}))) return notify("The link could not be copied. Try again.");
+    // Packages are not on the client's page, so none was offered with this list.
+    update({ ...draft!, sent: list, offered: [] });
+    notify("Answer link copied. Send it to the client: they tick their answers and send you a link back.");
+  };
   const sendWith = draft?.questions.some((q) => q.on) && <SendWith {...asking()} subject="Questions about your project" notify={notify} className="mt-4" />;
   const share = async () => {
     const link = `${location.origin}/workspace#${await packDraft(draft!, hide)}`;
@@ -204,6 +237,7 @@ export function Workspace({ sample }: { sample: string | null }) {
   };
   const startOver = () => {
     stopReport();
+    reading.current?.abort();
     if (example) return router.push("/workspace");
     setToast({ message: "Draft deleted from this browser", undo: draft! });
     setResumed(false);
@@ -213,6 +247,7 @@ export function Workspace({ sample }: { sample: string | null }) {
 
   // The brief is in the part after #, which browsers never send to a server.
   const openLink = useEffectEvent(async () => {
+    if (isAnswersCode(location.hash.slice(1))) return openAnswers();
     if (!isBriefCode(location.hash.slice(1))) return;
     const d = await unpackDraft(location.hash);
     history.replaceState(history.state, "", location.pathname + location.search);
@@ -222,6 +257,21 @@ export function Workspace({ sample }: { sample: string | null }) {
     setEditing(false);
     setToast({ message: undo ? "Brief opened from the link. Your own draft was replaced." : "Brief opened from the link", undo });
   });
+  /** The link back from the client's answer page fills this brief, with Undo. */
+  const openAnswers = async () => {
+    const got = await unpackAnswers(location.hash);
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (!got) return notify("This answer link is damaged or incomplete. Ask the client to send it again.");
+    if (!draft) return notify("These are a client’s answers. Open the brief you asked them about, then open their link again.");
+    const sent = draft.sent ?? [];
+    if (!sent.length || sheetKey(sent) !== got.key) return notify("These answers are for a different list of questions, so nothing was changed.");
+    const matches = toMatches(sent, got, draft.lenient);
+    if (!matches.length) return notify("The client answered “Not sure” to every question, so nothing was changed.");
+    const firm = matches.filter((m) => m.firm).length;
+    setDetails(true);
+    setTab("Questions");
+    update(applyReply(draft, matches), `The client’s answers are in: ${firm} confirmed${matches.length > firm ? `, ${matches.length - firm} still Unclear` : ""}`);
+  };
   useEffect(() => {
     const follow = () => void openLink();
     follow();
@@ -271,7 +321,9 @@ export function Workspace({ sample }: { sample: string | null }) {
         </div>
       )}
 
-      {!draft ? <Composer onOpen={open} lessons={lessons} /> : !details ? (
+      {!draft ? <Composer onOpen={open} lessons={lessons} /> : draft.notRequest?.length && !draft.asRequest ? (
+        <NotRequest draft={draft} shown={shown} onNew={startOver} onAnyway={() => { put({ ...draft, asRequest: true }, "Read as a request"); scrollTo({ top: 0, behavior: "instant" }); }} />
+      ) : !details ? (
         <Steps draft={draft} save={setDraft} turn={turn} onType={changeType} kept={!example} shown={shown}>
           <Result draft={draft} update={update} notify={notify} terms={terms} packages={offers} style={style} setStyle={setStyle} onSetup={openSetup} send={send} sendWith={sendWith} share={share} onDetails={() => show(true)} onChange={() => turn(0, false)} shown={shown} writer={writer} />
         </Steps>
@@ -301,6 +353,7 @@ export function Workspace({ sample }: { sample: string | null }) {
 
           <section aria-label="Your draft" className="min-w-0 pb-24 print:pb-0">
             <Readiness draft={draft} onType={changeType} />
+            <TypeChoice draft={draft} onType={changeType} className="mx-5 mb-6 md:mx-8" />
             <div ref={tabs} role="tablist" aria-label="Draft" onKeyDown={onTabKey} data-screen className="sticky top-0 z-20 flex overflow-x-auto border-y border-line bg-beige px-2 md:px-3">
               {tabList.map((t) => (
                 <button
@@ -326,6 +379,7 @@ export function Workspace({ sample }: { sample: string | null }) {
               {tab === "Review" && (
                 <>
                   <p className="mb-7 max-w-2xl text-olive">{NOTES[draft.engine]}</p>
+                  <Disagree draft={draft} shown={shown} onPick={pick} className="mb-7" />
                   {draft.dropped > 0 && <p className="mb-7 text-olive">{draft.dropped} {draft.dropped === 1 ? "point was" : "points were"} left out because the quote is not in the message.</p>}
                   <ReviewTab draft={draft} update={update} active={active} onActive={setActive} filter={filter} setFilter={setFilter} onLenient={lenient} shown={shown} />
                 </>
@@ -333,7 +387,7 @@ export function Workspace({ sample }: { sample: string | null }) {
               {tab === "Brief" && <BriefTab share={share} draft={draft} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
               {/^(?:Plan|Reply)$/.test(tab) && ON_SERVER && <div className="mb-7 max-w-4xl"><Writing writer={writer} /></div>}
               {tab === "Plan" && guide && <PlanTab share={share} draft={draft} guide={guide} update={update} notify={notify} terms={terms} setTerms={setTerms} shown={shown} />}
-              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} sendWith={sendWith} onSetup={openSetup} shown={shown} />}
+              {tab === "Questions" && <QuestionsTab draft={draft} update={update} packages={offers} style={style} setStyle={setStyle} send={send} answerLink={answerLink} sendWith={sendWith} onSetup={openSetup} shown={shown} />}
               {tab === "Reply" && <ReplyTab draft={draft} update={update} notify={notify} packages={offers} terms={terms} style={style} setStyle={setStyle} onSetup={openSetup} shown={shown} />}
             </div>
           </section>

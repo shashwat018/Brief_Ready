@@ -142,10 +142,45 @@ dropped for that request.
 | It knows the kind of project | The project type is right on all 16 held out messages, against 12 of 16 today |
 | It never becomes a dependency | With the AI switched off, the full flow still produces a brief |
 
-### Not started
+### What is built
 
-Nothing here is built. Section 1.2 of the build plan says no Round 3 feature starts before the
-Round 2 submission is in, and none has.
+Built on the branch `gagan/i2`, one step at a time.
+
+1. **Groq reads on the server.** `readMessage` in `src/lib/model.ts` reads with Claude when its
+   key is set, and otherwise with the same free models as the summary: GPT-OSS 120B on Groq, then
+   20B, then Gemini if its key is set. The answer is the small `SecondReading` in
+   `src/lib/second.ts`: the project type, and points with a slot, a status, the client's quotes, a
+   short value and a short reason. So `/api/analyse` answers when `GROQ_API_KEY` is set, with the
+   same masking, size cap, limits and same-site check as before. In the browser, `analyse` always
+   reads with our own reader, and `secondRead` in `src/lib/analyse.ts` asks the AI separately,
+   masked, and gives up after 9 seconds. Off, busy, at its limit, slow or wrong all come back as no
+   second reading, and the brief is the one our own reader made, as before.
+2. **Where the readers disagree.** When the AI's reading arrives in time, `compare` in
+   `src/lib/second.ts` first passes it through the same Evidence Lock (`createDraft`), so an AI
+   quote that is not in the message counts for nothing. Then, per point: if the AI reads a
+   Confirmed point as open, or gives the same checklist slot a figure or date from another place
+   ("₹25,000" here, "40,000" there), the point becomes Unclear with a question. A detail only the AI
+   found comes in as Unclear. The AI can only add doubt: nothing becomes Confirmed, and points the
+   freelancer changed or ticked, and the client's answers, are never touched. Questions to the client
+   are always BriefReady's own wording, never the AI's. The freelancer sees the list under "Where our
+   reader and the AI disagree" on the first page and in Review.
+3. **Not a request.** Our own reader says a message is not a request when it holds no plain fact
+   about the work and no word that asks for any (`ownSaysNotRequest` in `src/lib/second.ts`). The
+   AI answers `request: false` for a greeting, an advert, a forward or random letters. Either one
+   is enough: the freelancer sees "This is not a request" in place of a brief, with "Paste another
+   message" and "It is a request, make the brief". The AI can add this doubt but never remove it.
+   On 20 messages that are not requests, written by us (`src/lib/second.test.ts`), our reader alone
+   flags all 20. The first version flagged 18, and the rule was then changed to leave out facts about
+   the client rather than the work, so these 20 are not unseen. None of the 39 messages in
+   `training/check.json`, none of the examples and none of 5 very short requests is flagged.
+4. **The kind of project.** When the AI chooses another kind of project than our reader, and the
+   freelancer has not chosen one yet, both are shown under "Which kind of project is it?" on the
+   first page and above the tabs. Our reader's choice stays until the freelancer clicks one. "Something
+   else" from the AI counts as no opinion.
+
+Not measured yet: the claims in the table above that need the real AI (the held out score with both
+readers, and the project type on all 16 held out messages) need a run with `GROQ_API_KEY` set. The
+tests replace the AI with fixed answers.
 
 ## Completed features, AI pipeline
 

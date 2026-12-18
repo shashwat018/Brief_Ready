@@ -117,6 +117,38 @@ the quote, absent from the whole message, so an honest paraphrase is never punis
 How we prove it: 20 seeded readings whose value adds one such word, all demoted to Unclear, and
 Confirmed precision on the 16 held out requests no lower than it is now.
 
+**Built.** `addedThing` in `src/lib/evidence.ts`, called from `createDraft` beside the vague word
+and negation guards. When it fires the point leaves Confirmed and the client's own words replace the
+value, because something they never asked for must not stay on the card beside their quote.
+
+The vocabulary is not a list kept by hand. Each slot in `src/lib/checklists.ts` already carries a
+curated cue, written to find that slot mentioned in a client's message, and those cues are this
+product's own vocabulary of deliverables and features. Whatever a cue finds in the value and never in
+the client's message is a thing nobody asked for. Only the sections that describe what gets made are
+read, so a budget or a deadline is never called an added thing, and a cue hit beginning with a figure
+is skipped because `sameFigures` holds quantities exact already.
+
+Building it found one interaction worth keeping. Where the model corrects the client's spelling the
+corrected word is not in the message, so the check first refused readings that had done nothing
+wrong. The Evidence Lock's own typo rule now decides, and "website" stands when the client wrote
+"websit".
+
+The numbers, in `src/lib/added.test.ts`: all 20 seeded readings are refused, and the guard was run
+over every Confirmed value the own reader produces on all 39 messages in `training/check.json`, 297
+of them, refusing none. That is the expected result rather than a null one: the own reader builds
+every value out of the quote, so only the large model reader can add a thing. The suite went from
+131 tests to 137.
+
+One correction to the proof named above. `npm run check` cannot measure Confirmed precision, because
+`training/check.ts` scores `segments` and `projectType` and never calls `createDraft`. Its numbers
+are unchanged at 264 of 275 tune and 136 of 187 test, and that is why. The 297 value run is the
+measurement that bears on this change.
+
+One known limit, kept in the tests rather than hidden. The cues group a slot's words together but
+cannot say which of them mean the same thing, so renaming the client's own "photos" as "pictures" is
+refused. The cost is one point the freelancer glances at, against a false Confirmed, which is the
+harm the README promises to prevent.
+
 ### I1b. Highlighting in both directions
 
 Hovering a point lights up the client's words today. The other direction, selecting text in the
@@ -136,10 +168,11 @@ How we prove it: a set of two word quotes each with one typo, all found, with nu
 negations still exact; and a set of requests where a quote appears twice, each point matched to
 the place it means.
 
-### Not started
+### Still to build
 
-None of this is built. Section 1.2 of the build plan says no Round 3 feature starts before the
-Round 2 submission is in, and nothing here has.
+I1a is built. I1b is on its own branch. I1c is being written again from a different starting point,
+because its first version reproduced work done before the Round 3 window opened, which Rule 1 does
+not allow.
 
 ## Changes from the Round 1 plan, in the rules engine
 

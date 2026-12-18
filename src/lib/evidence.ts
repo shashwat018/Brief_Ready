@@ -1,3 +1,4 @@
+import { SLOTS } from "./checklists.ts";
 import type { Span } from "./types.ts";
 
 /**
@@ -76,4 +77,50 @@ export function leftOutNot(text: string, { start, end }: Span) {
   const before = /(?<![\p{L}\p{M}])(not|never|without|cannot|\p{L}+n['’]t|no)(?:\s+[\p{L}\p{M}]+){0,2}\s+$/iu.exec(text.slice(Math.max(0, start - 60), start));
   const after = /^\s+(?:bhi\s+)?(nahi|nahin|nai|mat)(?![\p{L}\p{M}])/iu.exec(text.slice(end, end + 20));
   return (before ?? after)?.[1];
+}
+
+/**
+ * I1a, the key noun check. A value is already refused when it holds a figure, a currency, a month, a
+ * weekday or a "not" that its quote does not. It was not refused when it held a thing to make.
+ *
+ * The checklists already carry a curated cue for each slot, written to find that slot mentioned in a
+ * client's message. Those cues are the vocabulary of deliverables and features this product knows
+ * about, so they are what the check reads, rather than a list kept by hand.
+ */
+const MAKES = new Set(["overview", "deliverables", "features", "content"]);
+
+function mentioned(text: string): Set<string> {
+  const found = new Set<string>();
+  for (const slot of Object.values(SLOTS)) {
+    // Only the sections that describe what gets made. Money and dates are held exact by sameFigures
+    // already, and reading their cues here would refuse a budget for naming a number.
+    if (!slot.cue || !MAKES.has(slot.section)) continue;
+    for (const [hit] of text.matchAll(slot.cue)) {
+      // A hit that starts with a figure is a quantity, not a thing. sameFigures already holds those exact.
+      if (/^\d/.test(hit)) continue;
+      found.add(hit.toLowerCase().replace(/\s+/g, " ").replace(/s$/, ""));
+    }
+  }
+  return found;
+}
+
+/**
+ * The deliverable or feature a value names that the client's message never does. Undefined when every
+ * such thing in the value is one the client mentioned themselves.
+ */
+export function addedThing(value: string, message: string): string | undefined {
+  const said = mentioned(message);
+  const words = tokens(message).map((t) => t.word);
+  for (const thing of mentioned(value)) {
+    if (said.has(thing)) continue;
+    // A cue can match a longer phrase in one text and a shorter one in the other: "mobile app" in the
+    // client's message, "app" in the value. One naming part of the other is the same thing, not a new one.
+    if ([...said].some((w) => w === thing || w.split(" ").includes(thing) || thing.split(" ").includes(w))) continue;
+    // Correcting the client's spelling is not inventing a thing. The Evidence Lock's own typo rule
+    // decides, word by word, so "website" stands when the client wrote "websit" and "contact form"
+    // stands when they wrote "contct form".
+    if (thing.split(" ").every((part) => words.some((w) => w === part || typo(part, w)))) continue;
+    return thing;
+  }
+  return undefined;
 }

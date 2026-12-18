@@ -21,6 +21,8 @@ export interface Extraction {
   /** Decisions this project needs that the checklist does not have */
   gaps?: { section: Section; label: string; affects: "price" | "start" | "quality"; why: string; question: Ask }[];
   guide?: Guide;
+  /** The reader says this message is not a request for work at all */
+  notRequest?: boolean;
 }
 
 export interface Ask { text: string; options?: string[]; yesNo?: boolean }
@@ -165,4 +167,10 @@ export interface Draft {
   asides?: Span[];
   /** Why another reader than the chosen one read this message */
   why?: string;
+  /** What the AI's second reading changed (Round 3, I2) */
+  second?: import("./second.ts").Second;
+  /** Which readers say this is not a request for work. The brief waits until the freelancer says it is. */
+  notRequest?: ("ours" | "ai")[];
+  /** The freelancer said it is a request after all */
+  asRequest?: boolean;
 }
