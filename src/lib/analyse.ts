@@ -29,8 +29,12 @@ const WHY: Record<string, string> = {
   unmatched: "The AI's answer could not be matched to the client's words.",
   long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
-/** Asking again cannot change these, so the page offers no Try again. */
-const FINAL = new Set(["noquote"]);
+/**
+ * Asking again cannot change these, so the page offers no Try again. Try again sends the same draft,
+ * so a message that was too long is too long again, and one with no sentences still has none. Every
+ * other code can come out differently next time, including the ones a visitor can do nothing about.
+ */
+const FINAL = new Set(["noquote", "long"]);
 
 /** True when asking the AI again could give a different answer. */
 export const canRetry = (code: string) => !FINAL.has(code);

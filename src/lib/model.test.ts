@@ -55,8 +55,10 @@ test("a message with no full stops leaves nothing to quote, and no model is aske
 // The page offers Try again beside a failure. For a message with no sentences to quote, asking again
 // would fail the same way, so the button is not shown: canRetry is what the workspace reads to decide.
 test("asking again is offered for a passing trouble, not for a message that cannot be read", () => {
-  for (const code of ["busy", "failed", "off", "credit", "long", "limit"]) assert.equal(canRetry(code), true, code);
-  assert.equal(canRetry("noquote"), false);
+  // These can come out differently next time, even the ones a visitor can do nothing about.
+  for (const code of ["busy", "failed", "off", "credit", "limit", "unmatched"]) assert.equal(canRetry(code), true, code);
+  // Try again sends the same draft, so these two would fail in exactly the same way.
+  for (const code of ["noquote", "long"]) assert.equal(canRetry(code), false, code);
 });
 
 // Found on the live site, and the cause was not the AI. Groq answered; checkShort threw every sentence
