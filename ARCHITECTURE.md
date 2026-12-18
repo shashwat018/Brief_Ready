@@ -30,8 +30,6 @@ flowchart LR
 | `training/` | Example phrases, the trainer and the check messages |
 | `tests/e2e/` | Browser and accessibility tests |
 
-`src/lib/contract.ts` is the type draft from the build plan. The app uses `src/lib/types.ts`. The team still has to decide whether to remove the draft.
-
 ## Evidence rules (I1)
 
 `evidenceAt` finds a quote in two steps:
