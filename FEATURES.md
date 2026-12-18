@@ -6,9 +6,9 @@ Everything working in the live product. Nothing here is planned or partial.
 
 - Paste a message of up to 15,000 characters, in English or Hinglish.
 - Paste a whole chat thread; lines marked `Client:` and `Me:` are separated, and your own lines are left out of the evidence.
-- BriefReady's own model reads the message in your browser, so the message itself is not sent anywhere for the reading.
+- BriefReady's own model reads every message in your browser, and the brief works with no AI at all. On the live site a second AI reader also gets a copy, with phone numbers, emails and links hidden first, and can only add doubt to the first reading.
 - The kind of project is recognised automatically, across 8 types: website, web app, mobile app, branding, video, content writing, marketing and other.
-- Six sample requests to try, including a one-line request, a Hinglish request and a clinic chat thread.
+- Six sample requests to try, including a one-line request and a clinic chat thread.
 - When a message asks for no work, the product says so and shows the message back, instead of filing it confidently as a project. It names which reader found nothing, and you can go ahead anyway.
 - Where the two readers disagree about the kind of project, both readings are shown and you choose.
 - Reopen any brief later from its link or code.
@@ -85,5 +85,5 @@ Everything working in the live product. Nothing here is planned or partial.
 
 ## Accessibility
 
-- No axe violations against WCAG 2.1 A and AA, on 9 screens at 1280px and 360px.
+- No axe violations against WCAG 2.1 A and AA, in 11 screens and states, 14 checks, at 1280px and 360px.
 - Movement on the front page can be paused.
