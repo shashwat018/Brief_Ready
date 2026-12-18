@@ -110,6 +110,11 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 ## Known limits
 
 - The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
+- A sentence the reader files as an aside leaves the product entirely: it becomes no point, and the
+  Review tab counts it as accounted for, so it is not offered as text left over either. Asides are
+  usually right, and usually pleasantries, but a user test found a real requirement among them: "It
+  would also help if you are able to identify the common areas they are found in" never reached the
+  brief. Roadmap item 6.
 - The kind of project is wrong on 4 of the 16 messages the reader has not seen. It decides the whole
   checklist, so it is the costliest mistake the reader makes. "Type of project" on the brief changes
   it at any time, and where our reader and the AI disagree the page asks rather than picking.
