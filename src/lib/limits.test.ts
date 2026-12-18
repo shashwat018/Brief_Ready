@@ -19,6 +19,7 @@ test("one visitor is stopped after 40 AI jobs in an hour, told how long to wait,
   expect(stopped.status).toBe(429);
   // The first of the 40 was 20 minutes ago, so a place frees up in 40.
   expect(await stopped.json()).toEqual({ error: "limit", minutes: 40 });
+  expect(stopped.headers.get("retry-after")).toBe(String(40 * 60));
   // Someone else at another address is not held up by it.
   expect((await ask("2.2.2.2")).status).toBe(200);
   vi.advanceTimersByTime(40 * 60_000);
