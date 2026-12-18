@@ -110,6 +110,12 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 ## Known limits
 
 - The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
+- A client who writes with no full stops gets almost no brief. The reader cuts on sentence ends first,
+  so one long line stays one thought: a 331 character request naming five separate things came back as
+  a single Unclear point, where the same words with full stops added come back as five, sorted into
+  overview, features and definition of done. This is how people write on WhatsApp, which the roadmap
+  calls our user, and no measurement we have can see it, because all 39 check messages are punctuated.
+  Roadmap item 3.
 - A sentence the reader files as an aside becomes no point. Asides are usually right, and usually
   pleasantries, but a user test found a real requirement among them: "It would also help if you are
   able to identify the common areas they are found in". An aside phrased as an ask like this one ("it
