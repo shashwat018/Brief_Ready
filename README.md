@@ -112,7 +112,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 - The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
 - The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
 - It has not been tested with freelancers yet. The sheet is ready: [docs/user-test.md](docs/user-test.md).
-- Typos are forgiven only in longer words, and in quotes of three words or more.
+- Typos are forgiven only in longer words, and in quotes of two words or more.
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
 
