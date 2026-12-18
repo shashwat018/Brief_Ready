@@ -35,13 +35,21 @@ calls a client's own "online store" an "ecommerce storefront" is refused by the 
 needs care, because "our store is on MG Road" must not start counting as a website. Cost: a day plus
 a retrain and a rerun of `npm run check`.
 
-**3. Quote from a message that has no sentences.** `linesOf` splits the client's message on full
+**3. Read a message that has no full stops.** `linesOf` splits the client's message on full
 stops, question marks, exclamation marks, newlines and semicolons, then drops any piece over 300
 characters. A client who writes one long run-on line, which is how people write on WhatsApp, leaves
 nothing the AI may quote: the page now says so plainly and keeps the built-in report, but the
 summary, the client's own risk quotes and the chosen advice are all lost. Splitting on commas when
 sentences give fewer than two lines, and cutting a long piece up instead of dropping it, would give
-those back. The reason we never saw it is worth recording: all 39 messages in `training/check.json`
+those back. A user test showed the reader has the same hole, and it is the worse half. The segmenter cuts on
+sentence ends before anything else, so one long line stays one thought: a 331 character request that
+named five separate things came back as a single Unclear point, while the same words with full stops
+added came back as five, sorted into overview, features and definition of done. Everything else in
+that brief came from the three step form, not from what the client wrote. The merge of neighbours
+that share a topic is not the cause, measured: capping it changes nothing. What is left is `COST` and
+`MAX_JOIN`, the two numbers that decide how willingly the reader starts a new thought, and they must
+be moved against messages of this kind rather than the ones we have. The reason we never saw it is
+worth recording: all 39 messages in `training/check.json`
 produce two or more lines, so the check set does not contain the user we say we built for. Cost: a
 day, and it should be measured on new run-on messages added to the check set, not on the ones there
 now.
