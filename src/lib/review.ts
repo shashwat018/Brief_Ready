@@ -126,9 +126,18 @@ const CLAUSE = /^\s*(?:[,;:(–-]|(?:and|also|plus|with|but|or|aur|lekin|bhi)\s)
  * A whole sentence counts from three words, and so does a clause of its own in a partly used one
  * (", list print ho jaye", "and a booking form"). Other leftovers are mostly filler and count from seven.
  */
+/**
+ * An aside phrased as something the client asks of the freelancer. Most asides are pleasantries, but a user test found a
+ * requirement filed as one ("It would also help if you are able to identify the common areas they are found in"), and it
+ * left the brief without a trace. Of the 89 asides of six words or more in the check set and the examples, 5 read like
+ * this, and all 5 ask for something. They are offered as text left over, so the freelancer decides where they go.
+ */
+const ASKS = /\b(?:if you (?:are able to|can|could)|(?:can|could|would) you|(?:it )?would (?:also )?(?:help|be (?:great|nice|good))|please (?:also )?(?:add|make|include|identify|show)|i(?:'d| would) (?:also )?like|we(?:'d| would) (?:also )?like|also need|should also)\b/i;
+const asks = (text: string, s: Span) => { const a = text.slice(s.start, s.end); return a.split(/\s+/).filter(Boolean).length >= 6 && ASKS.test(a); };
+
 export function unused(d: Draft): Span[] {
   const text = clientOnly(d.text).replace(/^\s*(?:client|customer)\s*:/gim, (s) => " ".repeat(s.length));
-  const taken = [...d.points.flatMap((p) => p.spans), ...(d.asides ?? [])];
+  const taken = [...d.points.flatMap((p) => p.spans), ...(d.asides ?? []).filter((s) => !asks(d.text, s))];
   const count = (s: string) => s.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’]*/gu)?.length ?? 0;
   return [...text.matchAll(/(?:[^.!?\n]|[.](?=\S)|(?<=\b(?:dr|mr|mrs|ms|prof|rs|no|approx|vs))[.])+/gi)].flatMap((m) => {
     const end = m.index + m[0].length;

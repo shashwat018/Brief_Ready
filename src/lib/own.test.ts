@@ -97,6 +97,27 @@ test("a festival greeting is not a deadline, and a festival named as the day sti
   }
 });
 
+// Found in a user test: a requirement the reader filed as an aside never reached the brief, and was not offered as left over either.
+test("an aside that asks for something is offered as text left over, and a pleasantry is not", async () => {
+  const ASK = "It would also help if you are able to identify the common areas they are found in";
+  const text = `Hi! I hope this email finds you well. I need a small web tool for my pest control business that lists the bugs people report. It should show each report on a map. ${ASK}. Thanks so much and have a lovely day!`;
+  const d = await analyse(text);
+  const left = unused(d).map((s) => d.text.slice(s.start, s.end));
+  assert.ok(left.some((l) => l.includes("identify the common areas")), JSON.stringify(left));
+  assert.ok(!left.some((l) => /hope this email|lovely day/i.test(l)), JSON.stringify(left));
+  // Across the check set and the examples, only asides phrased as an ask come back: 4 of them, each a real ask.
+  const { readFileSync } = await import("node:fs");
+  const { SAMPLES } = await import("./samples.ts");
+  const real = [...JSON.parse(readFileSync("training/check.json", "utf8")).map((m: { text: string }) => m.text), ...SAMPLES.map((x) => x.text)];
+  const asked: string[] = [];
+  for (const t of real) {
+    const r = await analyse(t);
+    for (const s of r.asides ?? []) if (unused(r).some((u) => u.start < s.end && u.end > s.start)) asked.push(t.slice(s.start, s.end));
+  }
+  assert.equal(asked.length, 4, JSON.stringify(asked));
+  assert.ok(asked.every((a) => /\b(?:you|I'd|I would)\b/.test(a)), JSON.stringify(asked));
+});
+
 test("a brief survives the trip through a code", async () => {
   const d = await analyse(MESSAGE);
   const code = await packDraft(d, false);
