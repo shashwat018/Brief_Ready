@@ -155,6 +155,25 @@ Hovering a point lights up the client's words today. The other direction, select
 message and seeing which points rest on it, was in the Round 1 proposal and is not built. It is
 what lets a freelancer check a brief sentence by sentence instead of point by point.
 
+**Built.** `pointsInRange` in `src/lib/review.ts` names every point with evidence inside a stretch of
+the message. `RequestText` gives each rendered piece its starting offset, so a selection can be read
+back as an offset into the client's own text. Hovering behaves exactly as before while nothing is
+selected, and a selection is not wiped by the mouse moving off an underlined fragment. Collapsing the
+selection clears it.
+
+The proof has changed, and the change is declared rather than quietly dropped. The Round 2 plan said
+user tests with five to eight freelancers. That cannot be run inside a 72 hour window. In its place is
+an end to end test in `tests/e2e/site.spec.ts`: selecting the whole message lights more than one
+point, selecting a single underlined fragment lights fewer, and clearing the selection clears them.
+The logic is tested separately in `src/lib/select.test.ts`, including a selection dragged backwards, a
+part of a quote being enough, and a selection that only touches a quote at one character, which does
+not count.
+
+That test earned its place immediately: it caught a bug in the first version of this feature before it
+was pushed. A selection boundary carries an offset, but the offset counts characters inside a text
+node and children on an element. Reading both as characters put the start and the end of a
+single-fragment selection at the same place, so selecting one underlined fragment lit nothing.
+
 How we prove it: in user tests with five to eight freelancers, they can say correctly which words
 each fact came from.
 
@@ -201,8 +220,7 @@ tests rather than left unsaid. The suite grew by nine tests.
 
 ### Still to build
 
-All three parts of I1 are built. I1a and I1c are on this branch; I1b is on its own, cut from main,
-because it shares no code with either.
+All three parts of I1 are built: I1a, I1b and I1c.
 
 Every one of them was written inside the Round 3 window. First versions of I1a and I1c, written on
 15 December, reproduced work done before the window opened, which Rule 1 does not allow. Those were

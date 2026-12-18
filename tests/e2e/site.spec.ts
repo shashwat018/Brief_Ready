@@ -283,3 +283,49 @@ test("when the readers disagree about the kind of project, both are shown and th
   await expect(page.getByRole("combobox", { name: "Type of project" })).toHaveValue("webapp");
   await expect(box).toHaveCount(0);
 });
+
+/**
+ * I1b, highlighting in both directions. The Round 2 proof was user tests with five to eight
+ * freelancers, which does not fit a 72 hour window. This is the proof we can run instead: selecting
+ * words in the client's message lights the points that rest on them, a narrower selection lights
+ * fewer of them, and clearing the selection clears them.
+ */
+test("selecting words in the request lights the points resting on them", async ({ page }) => {
+  await review(page);
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  await page.getByRole("button", { name: "All details" }).click();
+  await page.getByRole("tab", { name: "Review" }).click();
+
+  const said = page.locator("p.said").first();
+  await expect(said).toBeVisible();
+  const lit = () => page.locator('li.point[data-on="true"]').count();
+  const select = (what: "all" | "first" | "none") =>
+    page.evaluate((what) => {
+      const p = document.querySelector("p.said");
+      if (!p) throw new Error("no request text");
+      const target = what === "first" ? p.querySelector("span.mark") : p;
+      if (!target) throw new Error("no underlined evidence");
+      const r = document.createRange();
+      r.selectNodeContents(target);
+      if (what === "none") r.collapse(true);
+      const s = getSelection();
+      s?.removeAllRanges();
+      s?.addRange(r);
+      p.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    }, what);
+
+  expect(await lit()).toBe(0);
+
+  await select("all");
+  await expect.poll(lit, { message: "the whole message lights every point with evidence" }).toBeGreaterThan(1);
+  const all = await lit();
+
+  await select("first");
+  await expect.poll(lit, { message: "one underlined fragment lights fewer points" }).toBeGreaterThan(0);
+  expect(await lit()).toBeLessThan(all);
+
+  await select("none");
+  await expect.poll(lit, { message: "clearing the selection clears the points" }).toBe(0);
+});

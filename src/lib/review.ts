@@ -602,3 +602,15 @@ export function questionsText(questions: Question[], style: Style, packages: Pac
   const body = style === "plain" ? [list.join("\n")] : list;
   return [[OPEN[style][assumed ? 1 : 0], asked].filter(Boolean).join(" "), ...body, offer, CLOSE[style]].filter(Boolean).join("\n\n");
 }
+
+/**
+ * I1b, highlighting in both directions. The points whose evidence lies inside a stretch of the client's
+ * message, so a freelancer can select a sentence and see everything that rests on it, instead of hovering
+ * one underlined fragment at a time. Touching at a single character does not count as overlapping, so
+ * selecting up to the start of a quote does not light it.
+ */
+export function pointsInRange(points: Point[], from: number, to: number): string[] {
+  const [start, end] = from <= to ? [from, to] : [to, from];
+  if (start === end) return [];
+  return points.filter((p) => p.spans.some((s) => s.start < end && s.end > start)).map((p) => p.id);
+}
