@@ -2,11 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import { WorkspaceOpening } from "./workspace-opening";
 
 // Browser only: the first render reads the saved draft from localStorage.
 const Workspace = dynamic(() => import("./workspace").then((m) => m.Workspace), {
   ssr: false,
-  loading: () => <p className="p-10 text-olive">Opening the workspace</p>,
+  // The same screen the server sent, so nothing jumps while the script finishes loading.
+  loading: () => <WorkspaceOpening />,
 });
 
 export function WorkspaceLoader() {

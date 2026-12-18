@@ -37,7 +37,7 @@ const REASONS = new Set(["time limit", "nothing to look up", "max_tokens", "stop
 export const logged = (cause: unknown) =>
   cause instanceof Error ? cause.name : typeof cause === "number" || (typeof cause === "string" && REASONS.has(cause)) ? cause : typeof cause;
 
-const refuse = (status: number, error: string, more = {}) => Response.json({ error, ...more }, { status });
+const refuse = (status: number, error: string, more = {}, headers: HeadersInit = {}) => Response.json({ error, ...more }, { status, headers });
 
 /**
  * Answers with one JSON object per line: { found } for each part as it is ready, then { result } or { error }.
@@ -56,7 +56,8 @@ export async function serve<T>(req: Request, name: string, most: number, parse: 
   // Nothing here can do this job, so the browser does it. Such a visit must not use up the hourly limit.
   if (!ready()) return refuse(503, "own");
   const minutes = wait(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local");
-  if (minutes) return refuse(429, "limit", { minutes });
+  // Retry-After is the standard way to say it, for any program that calls the route instead of our page.
+  if (minutes) return refuse(429, "limit", { minutes }, { "Retry-After": String(minutes * 60) });
 
   const stop = new AbortController();
   req.signal.addEventListener("abort", () => stop.abort());
