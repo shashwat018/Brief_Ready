@@ -50,9 +50,10 @@ that share a topic is not the cause, measured: capping it changes nothing. What 
 `MAX_JOIN`, the two numbers that decide how willingly the reader starts a new thought, and they must
 be moved against messages of this kind rather than the ones we have. The reason we never saw it is
 worth recording: all 39 messages in `training/check.json`
-produce two or more lines, so the check set does not contain the user we say we built for. Cost: a
-day, and it should be measured on new run-on messages added to the check set, not on the ones there
-now.
+produce two or more lines, so the check set does not contain the user we say we built for. Cost: two to three
+days, because it is two jobs and not one. Splitting on commas in `linesOf` is the smaller half. Moving
+`COST` and `MAX_JOIN`, so the reader starts a new thought inside one long line, is the larger half, and
+it must be measured on new run-on messages added to the check set, not on the ones there now.
 
 **4. Rate limits that survive a restart.** Limits are counted in memory, so each server instance
 counts separately and a deploy resets them. Moving the counter to a shared store is the first time

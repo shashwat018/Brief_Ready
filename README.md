@@ -56,13 +56,13 @@ npm run check     # how many parts of whole messages the reader files right
 
 CI runs all of them except `npm run check` on every pull request, and `npm audit`.
 
-| What | Result on 12 December 2026 |
+| What | Result on 18 December 2026 |
 |---|---|
 | Tampered quotes rejected | 20 of 20 (`src/lib/evidence.test.ts`) |
 | Client replies matched to the right question, or to none | 15 of 15 (`src/lib/replies.test.ts`) |
 | Parts of unseen messages filed under the right topic | 136 of 187, 73% |
 | The same, where the reader was sure | 101 of 118, 86% |
-| Automatic accessibility check (axe, WCAG 2.1 A and AA) | No violations on 9 screens, at 1280 px and 360 px |
+| Automatic accessibility check (axe, WCAG 2.1 A and AA) | No violations in 11 screens and states, 14 checks, at 1280 px and 360 px |
 
 The first two sets were written with AI help, together with the code they test. They show that the rules hold, not how the product does with real clients. An automatic accessibility check finds only part of all problems.
 
@@ -129,7 +129,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
   still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
   not. The same bug in the wording our own users are most likely to write.
 - The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
-- It has not been tested with freelancers yet. The sheet is ready: [docs/user-test.md](docs/user-test.md).
+- No freelancer has used it yet. Three people outside the team used the live site on 18 December 2026: students, not freelancers, unobserved, self reported and untimed. Three faults came out of it, one fixed and two recorded in this list. See [docs/user-test.md](docs/user-test.md).
 - Typos are forgiven only in longer words, and in quotes of two words or more.
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
