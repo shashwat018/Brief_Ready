@@ -110,9 +110,15 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 ## Known limits
 
 - The reader files about 3 of 10 parts under the wrong topic. The freelancer can move them.
+- The kind of project is wrong on 4 of the 16 messages the reader has not seen. It decides the whole
+  checklist, so it is the costliest mistake the reader makes. "Type of project" on the brief changes
+  it at any time, and where our reader and the AI disagree the page asks rather than picking.
+- A festival named in an English greeting is no longer read as a deadline, but the Hinglish forms
+  still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
+  not. The same bug in the wording our own users are most likely to write.
 - The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
 - It has not been tested with freelancers yet. The sheet is ready: [docs/user-test.md](docs/user-test.md).
-- Typos are forgiven only in longer words, and in quotes of three words or more.
+- Typos are forgiven only in longer words, and in quotes of two words or more.
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
 

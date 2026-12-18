@@ -93,14 +93,20 @@ test("the AI routes refuse nonsense and other sites", async ({ request }) => {
   }
 });
 
-test("the security headers are sent", async ({ request }) => {
-  const h = (await request.get("/")).headers();
-  const csp = h["content-security-policy"];
-  // Scripts, data and fonts only from this site; never inside another site's page.
-  for (const rule of ["default-src 'self'", "connect-src 'self'", "font-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) expect(csp).toContain(rule);
-  expect(csp).not.toContain("unsafe-eval");
-  expect(h["x-content-type-options"]).toBe("nosniff");
-  expect(h["x-powered-by"]).toBeUndefined();
+test("the security headers are sent on every page", async ({ request }) => {
+  // The answer page matters most: a client fills it in, so no other site may show it inside its own page.
+  for (const path of ["/", "/workspace", "/answer"]) {
+    const h = (await request.get(path)).headers();
+    const csp = h["content-security-policy"];
+    // Scripts, data and fonts only from this site; never inside another site's page.
+    for (const rule of ["default-src 'self'", "connect-src 'self'", "font-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'"]) expect(csp, path).toContain(rule);
+    expect(csp, path).not.toContain("unsafe-eval");
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    // Another site the visitor goes on to learns only our address, never which page they were on.
+    expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(h["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=()");
+    expect(h["x-powered-by"], path).toBeUndefined();
+  }
 });
 
 test("leaving and coming back, a new request is one click away", async ({ page }) => {
