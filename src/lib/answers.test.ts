@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { choicesOf, NOT_SURE, sheetKey, sheetOf, toMatches } from "./answers.ts";
-import { packAnswers, packSheet, unpackAnswers, unpackSheet } from "./code.ts";
+import { LONGEST, packAnswers, packSheet, unpackAnswers, unpackSheet } from "./code.ts";
 import { applyReply, createDraft, outgoing } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
 
@@ -59,4 +59,15 @@ test("words written next to a ticked choice are kept with it, and a vague word k
     [6, "We will send it", "We will send it. maybe only some of it", false],
   ]);
   assert.match(matches[1].reason!, /still leaves this open/);
+});
+
+// Found while testing the live site: the client's box took any length, but the link holds 1,000 characters an answer,
+// so a long answer made a link the freelancer's side called damaged, and the answers were lost.
+test("a 1,000 character answer and a 1,000 character question survive the trip through the links", async () => {
+  const words = "We sell cakes, breads and cookies in Pune. ".repeat(30).slice(0, LONGEST);
+  assert.equal(words.length, 1000);
+  const back = await unpackAnswers(await packAnswers({ key: sheetKey(sent), answers: [{ n: 1, text: words }] }));
+  assert.equal(back?.answers[0].text, words);
+  const asked = await unpackSheet(await packSheet({ key: "k", questions: [{ text: "q".repeat(LONGEST) }] }));
+  assert.equal(asked?.questions[0].text.length, LONGEST);
 });
