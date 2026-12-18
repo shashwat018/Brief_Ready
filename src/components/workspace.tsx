@@ -65,7 +65,7 @@ type Tab = (typeof TABS)[number];
 export type Update = (next: Draft, message?: string) => void;
 export type Notify = (message: string) => void;
 /** The AI that writes the report. Off when the site has no large model. */
-export interface Writer { on: boolean; busy: boolean; found: string[]; failed: string; written: boolean; /** What a free model did for this report */ free: string; run: () => void }
+export interface Writer { on: boolean; busy: boolean; found: string[]; failed: string; /** False when asking again would fail the same way, so no Try again is offered */ retry: boolean; written: boolean; /** What a free model did for this report */ free: string; run: () => void }
 
 const NOTES: Record<Draft["engine"], string> = {
   own: "BriefReady's own model sorted this message in your browser. It can file things in the wrong place: correct it with Move to, and it learns for the next message.",
@@ -97,7 +97,7 @@ export function Workspace({ sample }: { sample: string | null }) {
   const [toast, setToast] = useState<{ message: string; undo?: Draft; lessons?: Lessons } | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const writing = useRef<AbortController>(null);
-  const [job, setJob] = useState<{ key: string; found: string[]; failed: string } | null>(null);
+  const [job, setJob] = useState<{ key: string; found: string[]; failed: string; retry: boolean } | null>(null);
   const stopReport = () => { writing.current?.abort(); setJob(null); };
   useEffect(() => () => writing.current?.abort(), []);
   // The AI's second reading (I2). The brief is already on the page and never waits for it.
@@ -174,15 +174,15 @@ export function Workspace({ sample }: { sample: string | null }) {
     stopReport();
     if (!ON_SERVER || freshReport(d)?.letter || freshReport(d)?.proof) return;
     const now = (writing.current = new AbortController()), key = factsKey(d);
-    setJob({ key, found: [], failed: "" });
-    const tell = (change: (was: { key: string; found: string[]; failed: string }) => Partial<{ found: string[]; failed: string }>) => { if (!now.signal.aborted) setJob((was) => was && { ...was, ...change(was) }); };
+    setJob({ key, found: [], failed: "", retry: true });
+    const tell = (change: (was: { key: string; found: string[]; failed: string; retry: boolean }) => Partial<{ found: string[]; failed: string; retry: boolean }>) => { if (!now.signal.aborted) setJob((was) => was && { ...was, ...change(was) }); };
     try {
       const done = await finish(d, style, terms, offers, { signal: now.signal, onFound: (part) => tell((was) => ({ found: [...was.found, part] })) });
       if (now.signal.aborted) return;
       setDraft((cur) => (cur && factsKey(cur) === key ? { ...cur, report: done } : cur));
       setJob(null);
     } catch (e) {
-      tell(() => ({ failed: (e as Error).message }));
+      tell(() => ({ failed: (e as Error).message, retry: (e as { retry?: boolean }).retry !== false }));
     }
   };
   /** Pages are saved as they are filled in. What was ticked on the first one teaches the reader once, at the end. */
@@ -298,7 +298,7 @@ export function Workspace({ sample }: { sample: string | null }) {
   const guide = draft ? guideOf(draft) : undefined;
   const tabList = TABS.filter((t) => t !== "Plan" || guide);
   const current = draft && job?.key === factsKey(draft) ? job : null;
-  const writer: Writer = { on: ON_SERVER, busy: !!current && !current.failed, found: current?.found ?? [], failed: current?.failed ?? "", written: !!draft && !!freshReport(draft), free: draft ? freeWork(draft) : "", run: () => report(draft!) };
+  const writer: Writer = { on: ON_SERVER, busy: !!current && !current.failed, found: current?.found ?? [], failed: current?.failed ?? "", retry: current?.retry ?? true, written: !!draft && !!freshReport(draft), free: draft ? freeWork(draft) : "", run: () => report(draft!) };
 
   return (
     <div className="flex min-h-svh flex-col print:block print:min-h-0">

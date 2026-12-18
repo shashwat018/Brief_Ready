@@ -108,15 +108,16 @@ interface ResultProps {
 }
 
 /** The built-in report is there at once. This says when the AI is writing a better one, and what happened if it could not. */
-export function Writing({ writer: { on, busy, found, failed, written, free, run } }: { writer: Writer }) {
+export function Writing({ writer: { on, busy, found, failed, retry, written, free, run } }: { writer: Writer }) {
   if (!on) return null;
   return (
     <div data-screen role="status" className={busy ? "mt-6 border-l-2 border-fern bg-haze/60 px-4 py-3" : "mt-6 text-sm text-olive"}>
       {busy ? (
         <><p className="font-medium">The AI is writing your report{found.length > 0 && `: ${found.at(-1)!.toLowerCase()}`}</p><div aria-hidden className="reading mt-2 max-w-md" /><p className="mt-2 text-sm text-olive">You can already use the version below. It is replaced when the new one is ready.</p></>
       ) : free ? <p>{free}</p> : written ? <p>The AI wrote this report from the client’s answers. Quotes and figures were checked. Read it once before you use it.</p> : (
-        <p>{failed ? `${failed} BriefReady wrote this report by itself.` : "BriefReady wrote this report by itself. The AI can write one for these exact answers."}{" "}
-          <button type="button" className="min-h-6 font-medium text-forest underline underline-offset-4" onClick={run}>{failed ? "Try again" : "Write it with AI"}</button>
+        <p>{failed ? `${failed} BriefReady wrote this report by itself.` : "BriefReady wrote this report by itself. The AI can write one for these exact answers."}
+          {/* Asking again cannot change some answers, such as a message with no sentences to quote. Offering it would waste the reader's click and suggest the report is unfinished, which it is not. */}
+          {retry && <> <button type="button" className="min-h-6 font-medium text-forest underline underline-offset-4" onClick={run}>{failed ? "Try again" : "Write it with AI"}</button></>}
         </p>
       )}
     </div>

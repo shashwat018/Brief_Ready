@@ -26,8 +26,18 @@ const WHY: Record<string, string> = {
   noquote: "The message had no sentences the AI could quote.",
   long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
+/** Asking again cannot change these, so the page offers no Try again. */
+const FINAL = new Set(["noquote"]);
+
+/** True when asking the AI again could give a different answer. */
+export const canRetry = (code: string) => !FINAL.has(code);
+
 /** Carries a sentence that can be shown to the user. Without one, the own reader is the one that was chosen. */
-class Unread extends Error {}
+class Unread extends Error {
+  /** False when the same request would fail the same way, so no Try again is offered. */
+  retry: boolean;
+  constructor(message: string, retry = true) { super(message); this.retry = retry; }
+}
 
 async function ask<T>(path: "analyse" | "report", body: object, { onFound, signal }: Options): Promise<T> {
   const limit = AbortSignal.timeout(290_000);
@@ -37,11 +47,11 @@ async function ask<T>(path: "analyse" | "report", body: object, { onFound, signa
   });
   if (!res.ok || !res.body) {
     const { error, minutes } = await res.json();
-    throw new Unread(error === "limit" ? `The AI has reached its limit. Try again in ${minutes > 90 ? `${Math.ceil(minutes / 60)} hours` : `${minutes} min`}.` : WHY[error]);
+    throw new Unread(error === "limit" ? `The AI has reached its limit. Try again in ${minutes > 90 ? `${Math.ceil(minutes / 60)} hours` : `${minutes} min`}.` : WHY[error], canRetry(error));
   }
   let done: T | undefined;
   await eachLine(res.body, ({ found, result, error }) => {
-    if (error) throw new Unread(WHY[error] ?? "");
+    if (error) throw new Unread(WHY[error] ?? "", canRetry(error));
     if (found) onFound?.(found);
     done = result;
   });

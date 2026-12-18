@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { analyse } from "./analyse.ts";
+import { analyse, canRetry } from "./analyse.ts";
 import { writeReport } from "./model.ts";
 import { reportInput } from "./report.ts";
 
@@ -50,4 +50,11 @@ test("a message with no full stops leaves nothing to quote, and no model is aske
   } finally {
     globalThis.fetch = real; process.env = env;
   }
+});
+
+// The page offers Try again beside a failure. For a message with no sentences to quote, asking again
+// would fail the same way, so the button is not shown: canRetry is what the workspace reads to decide.
+test("asking again is offered for a passing trouble, not for a message that cannot be read", () => {
+  for (const code of ["busy", "failed", "off", "credit", "long", "limit"]) assert.equal(canRetry(code), true, code);
+  assert.equal(canRetry("noquote"), false);
 });
