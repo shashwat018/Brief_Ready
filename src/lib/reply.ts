@@ -142,6 +142,7 @@ const T = {
     open: (l: string, sent: boolean) => `A few points are still open: ${l}. ${sent ? "I have sent you short questions about them." : "I will send you short questions about them."}`,
     start: "Once I have your answers, I can start with the first stage.", reply: (code: string) => `If this works for you, reply “Package ${code}”.`, pick: "Reply with the one that fits, for example “Package A”.", go: "If this is right, let me know and I will start with the first stage.",
     noted: "I have also noted the other details in your message.", words: "In your words", and: "and", more: "a few smaller details",
+    unknown: "Hi! Thank you for your message. Could you tell me what you would like me to make, and by when? Then I will send you a plan and a price.",
   },
   hi: {
     hi: "Hi! Message ke liye thanks. Humne jo samjha aur kaam kaise hoga, woh neeche likha hai.", short: "Hi! Message ke liye thanks. Kaam kaise hoga, woh neeche likha hai.",
@@ -156,6 +157,7 @@ const T = {
     open: (l: string, sent: boolean) => `Kuch points abhi open hain: ${l}. ${sent ? "Inke sawaal humne aapko bhej diye hain." : "Inke chhote sawaal hum aapko bhej denge."}`,
     start: "Answers milte hi pehla stage start kar denge.", reply: (code: string) => `Theek lage toh “Package ${code}” reply kar dein.`, pick: "Jo sahi lage woh reply karein, jaise “Package A”.", go: "Sab sahi hai toh bata dein, hum pehla stage start kar denge.",
     noted: "Message ki baaki details bhi note kar li hain.", words: "Aapke words mein", and: "aur", more: "kuch chhoti details",
+    unknown: "Hi! Message ke liye thanks. Aap kya banwana chahte hain aur kab tak, yeh bata dein? Phir hum plan aur price bhej denge.",
   },
 };
 
@@ -284,6 +286,11 @@ export function replyText(d: Draft, style: Style, terms: string, packages: Packa
   const clear = (slot: string) => settled.some((p) => p.slot === slot) && d.points.every((p) => p.slot !== slot || p.status !== "unclear" || settled.some((s) => s.id === p.id));
   const open = d.questions.filter((q) => q.on && q.slot && !clear(q.slot)).map((q) => low(slotInfo(d, q.slot!)!.label));
   const left = open.length > 5 ? [...open.slice(0, 4), t.more] : open;
+  // Nothing understood and nothing named to make, not even unclearly: a plan, a price and a list of what to send would be
+  // for a job nobody asked for. Found on the live site, where a greeting made into a brief anyway got "Here is how I would do it".
+  if (!understood && !d.points.some((p) => p.slot === "deliverable" && p.status !== "missing")) {
+    return style === "email" ? `Subject: Your message\n\nHello,\n\n${t.unknown.replace(/^Hi! /, "")}\n\nBest regards` : t.unknown;
+  }
 
   const built = featuresIn(known, d.type).map((f) => f.say[lang]);
   const steps = how.steps.map((s, i) => (i === how.at ? [s, ...built].join(" ") : s));

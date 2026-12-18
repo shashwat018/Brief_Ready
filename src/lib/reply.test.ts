@@ -136,3 +136,20 @@ test("a greeting without a comma is not said back", async () => {
   assert.match(r, /You need a logo for your bakery\./);
   assert.doesNotMatch(r, /hey/i);
 });
+
+// Found on the live site: a greeting made into a brief anyway got a plan, a list of what to send and a price promise.
+test("with nothing understood and nothing named to make, the reply only asks what they want", async () => {
+  for (const text of ["Happy Diwali", "appy iwali", "Thank you so much ji", "asdfgh"]) {
+    const d = await analyse(text);
+    for (const style of ["whatsapp", "plain", "hinglish", "email"] as Style[]) {
+      const r = replyText(d, style, TERMS, PACKS);
+      assert.match(r, /what you would like me to make|kya banwana chahte hain/, `${text} ${style}`);
+      assert.doesNotMatch(r, /How I will make it|Kaam kaise hoga|^\*?Price\*?$|Package|₹|To start, I need|Start karne|Photography/m, `${text} ${style}`);
+    }
+  }
+  // Every real request in the check set and every example still gets the whole reply, even one where everything is Unclear.
+  const { readFileSync } = await import("node:fs");
+  const { SAMPLES } = await import("./samples.ts");
+  const real = [...JSON.parse(readFileSync("training/check.json", "utf8")).map((m: { text: string }) => m.text), ...SAMPLES.map((s) => s.text)];
+  for (const text of real) assert.match(replyText(await analyse(text), "plain", "", []), /How I will make it/, text);
+});

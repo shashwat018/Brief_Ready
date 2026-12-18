@@ -90,6 +90,52 @@ test("a message with no work in it, made into a brief anyway, claims no kind of 
   }
 });
 
+test("a greeting made into a brief anyway gets a reply that asks what they want, not a plan", async ({ page }) => {
+  await page.route("**/api/analyse", () => {});
+  await page.route("**/api/report", () => {});
+  await review(page, "Happy Diwali");
+  await page.getByRole("button", { name: "It is a request, make the brief" }).click();
+  const finish = page.getByRole("button", { name: "Finish", exact: true });
+  for (let i = 0; i < 14 && !(await finish.isVisible()); i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await finish.click();
+  const reply = page.getByRole("textbox", { name: "Your reply to the client" });
+  await expect(reply).toHaveValue(/what you would like me to make/);
+  await expect(reply).not.toHaveValue(/How I will make it|To start, I need/);
+});
+
+// Found on a slow connection: /workspace was blank for 8 to 15 seconds, because the only loading text was inside the script.
+test("the workspace says it is opening before any script runs, and holds still with reduced motion", async ({ browser }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion });
+    const page = await context.newPage();
+    await page.goto("/workspace");
+    await expect(page.getByRole("heading", { name: "Opening the workspace" })).toBeVisible();
+    await expect(page.getByText("Loading the reader. It runs in your browser.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "BriefReady home" })).toBeVisible();
+    const lines = page.locator(".opening > span");
+    if (reducedMotion === "reduce") {
+      // No movement: the first line stays and the others never show.
+      expect(await lines.evaluateAll((s) => s.map((e) => getComputedStyle(e).animationName))).toEqual(["none", "none", "none"]);
+      await page.waitForTimeout(6500);
+      await expect(lines.nth(0)).toHaveCSS("opacity", "1");
+      await expect(lines.nth(2)).toHaveCSS("opacity", "0");
+    } else {
+      // The lines change with CSS alone, and the last one stays.
+      await expect(lines.nth(2)).toHaveCSS("opacity", "1", { timeout: 8000 });
+      await expect(lines.nth(0)).toHaveCSS("opacity", "0");
+    }
+    await context.close();
+  }
+  // axe needs a script of its own, so for the accessibility check only the site's scripts are held back: the same screen.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await page.goto("/workspace");
+  await expect(page.getByRole("heading", { name: "Opening the workspace" })).toBeVisible();
+  await check(page, "opening the workspace");
+  await context.close();
+});
+
 // Found while testing the live site: a long answer made a link the freelancer's side called damaged, and the answers were lost.
 test("a client who writes more than the link holds is stopped at 1,000 characters, and their link still opens", async ({ page }) => {
   const errors = watch(page);
