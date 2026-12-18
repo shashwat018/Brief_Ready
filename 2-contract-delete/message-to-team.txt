@@ -1,0 +1,22 @@
+To: shashwatskg@gmail.com, mr.ace03072007@gmail.com, studiousbrains@gmail.com, siddhantsancheti200207@gmail.com
+Subject: contract.ts: yes, delete it
+
+Hi all,
+
+Yes, delete both src/lib/contract.ts and tests/contract.test.ts.
+
+Nothing imports src/lib/contract.ts except tests/contract.test.ts, and it contradicts the app:
+- MAX_INPUT_CHARS is 6000, but the app uses MAX_INPUT = 15,000 in checklists.ts.
+- It has 6 PROJECT_TYPES, but TYPES in checklists.ts has 8.
+- Its "rulesOnly" mode is used nowhere.
+
+It is also dated 10 Dec, before the Round 3 window opened, so by AGENTS.md it should not be in the repo anyway.
+
+For whoever makes the deletion:
+- Line 33 of ARCHITECTURE.md mentions the draft, so reword or remove it in the same PR.
+- The unit test count drops from 159 to 154.
+- The AI_NOTES row about it stays as history.
+
+Gagan
+
+

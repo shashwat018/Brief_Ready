@@ -1,0 +1,47 @@
+To: shashwatskg@gmail.com, siddhantsancheti200207@gmail.com
+Subject: I2 write-up for the submission document
+
+Hi Shashwat, Siddhant,
+
+Here is the I2 section for the submission document. Everything in it comes from main (docs/ai-pipeline.md, src/lib/second.ts, the tests, AI_NOTES.md) and from a live check I ran today.
+
+ROUND 3, IMPROVEMENT I2: A SECOND READER THAT CAN ONLY RAISE DOUBT
+
+Who built it. Suhan wrote the plan in docs/ai-pipeline.md. Gagandeepsingh built it with Claude Code on 17 December, inside the Round 3 window, as recorded in AI_NOTES.md.
+
+What it does. BriefReady's own model reads every message in the browser and makes the brief straight away. I2 sends the same masked message to an AI on our server: GPT-OSS 120B on Groq, with GPT-OSS 20B as backup. Emails, phone numbers and links are hidden in the browser and again on the server. The AI returns its own reading in a strict format: the kind of project, points with the client's quotes, and whether the message is a request at all.
+
+compare in src/lib/second.ts puts that reading through the same Evidence Lock as our own reader, so an AI quote that is not in the client's message counts for nothing. Then:
+- Where the AI reads a Confirmed point as open, or gives the same decision a different figure (25k in one place, 40,000 in another), that point becomes Unclear, with a question to the client.
+- A detail only the AI found comes in as Unclear, at most 5 of them.
+- If the AI says the message is not a request (a greeting, an advert, random letters), the freelancer sees "This is not a request" and decides.
+- If the AI picks a different kind of project, both are shown and the freelancer picks one. Our reader's choice stays until then.
+
+Why. One reader cannot notice its own mistakes. A disagreement between two readers is something nobody can settle from the message, which is exactly what Unclear and a question to the client are for. The kind of project decides every question on the checklist, so a second opinion there is cheap insurance.
+
+What it cannot do. The AI never makes anything Confirmed. It can only turn Confirmed into Unclear, or add Unclear points. Questions to the client are always BriefReady's own wording, never the AI's. It never touches points the freelancer changed or ticked, or the client's replies. It can add the doubt "this is not a request" but cannot remove our reader's doubt. It is never needed: the brief appears before the AI is asked, and the browser drops the AI's answer after 9 seconds. If the AI is off, busy, at its limit, wrong or slow, the result is the same brief our own reader made.
+
+What has really been measured.
+
+Unit tests on main, with the AI replaced by fixed answers:
+- Our reader alone flags 20 of 20 messages that are not requests. We wrote these 20 ourselves, and the rule was tuned on them (the first version flagged 18), so they are not unseen data.
+- 0 real requests wrongly flagged: none of the 39 messages in training/check.json, none of the built-in examples, and none of 5 very short requests.
+- On all 39 messages in training/check.json, a deliberately contrary fake AI added no Confirmed point, and every disagreement came out Unclear with a question.
+- 32 non-request messages and greetings all start as "Something else" rather than a guessed project type.
+
+On the live site on 18 December, 3 runs of one website request:
+- The AI's reading arrived in 1.9 to 2.5 s.
+- The note "The AI read the message too" appeared 2.4 to 2.9 s after Review, inside the 9-second limit.
+- The same message gave one disagreement in one run and full agreement in the other two.
+These are 3 runs of 1 message, not a benchmark.
+
+Not measured yet:
+- The held-out score with both readers. The target is above 73% with no rise in wrong Confirmed points.
+- Project type right on all 16 held-out messages. The plan gives 12 of 16 for our reader alone.
+- How well the AI itself spots non-requests.
+- Latency over many messages and at busy times.
+The 9-second wait is a design limit, not a measurement.
+
+One note: the reader timing numbers in docs/ai-pipeline.md (7 / 24 / 37 ms) were measured on 13 December, before the window opened, so I have left them out. Measure them again before quoting them.
+
+Gagan

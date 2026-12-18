@@ -1,0 +1,34 @@
+PR #37: "Three sentences for three different things in the report" (Suhan)
+=========================================================================
+STATUS: already merged into main on 18 Dec, 11:29 UTC, after Shashwat approved it at 11:07 UTC.
+Merge commit d765547. There is nothing left to approve.
+
+VERDICT: correct. It makes the evidence rule stricter, not looser.
+
+WHAT IT DOES
+- An AI answer that checkShort throws away completely (every sentence and pick failed the
+  check against the client's words) now says "The AI's answer could not be matched to the
+  client's words." It used to give the generic failure message. Try again stays, because a second
+  answer can be worded differently.
+- Try again is hidden only where asking again would fail the same way: "noquote" (no sentences
+  to quote) and "long" (over 15,000 characters). canRetry() in src/lib/analyse.ts decides this.
+- docs/ai-pipeline.md explains it, including the 18 December live-site cause.
+
+CHECKS RUN ON MAIN WITH THE PR MERGED (full logs in ../logs)
+- Unit tests: 159 passed out of 159 (18 files)
+- Typecheck: clean
+- Lint: clean
+- Build: passes
+- Browser tests: 43 passed, 1 skipped
+
+ONE GAP (not a blocker)
+AGENTS.md says a change to a screen needs a browser test. steps.tsx now hides Try again for
+"noquote" and "long", but no browser test checks that the button is hidden. A follow-up e2e test
+could paste a long run-on message with no full stops and assert no "Try again" button.
+
+COMMENT TEXT (only if you ever decide to post it; you chose not to, because judges can see it)
+Reviewed after merge. On main: 159/159 unit tests, typecheck, lint and build clean, and 43 browser
+tests pass. The change is right: an answer our own check discarded now says so instead of
+claiming the AI failed, and Try again is hidden only for noquote and long, where a retry would
+fail the same way. One follow-up, since AGENTS.md asks for a browser test on screen changes: an
+e2e case that a no-sentence message shows no Try again button. Not a blocker.

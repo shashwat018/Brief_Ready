@@ -1,0 +1,26 @@
+LIVE CHECK: https://brief-ready-ochre.vercel.app/workspace, 18 December 2026
+===========================================================================
+Method: a headless Chromium browser, used like a normal visitor. It pasted the request below,
+pressed "Review this request", timed the /api/analyse call and waited for the note.
+Nothing on the app was changed. Each run cost 1 AI call out of the limit of 120 per hour.
+
+The request (written today, not a built-in example, because examples never ask the AI):
+  Hi, I run a small yoga studio in Indore called Prana Studio. I need a website where people
+  can see class timings and book a trial class. Budget is around 20,000. We also want a page
+  for teacher profiles and photos. Can it be ready by the end of January? My partner says we
+  can go up to 35,000 if online payment is included.
+
+Run | /api/analyse | Note appeared after Review | What the note said
+ 1  | 200, 2.17 s  | 2.40 s                     | "The AI read the message too. 1 point where it reads it differently is now Unclear, with a question."
+ 2  | 200, 1.93 s  | 2.41 s                     | "The AI read the message too, and it agrees with our reader."
+ 3  | 200, 2.52 s  | 2.92 s                     | "The AI read the message too, and it agrees with our reader."
+
+Verdict: I2 works on the live site. Every answer arrived well inside the 9-second limit.
+
+Worth saying honestly: the same message gave one disagreement in run 1 and agreement in runs 2
+and 3, even though the AI runs at temperature 0. Because the AI can only add doubt, the worst a
+varying answer can do is add one extra question for the client.
+
+These are 3 runs of 1 message, not a benchmark.
+screenshot-after-review.png shows run 3: the brief with the note at the bottom.
+To repeat the check: node live-check-script.cjs (needs Node and Playwright).

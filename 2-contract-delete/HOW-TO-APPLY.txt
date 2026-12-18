@@ -1,0 +1,25 @@
+ANSWER FOR THE TEAM: YES, DELETE src/lib/contract.ts AND tests/contract.test.ts
+==============================================================================
+One line: Yes, delete both. Nothing imports contract.ts except its own test, and it contradicts
+the app: MAX_INPUT_CHARS is 6000 against MAX_INPUT 15,000, there are 6 PROJECT_TYPES against
+8 TYPES, and a "rulesOnly" mode is used nowhere. It is also dated 10 Dec, before the Round 3 window.
+
+WHAT WAS CHECKED
+- No file imports src/lib/contract.ts except tests/contract.test.ts (searched src/ and tests/).
+- MAX_INPUT_CHARS, PROJECT_TYPES and "rulesOnly" appear nowhere else in the code.
+- The only mention elsewhere is line 33 of ARCHITECTURE.md ("The team still has to decide whether
+  to remove the draft"). The patch removes that line too.
+- It was added in commit c20ff2b on 10 Dec 2026, before the window opened at 23:59 on 16 Dec.
+
+THE PATCH: delete-contract.patch
+Tested on a throwaway copy of main, not on the repo. After applying it: 154 of 154 unit tests
+pass (down from 159, because the 5 contract tests are gone), with typecheck and lint clean.
+
+TO APPLY IT (whoever opens the deletion pull request, on their own branch)
+  cd Brief_Ready
+  git checkout -b <name>/remove-contract
+  patch -p1 < delete-contract.patch
+  npm test && npm run typecheck && npm run lint
+  git add -A && git commit -m "Remove the unused build-plan type draft"
+The commit body should say why: nothing imports it, it contradicts checklists.ts, and it predates
+the Round 3 window. Keep the AI_NOTES.md row about it as history.

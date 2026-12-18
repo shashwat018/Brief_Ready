@@ -1,0 +1,19 @@
+
+> briefready@0.1.0 test
+> vitest run
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/user/Brief_Ready
+
+
+ Test Files  18 passed (18)
+      Tests  159 passed (159)
+   Start at  11:30:21
+   Duration  3.71s (tests 74%, import 13%, transform 12%, worker 1%)
+
+    Isolate  18 workers spawned · ~79ms startup each (spawn + environment, per file)
+             at least ~396ms faster with isolate: false — reuses workers across files instead of one per file
+
