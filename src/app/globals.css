@@ -183,6 +183,16 @@ html:has(dialog[open]) { overflow: hidden; }
 .wipe[data-phase="reveal"] > div > i { transform-origin: right; animation-name: stroke-out; animation-delay: calc(var(--d) + 0.13s); }
 .wipe[data-phase="reveal"] > div > i + i { animation-delay: var(--d); }
 
+/* Opening the workspace: three lines in one place, changing with CSS alone. The last one stays.
+   With reduced motion the animations are off, so the first line stays and the others never show. */
+@keyframes line-in { to { opacity: 1; } }
+@keyframes line-out { to { opacity: 0; } }
+.opening { display: grid; }
+.opening > span { grid-area: 1 / 1; }
+.opening > span:nth-child(1) { animation: line-out 0.4s ease 2.5s forwards; }
+.opening > span:nth-child(2) { opacity: 0; animation: line-in 0.4s ease 2.9s forwards, line-out 0.4s ease 5.5s forwards; }
+.opening > span:nth-child(3) { opacity: 0; animation: line-in 0.4s ease 5.9s forwards; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
