@@ -97,6 +97,27 @@ test("a festival greeting is not a deadline, and a festival named as the day sti
   }
 });
 
+// Found in a user test: a requirement the reader filed as an aside never reached the brief, and was not offered as left over either.
+test("an aside that asks for something is offered as text left over, and a pleasantry is not", async () => {
+  const ASK = "It would also help if you are able to identify the common areas they are found in";
+  const text = `Hi! I hope this email finds you well. I need a small web tool for my pest control business that lists the bugs people report. It should show each report on a map. ${ASK}. Thanks so much and have a lovely day!`;
+  const d = await analyse(text);
+  const left = unused(d).map((s) => d.text.slice(s.start, s.end));
+  assert.ok(left.some((l) => l.includes("identify the common areas")), JSON.stringify(left));
+  assert.ok(!left.some((l) => /hope this email|lovely day/i.test(l)), JSON.stringify(left));
+  // Across the check set and the examples, only asides phrased as an ask come back: 4 of them, each a real ask.
+  const { readFileSync } = await import("node:fs");
+  const { SAMPLES } = await import("./samples.ts");
+  const real = [...JSON.parse(readFileSync("training/check.json", "utf8")).map((m: { text: string }) => m.text), ...SAMPLES.map((x) => x.text)];
+  const asked: string[] = [];
+  for (const t of real) {
+    const r = await analyse(t);
+    for (const s of r.asides ?? []) if (unused(r).some((u) => u.start < s.end && u.end > s.start)) asked.push(t.slice(s.start, s.end));
+  }
+  assert.equal(asked.length, 4, JSON.stringify(asked));
+  assert.ok(asked.every((a) => /\b(?:you|I'd|I would)\b/.test(a)), JSON.stringify(asked));
+});
+
 test("a brief survives the trip through a code", async () => {
   const d = await analyse(MESSAGE);
   const code = await packDraft(d, false);
@@ -171,4 +192,28 @@ test("a page named after \"with\" joins the list of pages that follows it", asyn
   assert.deepEqual(of(d, "pages")[0]?.items, ["Menu", "Gallery", "Contact page"]);
   // Without a list of pages after it, the sentence stays as it was.
   assert.match(of(await analyse("We need a website with online booking, and a logo too."), "deliverable")[0]?.quotes[0] ?? "", /with online booking/);
+});
+
+// The freelancer's own decision is not the reader's guess. An aside worded as an ask is offered as text left
+// over, which is the point of this change; but once the freelancer puts that part aside themselves, offering it
+// again would undo their decision on every render, with no way to make it stop.
+test("a part the freelancer puts aside stays aside, even when it is worded as an ask", async () => {
+  const { unused, ignorePart } = await import("./review.ts");
+  const d = await analyse("I need a website for my bakery with a menu page. Can you please send me an update by the end of the day. Budget is 25k.");
+  const left = unused(d).map((s) => d.text.slice(s.start, s.end).trim());
+  assert.deepEqual(left, ["Can you please send me an update by the end of the day"]);
+  assert.deepEqual(unused(ignorePart(d, unused(d)[0])), []);
+});
+
+// Asides are read in four places and the split has to reach all of them, or the freelancer's decision holds
+// in one and not the others. This covers the learning path; the AI path is a one-line guard in second.ts.
+test("the freelancer's dismissal still teaches the reader", async () => {
+  const { unused, ignorePart } = await import("./review.ts");
+  const { lessonsFrom } = await import("./learn.ts");
+  const before = await analyse("I need a website for my bakery with a menu page. Can you please send me an update by the end of the day. Budget is 25k.");
+  const after = ignorePart(before, unused(before)[0]);
+  // learn.ts reads what the freelancer newly set aside, which now lives in ignored rather than asides.
+  assert.deepEqual(lessonsFrom(before, after).filter((l) => l.topic === "aside").length, 1);
+  // And it stays out of the leftover text, which is the whole point of separating the two.
+  assert.deepEqual(unused(after), []);
 });

@@ -74,7 +74,12 @@ as leftover text is not it: 37 of the 39 check messages have asides, 87 of the 1
 or more, and almost all of those are pleasantries, so the Review tab would gain noise on nearly
 every message. Nor is reading the checklists' own cues, as the key noun check does: the dropped
 sentence contains none of them, while 24 of the 87 long asides do, on words like "email",
-"portfolio" and "video". What is left is the reader itself, which needs sentences of this kind in
+"portfolio" and "video". A third, narrower answer is in since 18 December: an aside of six words or
+more phrased as an ask ("it would help if you", "can you", "I'd like", "please add") is offered as
+text left over. 5 of the 89 long asides in the check set and the examples read like this, the user
+test's sentence and four requests for updates or availability, so the Review tab gains almost no
+noise. It was built from one real case and will miss a requirement worded any other way. What is
+left is the reader itself, which needs sentences of this kind in
 the training phrases and in the check set, so it waits on item 7. Cost: a fortnight, most of it
 labelling, and it should be measured as the share of the client's requirement sentences that reach
 the brief, which is not something the segment score can see.

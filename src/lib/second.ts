@@ -103,7 +103,7 @@ export function compare(d: Draft, ai: Extraction): Draft {
   const added: Point[] = [];
   for (const [i, t] of theirs.entries()) {
     const words = t.quotes.join(" ").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
-    if (added.length >= MOST_ADDED || words < 3 || overlaps(t.spans, taken) || overlaps(t.spans, d.asides ?? []) || !SECTIONS[sectionOf(t.slot)]) continue;
+    if (added.length >= MOST_ADDED || words < 3 || overlaps(t.spans, taken) || overlaps(t.spans, [...(d.asides ?? []), ...(d.ignored ?? [])]) || !SECTIONS[sectionOf(t.slot)]) continue;
     const slot = SLOTS[t.slot] ? t.slot : `${kind(t.slot)}:ai${i}`;
     const p: Point = { id: `ai${i}`, slot, label: SLOTS[slot]?.label ?? "Also mentioned", status: "unclear", quotes: t.quotes, spans: t.spans, source: "request", reason: "The AI reader found this, and our reader did not. Check it with the client." };
     p.question = askAbout(p, "Can you tell me exactly what you need here?");

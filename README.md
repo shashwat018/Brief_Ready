@@ -116,11 +116,12 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
   overview, features and definition of done. This is how people write on WhatsApp, which the roadmap
   calls our user, and no measurement we have can see it, because all 39 check messages are punctuated.
   Roadmap item 3.
-- A sentence the reader files as an aside leaves the product entirely: it becomes no point, and the
-  Review tab counts it as accounted for, so it is not offered as text left over either. Asides are
-  usually right, and usually pleasantries, but a user test found a real requirement among them: "It
-  would also help if you are able to identify the common areas they are found in" never reached the
-  brief. Roadmap item 6.
+- A sentence the reader files as an aside becomes no point. Asides are usually right, and usually
+  pleasantries, but a user test found a real requirement among them: "It would also help if you are
+  able to identify the common areas they are found in". An aside phrased as an ask like this one ("it
+  would help if you", "can you", "I'd like") is now offered as text left over in the Review tab, so
+  the freelancer places it. A requirement worded without such words still leaves the brief without
+  a trace. Roadmap item 6.
 - The kind of project is wrong on 4 of the 16 messages the reader has not seen. It decides the whole
   checklist, so it is the costliest mistake the reader makes. "Type of project" on the brief changes
   it at any time, and where our reader and the AI disagree the page asks rather than picking.
