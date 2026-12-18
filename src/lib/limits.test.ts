@@ -37,3 +37,18 @@ test("after 500 AI jobs in a day from everyone together, the next visitor waits 
   vi.advanceTimersByTime(22 * HOUR + 60_000);
   expect((await ask("4.4.4.4")).status).toBe(200);
 });
+
+test("requests the server refuses do not use up a visitor's hour", async () => {
+  vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
+  const refused = (headers: Record<string, string>, body: string) =>
+    serve(new Request("http://localhost/api/analyse", { method: "POST", headers: { "x-forwarded-for": "5.5.5.5", ...headers }, body }), "analyse", 100, parse, async () => "done");
+  for (let i = 0; i < 50; i++) {
+    // Sent from another site, too long, and not a request at all.
+    expect((await refused({ "sec-fetch-site": "cross-site" }, JSON.stringify({ request: "We need a logo" }))).status).toBe(403);
+    expect((await refused({}, JSON.stringify({ request: "a".repeat(2000) }))).status).toBe(413);
+    expect((await refused({}, "{not json")).status).toBe(400);
+  }
+  // All 40 of the visitor's jobs are still there.
+  for (let i = 0; i < 40; i++) expect((await ask("5.5.5.5")).status).toBe(200);
+  expect((await ask("5.5.5.5")).status).toBe(429);
+});
