@@ -21,8 +21,8 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 155 tests in 18 files |
-| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 21 tests on each, one skipped on the phone because it has no Tab key |
+| Unit tests | Vitest, in `src/lib` and `tests` | 156 tests in 18 files |
+| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 22 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
 
@@ -51,6 +51,7 @@ The browser tests run with no AI key, so they cost nothing and also show that th
 - A message read by the browser's own reader still used up one of the visitor's 120 reads an hour, although no AI was used. So a finished brief cost two reads and a visitor could finish only 60 briefs an hour. The server now says at once that the browser reads, before it counts. A test sends 80 such reads with a limit of 40 and checks that none is refused. The browser tests pass with a limit of 2 an hour.
 - A failure that was not one of our own errors went into the server log as it was. A plain string or object thrown with the client's words in it would have put those words in the log. Now only its kind is logged. The test fails without the fix.
 - When both readers found no request, the page said "Neither our reader nor the AI found nothing here", which says the opposite. It now says "found anything". The browser test fails without the fix.
+- A message with no work in it, such as a festival wish, a thank you, an emoji or random letters, kept the reader's guess at a kind of project. "Happy Diwali" came out as a video and random letters as branding, so a freelancer who said it was a request after all got a full plan for a job nobody asked for. Such a message now starts as "Something else", and the freelancer picks the kind. Found on the live site on 18 December. A unit test with 32 such messages and a browser test with three both fail without the fix.
 - The other fixes from testing, each with a test that fails without it, are listed in [AI_NOTES.md](../AI_NOTES.md): a greeting said back to the client, "We will" and "You will" read the wrong way round, a page joined to the wrong part, true summary sentences dropped, and the saved draft reopened with no word about it.
 
 ## Round 3
