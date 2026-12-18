@@ -74,6 +74,12 @@ A small model invents things, so `checkShort` keeps only what it can trace.
 - If the 120B model is busy or fails, the 20B model is asked, then Gemini if its key is set.
 - The freelancer sees one plain sentence: the AI is not connected, is busy, has reached its limit
   (with the minutes to wait), or could not finish. The built-in report stays.
+- An answer the check throws away is not a failure either, and no longer says it is. The AI can
+  answer fluently about nothing the client wrote; `checkShort` then drops every sentence and every
+  pick, `makeReport` returns null, and the page says the AI's answer could not be matched to the
+  client's words. Try again stays, because a second answer can be worded differently. This is what
+  was happening on the live site on 18 December: the server log held no failure for that hour
+  because there was none.
 - A message that holds nothing the AI may quote is not a failure and does not say it is. `linesOf`
   splits the client's words on full stops, question marks, exclamation marks, newlines and
   semicolons, so one long run-on line, which is how people write on WhatsApp, leaves nothing to
@@ -189,6 +195,14 @@ Built on the branch `gagan/i2`, one step at a time.
 Not measured yet: the claims in the table above that need the real AI (the held out score with both
 readers, and the project type on all 16 held out messages) need a run with `GROQ_API_KEY` set. The
 tests replace the AI with fixed answers.
+
+Measured on the live site on 18 December, with the real Groq service: one website request, pasted
+three times and reviewed. `/api/analyse` answered in 1.9 s, 2.2 s and 2.5 s, and the note that the AI
+read the message appeared 2.4 to 2.9 s after Review, well inside the 9 second limit. The same message
+gave one disagreement in the first run and full agreement in the other two, although both Groq
+models run at temperature 0. Because the AI can only add doubt, the worst a varying answer does is
+add one question for the client. Three runs of one message are a check that it works, not a
+measure of speed under load.
 
 ## Completed features, AI pipeline
 
