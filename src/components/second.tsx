@@ -26,12 +26,13 @@ export function Disagree({ draft, shown, onPick, className = "" }: { draft: Draf
 /** Shown in place of a brief when a reader says the message asks for no work (Round 3, I2). The freelancer decides. */
 export function NotRequest({ draft, shown, onAnyway, onNew }: { draft: Draft; shown: (s: string) => string; onAnyway: () => void; onNew: () => void }) {
   const by = draft.notRequest ?? [];
-  const who = by.includes("ours") && by.includes("ai") ? "Neither our reader nor the AI found" : by.includes("ai") ? "The AI found" : "Our reader found";
+  // "Neither ... found nothing" would say the opposite, so both readers get their own sentence.
+  const who = by.includes("ours") && by.includes("ai") ? "Neither our reader nor the AI found anything" : by.includes("ai") ? "The AI found nothing" : "Our reader found nothing";
   return (
     <main className="lit flex flex-1 items-center">
       <div className="mx-auto w-full max-w-3xl px-5 py-12">
         <h1 id="step-title" tabIndex={-1} className="title text-[2.6rem] outline-none md:text-6xl">This is not a request</h1>
-        <p className="mt-4 text-lg text-forest/85">{who} nothing here that asks for work: no thing to make, no task, no budget or date for a job. It reads like a greeting, a forward, an advert or random letters, so BriefReady has not made a brief from it.</p>
+        <p className="mt-4 text-lg text-forest/85">{who} here that asks for work: no thing to make, no task, no budget or date for a job. It reads like a greeting, a forward, an advert or random letters, so BriefReady has not made a brief from it.</p>
         <p className="said mt-6 max-h-72 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-fern pl-4 text-xl leading-normal">{shown(draft.text)}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="btn btn-sage" onClick={onNew}>Paste another message</button>
