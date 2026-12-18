@@ -21,6 +21,9 @@ const WHY: Record<string, string> = {
   credit: "The AI is not available right now.",
   busy: "The AI is busy right now.",
   failed: "The AI could not finish this.",
+  // Not a failure: nothing was asked of the AI. Read with the sentence the page adds after it,
+  // this says the message had no sentences the AI could quote, so BriefReady wrote the report itself.
+  noquote: "The message had no sentences the AI could quote.",
   long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
 /** Carries a sentence that can be shown to the user. Without one, the own reader is the one that was chosen. */

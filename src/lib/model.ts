@@ -142,8 +142,8 @@ export function reportPrompt(i: ReportInput) {
     inside("open", i.open.map((o) => `- ${o.label}${o.said ? `: ${o.said}` : ""}`).join("\n")), inside("draft_reply", i.reply)].join("\n\n");
 }
 
-/** "own" leaves the reading to BriefReady's own model. "off" means no model is connected or reachable, "credit" that its account is empty. "busy" is worth trying again. */
-type Code = "own" | "off" | "credit" | "busy" | "failed";
+/** "own" leaves the reading to BriefReady's own model. "off" means no model is connected or reachable, "credit" that its account is empty. "busy" is worth trying again. "noquote" is not a failure: the message held nothing the AI is allowed to quote, so there was nothing to ask it. */
+type Code = "own" | "off" | "credit" | "busy" | "failed" | "noquote";
 export class ReadError extends Error {
   code: Code;
   constructor(code: Code, cause?: unknown) { super(code, { cause }); this.code = code; }
@@ -233,7 +233,11 @@ const freeRun = () => (process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY ? 
 async function writeFree(input: ReportInput, signal: AbortSignal, onText: (soFar: string) => void): Promise<Short> {
   const notes = notesFor(input, FREE_NOTES);
   const lines = linesOf(input.message);
-  if (!notes.length || !lines.length) throw new ReadError("failed", "nothing to look up");
+  // linesOf splits on . ! ? newlines and semicolons, so a message written without them yields nothing the
+  // AI may quote from. That is the message, not a fault in the AI, and the built-in report is already
+  // complete, so it gets its own code rather than being reported as a failure.
+  if (!lines.length) throw new ReadError("noquote", "no sentences to quote");
+  if (!notes.length) throw new ReadError("failed", "nothing to look up");
   const run = freeRun();
   if (!run) throw new ReadError("off");
   // Ollama keeps a model to a list. Groq refuses the whole answer for one added full stop, and checkShort checks each quote and id anyway.
