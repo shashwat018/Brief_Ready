@@ -84,6 +84,19 @@ test("it has not got worse at the messages used while building it", () => {
   assert.ok(s.right / s.total > 0.85 && s.types / s.messages > 0.85, JSON.stringify(s));
 });
 
+// Found on the live site: "Happy Diwali!" at the top of a logo request became the deadline, with a warning that the date cannot move.
+test("a festival greeting is not a deadline, and a festival named as the day still is", async () => {
+  const GREETED = ["Happy Diwali! Need a logo for my shop by Friday.", "Happy Diwali", "Eid Mubarak bhai. Need a poster for our shop, budget 2k.", "Merry Christmas! Can you make a 30 second reel for our cafe?", "Happy Holi to all. Need a website for my gym."];
+  for (const text of GREETED) {
+    const d = await analyse(text);
+    assert.deepEqual(of(d, "deadline").flatMap((p) => p.quotes).filter((q) => /happy|merry|mubarak/i.test(q)), [], text);
+    assert.ok(!d.guide?.risks.some((r) => r.title === "The date cannot move"), text);
+  }
+  for (const [text, quote] of [["Need the website before Diwali, budget 25k.", "before Diwali"], ["Can you finish the video by Eid?", "by Eid"]]) {
+    assert.ok(of(await analyse(text), "deadline").some((p) => p.quotes.some((q) => q.includes(quote))), text);
+  }
+});
+
 test("a brief survives the trip through a code", async () => {
   const d = await analyse(MESSAGE);
   const code = await packDraft(d, false);
