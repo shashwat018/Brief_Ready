@@ -74,3 +74,18 @@ test("when both readers find no request, the page says so in plain words", async
   await expect(page.getByText("Neither our reader nor the AI found anything here that asks for work")).toBeVisible();
   await check(page, "neither reader found a request");
 });
+
+test("a message with no work in it, made into a brief anyway, claims no kind of project", async ({ page }) => {
+  await page.route("**/api/analyse", () => {});
+  // A festival wish, a thank you and random letters. Before, they came out as a video, a website and branding.
+  for (const text of ["Happy Diwali", "Thank you so much ji", "asdfgh"]) {
+    // Each one starts from an empty workspace, not the brief the last one left behind.
+    if (page.url().startsWith("http")) await page.evaluate(() => localStorage.clear());
+    await review(page, text);
+    await expect(page.getByRole("heading", { name: "This is not a request" }), text).toBeVisible();
+    await page.getByRole("button", { name: "It is a request, make the brief" }).click();
+    await expect(page.getByText("Step 1 of")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Type of project" }), text).toHaveValue("other");
+    await expect(page.getByText(/footage/i)).toHaveCount(0);
+  }
+});
