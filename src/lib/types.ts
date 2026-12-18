@@ -165,6 +165,10 @@ export interface Draft {
   report?: Report;
   /** Parts of the message that need no place in the brief */
   asides?: Span[];
+  /** Parts the freelancer put aside themselves. The reader's own asides live above; these are a decision, not a guess,
+   * so they stay out of the leftover text even when they are worded as an ask. A draft or a link saved before the two
+   * were separated keeps its dismissals in `asides`, so one worded as an ask is offered again, once. */
+  ignored?: Span[];
   /** Why another reader than the chosen one read this message */
   why?: string;
   /** What the AI's second reading changed (Round 3, I2) */

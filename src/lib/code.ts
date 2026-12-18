@@ -78,7 +78,7 @@ const draft = z.object({
   gaps: opt(list(z.object({ ...ask, slot, label: str, rank, why: str }))),
   guide: opt(guide),
   report: opt(z.object({ guide, letter: opt(z.string().check(z.maxLength(MAX_INPUT))), used: list(str), proof: opt(z.record(str, str)), key: str, reply: str })),
-  asides: opt(list(span)), why: opt(str),
+  asides: opt(list(span)), ignored: opt(list(span)), why: opt(str),
   notRequest: opt(list(z.enum(["ours", "ai"]))), asRequest: opt(z.boolean()),
   second: opt(z.object({ differ: list(z.object({ id: str, label: str, ours: str, theirs: str })), type: opt(z.enum(TYPE_IDS)) })),
 });

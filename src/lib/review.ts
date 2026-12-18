@@ -137,7 +137,7 @@ const asks = (text: string, s: Span) => { const a = text.slice(s.start, s.end); 
 
 export function unused(d: Draft): Span[] {
   const text = clientOnly(d.text).replace(/^\s*(?:client|customer)\s*:/gim, (s) => " ".repeat(s.length));
-  const taken = [...d.points.flatMap((p) => p.spans), ...(d.asides ?? []).filter((s) => !asks(d.text, s))];
+  const taken = [...d.points.flatMap((p) => p.spans), ...(d.ignored ?? []), ...(d.asides ?? []).filter((s) => !asks(d.text, s))];
   const count = (s: string) => s.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’]*/gu)?.length ?? 0;
   return [...text.matchAll(/(?:[^.!?\n]|[.](?=\S)|(?<=\b(?:dr|mr|mrs|ms|prof|rs|no|approx|vs))[.])+/gi)].flatMap((m) => {
     const end = m.index + m[0].length;
@@ -173,7 +173,7 @@ export const guideOf = (d: Draft): Guide | undefined => freshReport(d)?.guide ??
 /** Puts an unused part into the brief as something the client said that nobody has settled. */
 export const includePart = (d: Draft, span: Span) =>
   syncQuestions({ ...d, points: [...d.points, { id: uid(), slot: "own:overview", label: "Also mentioned", status: "unclear", quotes: [d.text.slice(span.start, span.end)], spans: [span], source: "request", reason: "You added this from the message. Confirm it if it is plain." }] });
-export const ignorePart = (d: Draft, span: Span): Draft => ({ ...d, asides: [...(d.asides ?? []), span] });
+export const ignorePart = (d: Draft, span: Span): Draft => ({ ...d, ignored: [...(d.ignored ?? []), span] });
 
 const has = (points: Point[], slot: string, ...statuses: Point["status"][]) =>
   points.some((p) => p.slot === slot && statuses.includes(p.status));
@@ -249,7 +249,7 @@ export function relabel(d: Draft, p: Point, status: "confirmed" | "unclear"): Dr
 
 /** Files a point under another topic, or takes it out when it has nothing to do with the project. */
 export function movePoint(d: Draft, p: Point, topic: string): Draft {
-  if (topic === "aside") return syncQuestions({ ...d, points: d.points.filter((x) => x.id !== p.id), asides: [...(d.asides ?? []), ...p.spans] });
+  if (topic === "aside") return syncQuestions({ ...d, points: d.points.filter((x) => x.id !== p.id), ignored: [...(d.ignored ?? []), ...p.spans] });
   const at = slotFor(topic, d.type), std = SLOTS[topic];
   return replace(d, p.id, {
     ...p, slot: SLOTS[at] ? at : `${at}:${uid()}`, label: at === topic ? SLOTS[at].label : TOPICS[topic].label, items: undefined, changed: true,

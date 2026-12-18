@@ -193,3 +193,27 @@ test("a page named after \"with\" joins the list of pages that follows it", asyn
   // Without a list of pages after it, the sentence stays as it was.
   assert.match(of(await analyse("We need a website with online booking, and a logo too."), "deliverable")[0]?.quotes[0] ?? "", /with online booking/);
 });
+
+// The freelancer's own decision is not the reader's guess. An aside worded as an ask is offered as text left
+// over, which is the point of this change; but once the freelancer puts that part aside themselves, offering it
+// again would undo their decision on every render, with no way to make it stop.
+test("a part the freelancer puts aside stays aside, even when it is worded as an ask", async () => {
+  const { unused, ignorePart } = await import("./review.ts");
+  const d = await analyse("I need a website for my bakery with a menu page. Can you please send me an update by the end of the day. Budget is 25k.");
+  const left = unused(d).map((s) => d.text.slice(s.start, s.end).trim());
+  assert.deepEqual(left, ["Can you please send me an update by the end of the day"]);
+  assert.deepEqual(unused(ignorePart(d, unused(d)[0])), []);
+});
+
+// Asides are read in four places and the split has to reach all of them, or the freelancer's decision holds
+// in one and not the others. This covers the learning path; the AI path is a one-line guard in second.ts.
+test("the freelancer's dismissal still teaches the reader", async () => {
+  const { unused, ignorePart } = await import("./review.ts");
+  const { lessonsFrom } = await import("./learn.ts");
+  const before = await analyse("I need a website for my bakery with a menu page. Can you please send me an update by the end of the day. Budget is 25k.");
+  const after = ignorePart(before, unused(before)[0]);
+  // learn.ts reads what the freelancer newly set aside, which now lives in ignored rather than asides.
+  assert.deepEqual(lessonsFrom(before, after).filter((l) => l.topic === "aside").length, 1);
+  // And it stays out of the leftover text, which is the whole point of separating the two.
+  assert.deepEqual(unused(after), []);
+});
