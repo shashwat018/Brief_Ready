@@ -267,6 +267,22 @@ test("our own reader says it plainly for 20 messages that are not requests, and 
   assert.deepEqual((await own(NOT_REQUESTS[0])).notRequest, ["ours"]);
 });
 
+/** More of what a freelancer's phone gets: festival wishes, greetings and replies with no work in them. */
+const GREETINGS = ["Happy Diwali", "Happy Holi!", "Eid Mubarak", "Merry Christmas and a happy new year", "Happy birthday bhai", "gm", "Hello, how are you?", "Thank you so much ji", "👍", "🙏🙏", "Test", "?"];
+
+test("a message that is not a request claims no kind of project, so a brief made from it anyway starts as Something else", async () => {
+  // Before, each kept the reader's guess from nothing: "Happy Diwali" was a video, random letters were branding,
+  // and a freelancer who said it was a request after all got a full plan for a job nobody asked for.
+  const guessed: string[] = [];
+  for (const text of [...NOT_REQUESTS, ...GREETINGS]) {
+    const d = await own(text);
+    if (!d.notRequest?.includes("ours") || d.type !== "other" || d.typed) guessed.push(`${text}: ${d.type}`);
+  }
+  assert.deepEqual(guessed, []);
+  // A real request keeps the kind it names.
+  assert.equal((await own("Can you edit my wedding video? Budget is 10k.")).type, "video");
+});
+
 test("no real request is called a non-request: every message in the check set, every example, and short ones", async () => {
   const { ownSaysNotRequest } = await import("./second.ts");
   const { readFileSync } = await import("node:fs");

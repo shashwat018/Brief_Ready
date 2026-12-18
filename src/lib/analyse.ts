@@ -4,7 +4,7 @@ import { clientOnly } from "./lexicon.ts";
 import { eachLine } from "./lines.ts";
 import { readOwn } from "./own.ts";
 import { makeReport, reportInput, type Short, type Written } from "./report.ts";
-import { createDraft, mask, type Style } from "./review.ts";
+import { createDraft, mask, syncQuestions, type Style } from "./review.ts";
 import { SAMPLES } from "./samples.ts";
 import { ownSaysNotRequest, SECOND_WAIT, SecondReading, toExtraction } from "./second.ts";
 import type { Draft, Extraction, Package, Report } from "./types.ts";
@@ -83,5 +83,8 @@ export async function analyse(text: string, { lessons, signal }: Options = {}): 
   if (sample) return createDraft(sample.text, sample.extraction);
   const draft = createDraft(text, await readOwn(text, lessons), clientOnly(mask(text)));
   signal?.throwIfAborted();
-  return ownSaysNotRequest(draft) ? { ...draft, notRequest: ["ours"] } : draft;
+  if (!ownSaysNotRequest(draft)) return draft;
+  // With no request in it, the reader's kind of project is a guess from nothing: "Happy Diwali" came out as a video.
+  // So it starts as "Something else", and if the freelancer says it is a request after all, they pick the kind.
+  return syncQuestions({ ...draft, type: "other", notRequest: ["ours"] }, true);
 }
