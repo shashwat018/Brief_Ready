@@ -122,7 +122,10 @@ export function segments(message: string, r: Reader): Segment[] {
         const p = topicOdds(raw, r), sure = Math.max(...p);
         const total = best[i].total + Math.log(sure) - COST + (i > 0 && /[,;]\s*$/.test(m[0].slice(0, cuts[i])) ? COMMA_CUT : 0);
         if (total <= best[j].total) continue;
-        const start = m.index + cuts[i] + Math.max(0, raw.search(/[\p{L}\p{N}₹$€£•+]/u));
+        // A run of bullets hides an email, a phone number or a link, and has to stay quotable. A single one is
+        // the client's own, from a line they typed as a list, and carrying it into the brief puts it in the
+        // letter we send them: "You need •For that you will need an aesthetic website."
+        const start = m.index + cuts[i] + Math.max(0, raw.search(/[\p{L}\p{N}₹$€£+]|•(?=•)/u));
         const end = m.index + cuts[i] + raw.replace(/[^\p{L}\p{M}\p{N}•%)+?]+$/u, "").length;
         best[j] = { total, from: i, seg: { start, end, text: text.slice(start, end), topic: TOPIC_IDS[p.indexOf(sure)], sure } };
       }
