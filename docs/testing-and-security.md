@@ -21,7 +21,7 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 163 tests in 19 files |
+| Unit tests | Vitest, in `src/lib` and `tests` | 164 tests in 19 files |
 | Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 26 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
@@ -54,6 +54,7 @@ The browser tests run with no AI key, so they cost nothing and also show that th
 - A message with no work in it, such as a festival wish, a thank you, an emoji or random letters, kept the reader's guess at a kind of project. "Happy Diwali" came out as a video and random letters as branding, so a freelancer who said it was a request after all got a full plan for a job nobody asked for. Such a message now starts as "Something else", and the freelancer picks the kind. Found on the live site on 18 December. A unit test with 32 such messages and a browser test with three both fail without the fix.
 - A festival wish at the top of a real request became its deadline. "Happy Diwali! Need a logo for my shop by Friday." got the deadline "Happy Diwali" and the warning "The date cannot move". The reader now treats "Happy Diwali", "Merry Christmas" or "Eid Mubarak" as a greeting, while "before Diwali" and "by Eid" are still dates. The reader scores the same on the check sets as before. Found on the live site on 18 December. The unit test fails without the fix.
 - A message with nothing to make in it, made into a brief anyway, got a full reply: "Here is how I would do it", the stages, a list of what to send and a promise of a price, all for a job nobody named. Now, when nothing was understood and nothing names what to make, the reply only thanks them and asks what they would like made and by when. Every message in the check set and every example still gets the whole reply. Found on the live site on 18 December. A unit test and a browser test, both failing without the fix.
+- A requirement the reader filed as an aside never reached the brief and was not offered as text left over either: "It would also help if you are able to identify the common areas they are found in". Found in a user test on 18 December. An aside phrased as an ask is now offered as text left over; of the 89 long asides in the check set and the examples, only 5 come back, all real asks. The unit test fails without the fix. A requirement worded without such words is still lost, and is listed under Known limits in the README.
 - The other fixes from testing, each with a test that fails without it, are listed in [AI_NOTES.md](../AI_NOTES.md): a greeting said back to the client, "We will" and "You will" read the wrong way round, a page joined to the wrong part, true summary sentences dropped, and the saved draft reopened with no word about it.
 
 ## Round 3
