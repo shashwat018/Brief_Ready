@@ -24,6 +24,9 @@ const WHY: Record<string, string> = {
   // Not a failure: nothing was asked of the AI. Read with the sentence the page adds after it,
   // this says the message had no sentences the AI could quote, so BriefReady wrote the report itself.
   noquote: "The message had no sentences the AI could quote.",
+  // The AI answered, but every sentence and pick failed the check against the client's own words, so
+  // nothing survived to show. A second try can word it differently, so Try again stays.
+  unmatched: "The AI's answer could not be matched to the client's words.",
   long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
 /** Asking again cannot change these, so the page offers no Try again. */
@@ -80,7 +83,7 @@ export async function finish(d: Draft, style: Style, terms: string, packages: Pa
   try {
     const input = reportInput(d, style, terms, packages);
     const report = makeReport(d, style, terms, packages, await ask<Written | Short>("report", input, options), input);
-    if (!report) throw new Unread(WHY.failed);
+    if (!report) throw new Unread(WHY.unmatched);
     return report;
   } catch (e) {
     options.signal?.throwIfAborted();
