@@ -24,10 +24,27 @@ const WHY: Record<string, string> = {
   // Not a failure: nothing was asked of the AI. Read with the sentence the page adds after it,
   // this says the message had no sentences the AI could quote, so BriefReady wrote the report itself.
   noquote: "The message had no sentences the AI could quote.",
+  // The AI answered, but every sentence and pick failed the check against the client's own words, so
+  // nothing survived to show. A second try can word it differently, so Try again stays.
+  unmatched: "The AI's answer could not be matched to the client's words.",
   long: `The message is over ${MAX_INPUT.toLocaleString("en-IN")} characters, which is too long for the AI.`,
 };
+/**
+ * Asking again cannot change these, so the page offers no Try again. Try again sends the same draft,
+ * so a message that was too long is too long again, and one with no sentences still has none. Every
+ * other code can come out differently next time, including the ones a visitor can do nothing about.
+ */
+const FINAL = new Set(["noquote", "long"]);
+
+/** True when asking the AI again could give a different answer. */
+export const canRetry = (code: string) => !FINAL.has(code);
+
 /** Carries a sentence that can be shown to the user. Without one, the own reader is the one that was chosen. */
-class Unread extends Error {}
+class Unread extends Error {
+  /** False when the same request would fail the same way, so no Try again is offered. */
+  retry: boolean;
+  constructor(message: string, retry = true) { super(message); this.retry = retry; }
+}
 
 async function ask<T>(path: "analyse" | "report", body: object, { onFound, signal }: Options): Promise<T> {
   const limit = AbortSignal.timeout(290_000);
@@ -37,11 +54,11 @@ async function ask<T>(path: "analyse" | "report", body: object, { onFound, signa
   });
   if (!res.ok || !res.body) {
     const { error, minutes } = await res.json();
-    throw new Unread(error === "limit" ? `The AI has reached its limit. Try again in ${minutes > 90 ? `${Math.ceil(minutes / 60)} hours` : `${minutes} min`}.` : WHY[error]);
+    throw new Unread(error === "limit" ? `The AI has reached its limit. Try again in ${minutes > 90 ? `${Math.ceil(minutes / 60)} hours` : `${minutes} min`}.` : WHY[error], canRetry(error));
   }
   let done: T | undefined;
   await eachLine(res.body, ({ found, result, error }) => {
-    if (error) throw new Unread(WHY[error] ?? "");
+    if (error) throw new Unread(WHY[error] ?? "", canRetry(error));
     if (found) onFound?.(found);
     done = result;
   });
@@ -70,7 +87,7 @@ export async function finish(d: Draft, style: Style, terms: string, packages: Pa
   try {
     const input = reportInput(d, style, terms, packages);
     const report = makeReport(d, style, terms, packages, await ask<Written | Short>("report", input, options), input);
-    if (!report) throw new Unread(WHY.failed);
+    if (!report) throw new Unread(WHY.unmatched);
     return report;
   } catch (e) {
     options.signal?.throwIfAborted();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { analyse } from "./analyse.ts";
+import { analyse, canRetry, finish } from "./analyse.ts";
 import { writeReport } from "./model.ts";
 import { reportInput } from "./report.ts";
 
@@ -49,5 +49,37 @@ test("a message with no full stops leaves nothing to quote, and no model is aske
     );
   } finally {
     globalThis.fetch = real; process.env = env;
+  }
+});
+
+// The page offers Try again beside a failure. For a message with no sentences to quote, asking again
+// would fail the same way, so the button is not shown: canRetry is what the workspace reads to decide.
+test("asking again is offered for a passing trouble, not for a message that cannot be read", () => {
+  // These can come out differently next time, even the ones a visitor can do nothing about.
+  for (const code of ["busy", "failed", "off", "credit", "limit", "unmatched"]) assert.equal(canRetry(code), true, code);
+  // Try again sends the same draft, so these two would fail in exactly the same way.
+  for (const code of ["noquote", "long"]) assert.equal(canRetry(code), false, code);
+});
+
+// Found on the live site, and the cause was not the AI. Groq answered; checkShort threw every sentence
+// and every pick away because none could be traced to the client's own words, makeReport returned null,
+// and the page said the AI could not finish. It could: our own check discarded the answer. The two are
+// different things to a reader deciding whether to press Try again, so they get different sentences.
+test("an AI answer that cannot be traced to the client's words is reported as unmatched, not as a failure", async () => {
+  const real = globalThis.fetch;
+  const runOn = "Build me a website for my college club VIT pune Club name is IEEE , we want this website to share our progress, achievements, and also share the memories we have , our club also conducts events every year so it should be able to take event bookings";
+  // What a model can send back: fluent, and about nothing the client wrote. checkShort refuses all of it.
+  const answer = { summary: "The client runs a bakery in Mumbai and wants online payments.", picks: [{ id: "web-google", quote: "we deliver cakes across the city" }] };
+  globalThis.fetch = (async () => new Response(`${JSON.stringify({ result: answer })}\n`, { status: 200 })) as typeof fetch;
+  try {
+    const d = await analyse(runOn);
+    await assert.rejects(
+      finish(d, "email", "50% advance", [], { signal: AbortSignal.timeout(5_000) }),
+      (e: Error) => e.message === "The AI's answer could not be matched to the client's words.",
+    );
+    // A second try can word it differently, so the page keeps offering one.
+    assert.equal(canRetry("unmatched"), true);
+  } finally {
+    globalThis.fetch = real;
   }
 });
