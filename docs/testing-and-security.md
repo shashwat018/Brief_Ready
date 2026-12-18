@@ -21,14 +21,14 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 156 tests in 18 files |
-| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 22 tests on each, one skipped on the phone because it has no Tab key |
+| Unit tests | Vitest, in `src/lib` and `tests` | 163 tests in 19 files |
+| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 26 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
 
-The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer. Three of them put a fixed answer where the AI would be, so the path the live site really takes is tested too: a summary sentence the client never said is left out, a busy AI or a reached limit leaves the whole brief with the reason and Try again, and pressing Review twice or reloading in the middle breaks nothing. The tests for the AI's second reading (I2) do the same: where the two readers disagree, a message that is not a request, and an AI that never answers.
+The browser tests run with no AI key, so they cost nothing and also show that the site works when the AI does not answer. Four of them put a fixed answer where the AI would be, so the path the live site really takes is tested too: a summary sentence the client never said is left out, a busy AI or a reached limit leaves the whole brief with the reason and Try again, each way the AI can give nothing usable says which one it was and offers Try again only where it can help, and pressing Review twice or reloading in the middle breaks nothing. The tests for the AI's second reading (I2) do the same: where the two readers disagree, a message that is not a request, and an AI that never answers.
 
-`tests/e2e/edges.spec.ts` holds what a stranger does that the happy path does not: a question link cut off when it was copied, a damaged answer link, answers to another list of questions or opened with no brief, and a message neither reader takes for a request.
+`tests/e2e/edges.spec.ts` holds what a stranger does that the happy path does not: a question link cut off when it was copied, a damaged answer link, answers to another list of questions or opened with no brief, a message neither reader takes for a request, a greeting made into a brief anyway, the workspace opening on a slow connection, and a client answer longer than the link holds.
 
 ## Security
 
@@ -65,6 +65,9 @@ Built inside the Round 3 window, from 17 December.
 - **Tests for the AI path and for doing things twice,** listed under The tests.
 - **Security check of I2 and I3.** Read the new AI reading path and the client answer page for what leaves the browser, what is counted and what is logged. Two fixes came out of it, under Fixed during testing.
 - **Browser tests for broken and misplaced links,** in `tests/e2e/edges.spec.ts`.
+- **Limits tested end to end.** The hourly limit of 40 jobs a visitor, the daily limit of 500 in all, the new day that clears them, and that refused requests use up none of a visitor's hour. Each test fails when the limit code is broken on purpose. The limit answer now also sends `Retry-After`.
+- **Security headers on every page,** the workspace and the client answer page included, not only the home page.
+- **The report's three ways of giving nothing usable,** each with its own sentence: the AI could not finish, the message had no sentences to quote, and the AI's answer could not be matched to the client's words. One browser test covers all three, and Try again is offered only where asking again could help.
 
 ## Completed features, testing, security and the live site
 
