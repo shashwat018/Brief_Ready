@@ -24,16 +24,20 @@ something the client said.
 1. The quote is searched for in the request. Case, spacing and quote marks may differ.
 2. If that fails, `closeMatch` allows one typo in every four words, in words longer than four
    letters only. A number, a date, a count word and a "not" must still match exactly, so
-   "25k" never passes as "35k". Quotes under three words must match exactly.
-3. `sameFigures` demotes a value that holds a figure its quote does not. "five" counts as 5.
-4. `saysMore` demotes a value that names a currency, a month or a weekday its quote does not,
+   "25k" never passes as "35k". It will not look at a quote shorter than three words.
+3. If that fails too, `shortMatch` takes the two-word quotes `closeMatch` leaves alone. One of the
+   two must match the request exactly; that word is the anchor, and only its neighbour may differ.
+   The pair must sit inside one sentence. The same exactness holds, so "four pages" never finds
+   "five pages". A one-word quote is never forgiven.
+4. `sameFigures` demotes a value that holds a figure its quote does not. "five" counts as 5.
+5. `saysMore` demotes a value that names a currency, a month or a weekday its quote does not,
    or that gains or loses a "not".
-5. `leftOutNot` catches the "not" standing just outside the quote, in English before the words
+6. `leftOutNot` catches the "not" standing just outside the quote, in English before the words
    and in Hindi after them: "blog nahi chahiye".
-6. A vague word or a hedge inside the quote makes the point Unclear, with the word named.
-7. A hedge that begins a clause of its own splits the point: "Menu, gallery and a contact page"
+7. A vague word or a hedge inside the quote makes the point Unclear, with the word named.
+8. A hedge that begins a clause of its own splits the point: "Menu, gallery and a contact page"
    stays Confirmed and "maybe online orders later" becomes an Unclear point with its own question.
-8. Anything the freelancer adds or changes is marked "Added by you" or "Changed by you" and
+9. Anything the freelancer adds or changes is marked "Added by you" or "Changed by you" and
    never carries the "Quote checked" mark.
 
 Measured: 20 of 20 tampered quotes rejected, `src/lib/evidence.test.ts`.
