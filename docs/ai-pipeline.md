@@ -196,6 +196,14 @@ Not measured yet: the claims in the table above that need the real AI (the held 
 readers, and the project type on all 16 held out messages) need a run with `GROQ_API_KEY` set. The
 tests replace the AI with fixed answers.
 
+Measured on the live site on 18 December, with the real Groq service: one website request, pasted
+three times and reviewed. `/api/analyse` answered in 1.9 s, 2.2 s and 2.5 s, and the note that the AI
+read the message appeared 2.4 to 2.9 s after Review, well inside the 9 second limit. The same message
+gave one disagreement in the first run and full agreement in the other two, although both Groq
+models run at temperature 0. Because the AI can only add doubt, the worst a varying answer does is
+add one question for the client. Three runs of one message are a check that it works, not a
+measure of speed under load.
+
 ## Completed features, AI pipeline
 
 One line each, for the "List of completed features" answer.
