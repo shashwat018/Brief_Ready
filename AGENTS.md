@@ -54,7 +54,7 @@ area, not in a new file at the root.
    npm run typecheck
    npm run lint
    npm run build
-   npm run e2e       # browser tests, needs the build first
+   npm run e2e       # browser tests, needs the build first; uses your installed Chrome; without it, run npx playwright install chromium once, then run with CI=1 (Windows: set CI=1 in cmd, $env:CI="1" in PowerShell)
    npm run check     # reader accuracy, only if you touched the reader or its training data
    ```
 5. **Update the document for your area** in the same pull request. A feature that is not written up
