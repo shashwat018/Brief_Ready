@@ -97,13 +97,15 @@ test("a client who writes more than the link holds is stopped at 1,000 character
   await page.goto(`/answer#${ask}`);
   const box = page.getByRole("textbox");
   await box.fill("We bake cakes and breads in Pune. ".repeat(40));
-  expect((await box.inputValue()).length).toBe(1000);
+  const typed = await box.inputValue();
+  expect(typed.length).toBe(1000);
   await expect(page.getByText("1,000 of 1,000")).toBeVisible();
   await page.getByRole("button", { name: "Make my answer link" }).click();
   const href = await page.getByRole("link", { name: "Send with WhatsApp" }).getAttribute("href");
   const back = decodeURIComponent(new URL(href!).searchParams.get("text")!).match(/#(BRA1\.\S+)/)![1];
   const answers = await unpackAnswers(back);
-  expect(answers?.answers[0].text).toHaveLength(1000);
+  // All of it arrives, as written; only a space at the very end is trimmed, as with every answer.
+  expect(answers?.answers[0].text).toBe(typed.trim());
   await check(page, "answers ready after a long answer");
   expect(errors).toEqual([]);
 });
