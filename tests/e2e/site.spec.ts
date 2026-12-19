@@ -392,3 +392,20 @@ test("selecting words in the request lights the points resting on them", async (
   await select("none");
   await expect.poll(lit, { message: "clearing the selection clears the points" }).toBe(0);
 });
+
+// Round 3, from the 19 December freelancer session: her briefs arrive as PDFs.
+test("a brief that arrived as a PDF is read in the browser and fills the box", async ({ page }) => {
+  await page.goto("/workspace");
+  await page.setInputFiles("#brief-file", "tests/e2e/client-brief.pdf");
+  await expect(page.locator("#request")).toHaveValue(/small bakery in Pune/, { timeout: 20_000 });
+  await expect(page.locator("#request")).toHaveValue(/before Diwali/);
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+});
+
+test("a file we do not read says so, and the box is left alone", async ({ page }) => {
+  await page.goto("/workspace");
+  await page.setInputFiles("#brief-file", { name: "logo.png", mimeType: "image/png", buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) });
+  await expect(page.getByRole("alert")).toContainText("PDF and plain text");
+  await expect(page.locator("#request")).toHaveValue("");
+});

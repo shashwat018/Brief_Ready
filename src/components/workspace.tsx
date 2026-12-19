@@ -9,6 +9,7 @@ import { MAX_INPUT, TYPES } from "@/lib/checklists";
 import { sheetKey, sheetOf, toMatches } from "@/lib/answers";
 import { checkLessons, isAnswersCode, isBriefCode, packDraft, packSheet, unpackAnswers, unpackDraft } from "@/lib/code";
 import { reform, startForm } from "@/lib/form";
+import { FILE_ACCEPT, readBrief } from "@/lib/read-file";
 import { lessonsFrom } from "@/lib/learn";
 import { myWords } from "@/lib/lexicon";
 import { loadWeights } from "@/lib/own";
@@ -516,6 +517,7 @@ function Readiness({ draft, onType }: { draft: Draft; onType: (t: ProjectType) =
 function Composer({ onOpen, lessons }: { onOpen: (d: Draft, packed?: boolean) => void; lessons: Lessons }) {
   const [text, setText] = useState("");
   const [empty, setError] = useState("");
+  const [reading, setReading] = useState(false);
   const reader = useReader(onOpen, lessons);
   const error = empty || reader.failed;
   const { busy } = reader;
@@ -524,6 +526,19 @@ function Composer({ onOpen, lessons }: { onOpen: (d: Draft, packed?: boolean) =>
   const run = (value: string) => {
     if (!value.trim()) return setError("Paste the client's message first, or open one of the examples.");
     reader.run(value.trim());
+  };
+
+  /** A brief that arrived as a file. It is read here in the browser and never sent anywhere. */
+  const open = async (picked: File | undefined, input: HTMLInputElement) => {
+    input.value = "";
+    if (!picked) return;
+    setError("");
+    setReading(true);
+    const got = await readBrief(picked);
+    setReading(false);
+    if ("error" in got) return setError(got.error);
+    setText(got.text);
+    document.getElementById("request")?.focus();
   };
 
   return (
@@ -545,7 +560,15 @@ function Composer({ onOpen, lessons }: { onOpen: (d: Draft, packed?: boolean) =>
           </span>
           <span className="shrink-0 tabular-nums text-forest/85">{text.length.toLocaleString("en-IN")} of {MAX_INPUT.toLocaleString("en-IN")}</span>
         </div>
-        <div className="mt-4">{busy ? <Progress {...reader} /> : <button className="btn btn-sage max-sm:w-full" disabled={over}>Review this request</button>}</div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {busy ? <Progress {...reader} /> : (
+            <>
+              <button className="btn btn-sage max-sm:w-full" disabled={over || reading}>Review this request</button>
+              <label htmlFor="brief-file" className={`btn btn-beige max-sm:w-full ${reading ? "pointer-events-none opacity-60" : ""}`}>{reading ? "Reading the file\u2026" : "Client sent a PDF? Open it"}</label>
+              <input id="brief-file" type="file" accept={FILE_ACCEPT} disabled={reading} className="sr-only" onChange={(e) => open(e.target.files?.[0], e.target)} />
+            </>
+          )}
+        </div>
         <div className="mt-11 border-t border-line pt-6">
           <p className="text-forest/85">Or try one of ours</p>
           <div className="mt-3 flex flex-wrap gap-3">

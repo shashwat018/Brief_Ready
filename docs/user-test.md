@@ -46,7 +46,7 @@ She stopped at the three step form that stood between pasting a message and seei
 
 > "instead of doing all this I can just paste in AI and understand"
 
-She also said the language was too complicated.
+She also said the language was too complicated, and that her own briefs arrive as PDFs: long instructions she does not want to read, which she had no way to open here and would not retype. A chatbot takes the file. We did not.
 
 That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. The table below says what followed: what shipped the same afternoon, and what we cut.
 
@@ -62,7 +62,7 @@ That is the most useful thing anyone has told us about this product. It is also 
 | The three step form stood between pasting a client message and seeing any result, and the screen read as though the product were interrogating the freelancer rather than her client | P4 | **Fixed the same day.** A "Skip to the brief" button on every step, and step 1 now opens "Nothing here is for you to answer. These are the questions your client still has to answer." The workspace opens on Brief rather than Questions. PR #68 |
 | Language too complicated across the product | P4 | **Fixed the same day.** Every user facing line rewritten in plain language, landing page to reply. PRs #70, #72, #73 |
 | Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Fixed the same day.** One line, Siddhant's wording, placed by Stuti. PR #74 |
-| A file upload was planned for 19 December | P4 | **Cut deliberately.** It answered nothing she raised, and a half working upload costs more than no upload. Roadmap item 15 |
+| Her briefs arrive as PDFs and there was no way to open one here, so the product lost to a chatbot before she had typed anything | P4 | **Fixed the same day.** A PDF or text file is opened on the paste screen and read in the browser, so the file is never uploaded anywhere. A PDF with no text in it, a scan or a photo, says so instead of pasting nothing. Two browser tests and seven unit tests |
 
 ## What this does not show
 
