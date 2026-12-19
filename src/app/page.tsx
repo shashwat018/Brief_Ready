@@ -40,7 +40,7 @@ export default function Home() {
           <div className="mb-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div className="max-w-2xl">
               <h2 className="title text-[2.6rem] md:text-6xl">One short message. Sixteen things to agree before you start.</h2>
-              <p className="mt-5 text-lg text-olive">Hover any underlined words to see what they decided. Nothing on this page assumes five pages, WordPress or a price, because this client never said any of it.</p>
+              <p className="mt-5 text-lg text-olive">Point at any underlined words to see what they decided. Nothing on this page assumes five pages, WordPress or a price, because this client never said any of it.</p>
             </div>
             <WipeLink href="/workspace?sample=bakery" className="btn btn-beige">Try this example</WipeLink>
           </div>
