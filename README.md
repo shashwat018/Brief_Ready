@@ -125,6 +125,13 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 - The kind of project is wrong on 4 of the 16 messages the reader has not seen. It decides the whole
   checklist, so it is the costliest mistake the reader makes. "Type of project" on the brief changes
   it at any time, and where our reader and the AI disagree the page asks rather than picking.
+- Random text or a forwarded advert that happens to contain words asking for work, such as "Need a
+  loan?", is read as a project. The AI's "not a request" counts only where no word in the client's
+  own lines asks for work, because a false stop on a real request costs the freelancer more than a
+  thin brief on something that was not one. Adverts are written in exactly those words: "Need a loan?
+  Lowest rates in Pune", "Want 50% off? Hire us today" and "Looking for the best deals this season"
+  all pass, where the AI could have stopped them before. None of the 12 non-request examples carries
+  an ask word, so the trade is untested in both directions.
 - A festival named in an English greeting is no longer read as a deadline, but the Hinglish forms
   still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
   not. The same bug in the wording our own users are most likely to write.
