@@ -108,7 +108,7 @@ One line each, for the "List of completed features" answer.
 - The client's message beside the review, with every piece of evidence underlined in place.
 - Questions written for WhatsApp, Hinglish, email or plain text, opened in WhatsApp or email
   with one click. BriefReady itself sends nothing.
-- A "Paste their answers back" section in the Questions tab that matches the client's answers to the questions by number, previews what
+- A "Paste the client's answers" section in the Questions tab that matches the client's answers to the questions by number, previews what
   will change, and applies it with Undo.
 - Copy the questions, the brief, the plan and the reply. Download or print the brief and the plan.
 - A link that holds the whole brief, with an option to leave phone numbers, emails and links
