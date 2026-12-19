@@ -58,7 +58,7 @@ const LAST = 99;
 const withForm = (d: Draft, step = 0): Draft => ({ ...d, form: { ...startForm(d), step } });
 const saved = () => { const d = read<Draft | null>(DRAFT, null); return d && !d.form ? withForm(d, LAST) : d; };
 
-const TABS = ["Questions", "Brief", "Plan", "Review", "Reply"] as const;
+const TABS = ["Brief", "Questions", "Plan", "Review", "Reply"] as const;
 type Tab = (typeof TABS)[number];
 
 /** Every change goes through here. Passing a message also offers Undo. */
