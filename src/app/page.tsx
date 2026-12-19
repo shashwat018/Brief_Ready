@@ -29,6 +29,9 @@ export default function Home() {
             <p className="appear mt-7 max-w-xl text-lg text-forest/85 md:text-xl">
               Paste the message your client sent. You get back what they actually said, what they left out, and the questions to ask them before you give a price.
             </p>
+            <p className="appear mt-4 max-w-xl text-base text-olive md:text-lg">
+              ChatGPT fills a client’s gaps with guesses; BriefReady shows you the gaps, backs every confirmed point with the client’s own words, and gets their answers back.
+            </p>
             <WipeLink href="/workspace" className="btn btn-sage appear mt-9">Paste a client message</WipeLink>
           </div>
           <Phrases />
