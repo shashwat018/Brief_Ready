@@ -49,7 +49,7 @@ It works without any key. To let an AI model help, copy `.env.example` to `.env.
 npm run typecheck
 npm run lint
 npm test          # rules, quotes, replies, reader, report checks
-npm run build
+npm run build     # needs internet: it downloads the fonts from Google Fonts
 npm run e2e       # browser and accessibility tests, after a build; uses your installed Chrome; without it, run npx playwright install chromium once, then run with CI=1 (Windows: set CI=1 in cmd, $env:CI="1" in PowerShell)
 npm run check     # how many parts of whole messages the reader files right
 ```
