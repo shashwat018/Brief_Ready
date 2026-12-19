@@ -80,8 +80,9 @@ has to copy the text out by hand. Reading the file in the browser keeps the no s
 Cut from 19 December deliberately: a half working upload costs more than no upload. Cost: two days,
 most of it on files that are scans rather than text.
 
-**16. A softer note when only the AI doubts.** Where our reader finds work and the AI does not, the
-page now ignores the AI, because a false stop costs more than a thin brief. The AI's doubt is thrown
+**16. A softer note when only the AI doubts.** Where our reader finds work and the AI does not, and
+the client's words contain a word that asks for work, the page now ignores the AI, because a false
+stop costs more than a thin brief. The AI's doubt is thrown
 away rather than shown. A quiet line saying the second reader was unsure would keep the information
 without blocking anyone. Cost: half a day.
 

@@ -130,7 +130,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
   own lines asks for work, because a false stop on a real request costs the freelancer more than a
   thin brief on something that was not one. Adverts are written in exactly those words: "Need a loan?
   Lowest rates in Pune", "Want 50% off? Hire us today" and "Looking for the best deals this season"
-  all pass, where the AI could have stopped them before. None of the 12 non-request examples carries
+  all pass, where the AI could have stopped them before. None of the 20 non-request examples carries
   an ask word, so the trade is untested in both directions.
 - A festival named in an English greeting is no longer read as a deadline, but the Hinglish forms
   still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
