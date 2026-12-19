@@ -62,7 +62,7 @@ CI runs all of them except `npm run check` on every pull request, and `npm audit
 | Client replies matched to the right question, or to none | 15 of 15 (`src/lib/replies.test.ts`) |
 | Parts of unseen messages filed under the right topic | 136 of 187, 73% |
 | The same, where the reader was sure | 101 of 118, 86% |
-| Automatic accessibility check (axe, WCAG 2.1 A and AA) | No violations in 11 screens and states, 14 checks, at 1280 px and 360 px |
+| Automatic accessibility check (axe, WCAG 2.1 A and AA) | No violations in 17 screens and states, at 1280 px and 360 px |
 
 The first two sets were written with AI help, together with the code they test. They show that the rules hold, not how the product does with real clients. An automatic accessibility check finds only part of all problems.
 

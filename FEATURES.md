@@ -88,5 +88,5 @@ Everything working in the live product. Nothing here is planned or partial.
 
 ## Accessibility
 
-- No axe violations against WCAG 2.1 A and AA, in 11 screens and states, 14 checks, at 1280px and 360px.
+- No axe violations against WCAG 2.1 A and AA, in 17 screens and states, at 1280px and 360px.
 - Movement on the front page can be paused.
