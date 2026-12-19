@@ -75,10 +75,11 @@ form is a refinement sitting on the critical path. Cost: two days.
 is abusive, threatening or a scam is read as a project like any other, and the freelancer is handed a
 brief for it. Cost: a day, and it needs its own labelled examples before anything is measured.
 
-**15. Upload a PDF, Word or text file.** Clients send briefs as attachments, and today the freelancer
-has to copy the text out by hand. Reading the file in the browser keeps the no server promise intact.
-Cut from 19 December deliberately: a half working upload costs more than no upload. Cost: two days,
-most of it on files that are scans rather than text.
+**15. Read a brief that is a scan or a photo.** A PDF or text file is opened and read in the browser
+since 19 December, which covers a file a client typed. A scan or a photo of a page has no text inside
+it, so BriefReady says so rather than pasting nothing. Reading those means character recognition in
+the browser, on Hindi and Marathi as well as English. Cost: two days, and a check set of real scans
+before any of it is measured. Word files are the same shape of job and are not read yet either.
 
 **16. A softer note when only the AI doubts.** Where our reader finds work and the AI does not, and
 the client's words contain a word that asks for work, the page now ignores the AI, because a false

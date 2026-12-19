@@ -5,6 +5,7 @@ Everything working in the live product. Nothing here is planned or partial.
 ## Reading a client's message
 
 - Paste a message of up to 15,000 characters, in English or Hinglish.
+- Open a brief the client sent as a PDF or a text file. It is read in your browser and never uploaded. A PDF holding only a scan or a photo says so, instead of filling the box with nothing.
 - Paste a whole chat thread; lines marked `Client:` and `Me:` are separated, and your own lines are left out of the evidence.
 - BriefReady's own model reads every message in your browser, and the brief works with no AI at all. On the live site a second AI reader also gets a copy, with phone numbers, emails and links hidden first, and can only add doubt to the first reading.
 - The kind of project is recognised automatically, across 8 types: website, web app, mobile app, branding, video, content writing, marketing and other.
