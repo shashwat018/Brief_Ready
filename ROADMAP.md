@@ -59,6 +59,32 @@ it must be measured on new run-on messages added to the check set, not on the on
 counts separately and a deploy resets them. Moving the counter to a shared store is the first time
 this product needs one at all. Cost: a day, plus a hosted Redis or equivalent, a few dollars a month.
 
+## From the 19 December freelancer session
+
+These four came out of one freelancer using the product on 19 December. They are numbered from 13
+because items 1 to 12 are cited by number in the README, the user test page, the AI notes and the
+submission document, and renumbering would break all of them.
+
+**13. Show the result first, and make the questions optional.** Half of this shipped on 19 December
+as "Skip to the brief". The rest is to turn the three step form from a gate into an offer: show the
+brief the moment a message is pasted, then invite the freelancer to fill in what they already know.
+The brief needs none of that input, because the reader computes it from the message alone, so the
+form is a refinement sitting on the critical path. Cost: two days.
+
+**14. Flag an abusive message.** The reader treats every message as work to be scoped. A message that
+is abusive, threatening or a scam is read as a project like any other, and the freelancer is handed a
+brief for it. Cost: a day, and it needs its own labelled examples before anything is measured.
+
+**15. Upload a PDF, Word or text file.** Clients send briefs as attachments, and today the freelancer
+has to copy the text out by hand. Reading the file in the browser keeps the no server promise intact.
+Cut from 19 December deliberately: a half working upload costs more than no upload. Cost: two days,
+most of it on files that are scans rather than text.
+
+**16. A softer note when only the AI doubts.** Where our reader finds work and the AI does not, the
+page now ignores the AI, because a false stop costs more than a thin brief. The AI's doubt is thrown
+away rather than shown. A quiet line saying the second reader was unsure would keep the information
+without blocking anyone. Cost: half a day.
+
 ## Three months
 
 **5. More than eight project types.** The checklists cover website, web app, mobile app, branding,
