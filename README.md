@@ -147,7 +147,8 @@ client's words, and a quote the client wrote twice is placed where its point mea
 message independently and its reading is compared with ours. Where the two differ, the point becomes
 Unclear with a question for the client. The second reader can only ever raise a doubt: it may move a
 point out of Confirmed, never into it, and it may say a message is not a request but never that it
-is. Where the two disagree about the kind of project, both are shown and the freelancer picks.
+is. It is heard on that only where the client's words ask for nothing: "I need an ad", typos
+included, stays a request whatever the AI says. Where the two disagree about the kind of project, both are shown and the freelancer picks.
 
 **I3, a client answer page** ([docs/frontend.md](docs/frontend.md)). The freelancer sends one link.
 The client answers on their own phone with no sign in, and the answers travel back inside the link

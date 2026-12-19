@@ -54,7 +54,9 @@ const ASKS = new RegExp(`\\b(?:needs?|needed|want(?:s|ed)?|looking for|requir\\w
  * Random letters, a greeting, a forwarded advert. Such a message gets no brief until the freelancer says it is a request.
  */
 export const ownSaysNotRequest = (d: Draft) =>
-  !d.points.some(aboutWork) && !ASKS.test(clientOnly(mask(d.text)));
+  !d.points.some(aboutWork) && !asksForWork(d.text);
+/** The client's own lines hold a word that asks for work. */
+export const asksForWork = (text: string) => ASKS.test(clientOnly(mask(text)));
 /** A plain fact about the work itself. "I'm running late" or "find attached the minutes" says something about the client, not the work. */
 const aboutWork = (p: Point) => p.status === "confirmed" && !p.plain && (!!SLOTS[p.slot] || !/^own:(?:overview|content)\b/.test(p.slot));
 
@@ -113,7 +115,9 @@ export function compare(d: Draft, ai: Extraction): Draft {
   }
   // Before the questions go out, the new doubts take their place in the list by rank. After that, the list the client has stays as it is.
   // The AI may say "not a request", never the opposite: that would remove a doubt our reader has.
-  const notRequest = ai.notRequest && !d.asRequest ? [...new Set([...(d.notRequest ?? []), "ai" as const])] : d.notRequest;
+  // The AI's "not a request" counts only where the client's words ask for nothing. A plain ask such as
+  // "I need an advertisement" is a request even when the AI doubts it, and a false stop costs the freelancer more than a thin brief.
+  const notRequest = ai.notRequest && !d.asRequest && !asksForWork(d.text) ? [...new Set([...(d.notRequest ?? []), "ai" as const])] : d.notRequest;
   // The type decides the whole checklist. When the readers differ, both are shown and the freelancer picks. "Something else" is no opinion.
   const type = !d.typed && ai.projectType !== d.type && ai.projectType !== "other" ? ai.projectType : undefined;
   return syncQuestions({ ...d, points: [...points, ...added], second: { differ, ...(type && { type }) }, ...(notRequest && { notRequest }) }, !d.sent);

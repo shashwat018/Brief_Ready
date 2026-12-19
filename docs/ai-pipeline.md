@@ -180,8 +180,9 @@ Built on the branch `gagan/i2`, one step at a time.
    reader and the AI disagree" on the first page and in Review.
 3. **Not a request.** Our own reader says a message is not a request when it holds no plain fact
    about the work and no word that asks for any (`ownSaysNotRequest` in `src/lib/second.ts`). The
-   AI answers `request: false` for a greeting, an advert, a forward or random letters. Either one
-   is enough: the freelancer sees "This is not a request" in place of a brief, with "Paste another
+   AI answers `request: false` for a greeting, an advert, a forward or random letters. The AI's
+   verdict counts only where no word in the client's lines asks for work, so "I need an
+   advertisement" stays a request even when the AI doubts it. Either verdict is then enough: the freelancer sees "This is not a request" in place of a brief, with "Paste another
    message" and "It is a request, make the brief". The AI can add this doubt but never remove it.
    On 20 messages that are not requests, written by us (`src/lib/second.test.ts`), our reader alone
    flags all 20. The first version flagged 18, and the rule was then changed to leave out facts about
