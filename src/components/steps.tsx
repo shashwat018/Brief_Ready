@@ -24,6 +24,9 @@ const Tick = ({ on, onChange, children }: { on: boolean; onChange: () => void; c
 /** The answers are in the client's words, so "We will" is the client and "You will" is the freelancer. Said next to each one, they cannot be read the wrong way round. */
 const whose = (option: string) => (/^(?:we|our own)\b(?! share)/i.test(option) ? "the client" : /^you\b/i.test(option) ? "you, the freelancer" : "");
 
+/** How many of the reader's findings show before "Show more". A long message can have dozens. */
+const FIRST = 8;
+
 /** Tick, write, Next. The last page is `children`. */
 export function Steps({ draft, save, turn, onType, kept, shown, children }: Props) {
   const form = draft.form!;
@@ -36,6 +39,7 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
   const plain = at ? [] : draft.points.filter((p) => form.plain.includes(p.id));
   const given = (q: Question) => form.answers[q.id] ?? { picked: [], text: "" };
   const set = (q: Question, picked: string[], text: string) => save(answer(draft, form, q, picked, text));
+  const found = (p: Point) => <Tick key={p.id} on={p.status === "confirmed"} onChange={() => save(agree(draft, form, p, p.status !== "confirmed"))}>{p.label}: <span className="said text-lg leading-snug">“{shown(p.quotes.join(", "))}”</span></Tick>;
 
   return (
     <main className="lit !overflow-visible flex-1">
@@ -43,7 +47,8 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
         <p className="font-medium">Step {at + 1} of {steps.length}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">{steps.map((_, i) => <span key={i} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= at ? "bg-fern" : "bg-linen"}`} />)}</div>
         <h1 id="step-title" tabIndex={-1} className="title mt-7 text-[2.6rem] outline-none md:text-6xl">{title}</h1>
-        <p className="mt-3 text-lg text-forest/85">The questions are worded for the client, so “we” is the client and “you” is you. Tick what they told you and skip the rest, which stays open.</p>
+        <p className="mt-3 text-lg text-forest/85">Nothing here is for you to answer. These are the questions your client still has to answer. Tick only what the client already told you, or skip straight to the brief.</p>
+        {!last && <button type="button" className="btn btn-sage mt-5" onClick={() => turn(steps.length, true)}>Skip to the brief</button>}
         {draft.why && <p className="mt-4 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">{draft.why}</p>}
         {at === 0 && <Disagree draft={draft} shown={shown} className="mt-4" />}
         <details className="mt-4">
@@ -63,12 +68,22 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
           )}
           {plain.length > 0 && (
             <fieldset>
-              <legend className="text-xl font-semibold tracking-tight">Did we read this right?</legend>
-              <p className="mt-1 text-forest/85">Tick each one that is correct.</p>
-              <div className="mt-3 grid gap-2.5">
-                {plain.map((p) => <Tick key={p.id} on={p.status === "confirmed"} onChange={() => save(agree(draft, form, p, p.status !== "confirmed"))}>{p.label}: <span className="said text-lg leading-snug">“{shown(p.quotes.join(", "))}”</span></Tick>)}
-              </div>
+              <legend className="text-xl font-semibold tracking-tight">We found this in the client’s message</legend>
+              <p className="mt-1 text-forest/85">The words in quotes are the client’s own. Tick each one where our label fits. Anything you leave becomes a question for the client.</p>
+              <div className="mt-3 grid gap-2.5">{plain.slice(0, FIRST).map(found)}</div>
+              {plain.length > FIRST && (
+                <details className="mt-2.5">
+                  <summary className="w-fit cursor-pointer py-1 font-medium">Show {plain.length - FIRST} more</summary>
+                  <div className="mt-2.5 grid gap-2.5">{plain.slice(FIRST).map(found)}</div>
+                </details>
+              )}
             </fieldset>
+          )}
+          {items.length > 0 && (
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Questions your client hasn’t answered yet</h2>
+              <p className="mt-1 text-forest/85">These go to your client. Tick one only if the client already told you, on a call for example. Otherwise skip it, and it will be in the list you send.</p>
+            </div>
           )}
           {items.map((q) => {
             const ticks = ticksFor(q), { picked, text } = given(q);

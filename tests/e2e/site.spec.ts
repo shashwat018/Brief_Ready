@@ -183,6 +183,27 @@ async function toTheEnd(page: Page) {
   await finish.click();
 }
 
+test("the freelancer can skip every step and go straight to the brief", async ({ page }) => {
+  await review(page);
+  await expect(page.getByText("Nothing here is for you to answer.")).toBeVisible();
+  await page.getByRole("button", { name: "Skip to the brief" }).click();
+  await expect(page.getByRole("heading", { name: "Still open" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Copy \d+ questions? for the client$/ })).toBeVisible();
+  await check(page, "skipped to the brief");
+  // All the details open on the brief itself; the questions are one tab away.
+  await page.getByRole("button", { name: "All details" }).click();
+  await expect(page.getByRole("tab", { name: "Brief", selected: true })).toBeVisible();
+});
+
+test("a one line request is not asked back: the thing to make is known at once", async ({ page }) => {
+  await page.goto("/workspace");
+  await page.locator("#request").fill("I need an advertisement for Coca Cola");
+  await page.getByRole("button", { name: "Review this request" }).click();
+  await expect(page.getByText("Step 1 of")).toBeVisible();
+  await expect(page.getByText("We found this in the client’s message")).toHaveCount(0);
+  await expect(page.getByText("Questions your client hasn’t answered yet")).toBeVisible();
+});
+
 test("the AI's summary keeps what the client said and drops what they did not", async ({ page }) => {
   // The budget is said plainly. Mumbai and a Friday deadline appear nowhere in the message.
   await aiSays(page, { lines: [{ result: { summary: "The budget is ₹25,000. They are in Mumbai and need it by Friday.", picks: [] } }] });
