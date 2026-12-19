@@ -294,12 +294,17 @@ test("no real request is called a non-request: every message in the check set, e
   assert.deepEqual(wrong, []);
 });
 
-test("the AI may add the doubt that a message is not a request, but cannot take our reader's doubt away", async () => {
-  const d = await own();
+test("the AI may add the doubt that a message is not a request only where the client asks for nothing, and cannot take our reader's doubt away", async () => {
+  // A fact about the client with no word asking for work: our reader makes a brief, and the AI may doubt it.
+  const d = await own("Our shop opens on 5 January in Pune.");
   assert.equal(d.notRequest, undefined);
   assert.deepEqual(compare(d, ai([], "website", false)).notRequest, ["ai"]);
   // Once the freelancer has said it is a request, the AI does not say otherwise.
   assert.equal(compare({ ...d, asRequest: true }, ai([], "website", false)).notRequest, undefined);
+  // A plain ask stays a request whatever the AI says, typos included.
+  for (const text of [SHOP, "I need an advertisemenft for Coca-Cola", "logo chahiye"]) {
+    assert.equal(compare(await own(text), ai([], "website", false)).notRequest, undefined, text);
+  }
   const nonsense = await own(NOT_REQUESTS[0]);
   assert.deepEqual(compare(nonsense, ai([], "website", true)).notRequest, ["ours"]);
   assert.deepEqual(compare(nonsense, ai([], "website", false)).notRequest, ["ours", "ai"]);
