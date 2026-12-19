@@ -16,7 +16,7 @@ export default function Home() {
             {NAV.map(([href, name]) => <li key={href}><a href={href} className="block px-4 py-2.5 transition-colors hover:text-sea">{name}</a></li>)}
           </ul>
         </nav>
-        <WipeLink href="/workspace" className="btn btn-sage justify-self-end max-sm:px-4">Review a request</WipeLink>
+        <WipeLink href="/workspace" className="btn btn-sage justify-self-end max-sm:px-4">Paste a client message</WipeLink>
       </header>
 
       <main id="top">
@@ -27,9 +27,9 @@ export default function Home() {
               <span className="rise"><span>Find out what they meant.</span></span>
             </h1>
             <p className="appear mt-7 max-w-xl text-lg text-forest/85 md:text-xl">
-              Paste a client’s message. BriefReady separates what they said from what they left out, and writes the questions to send before you quote.
+              Paste the message your client sent. You get back what they actually said, what they left out, and the questions to ask them before you give a price.
             </p>
-            <WipeLink href="/workspace" className="btn btn-sage appear mt-9">Review a request</WipeLink>
+            <WipeLink href="/workspace" className="btn btn-sage appear mt-9">Paste a client message</WipeLink>
           </div>
           <Phrases />
         </section>
@@ -39,10 +39,10 @@ export default function Home() {
         <section id="example" className="mx-auto max-w-[88rem] px-5 py-24 md:px-10 md:py-28">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div className="max-w-2xl">
-              <h2 className="title text-[2.6rem] md:text-6xl">One short message, sixteen points to check</h2>
-              <p className="mt-5 text-lg text-olive">Point at any underlined words to see what they support. Nothing here assumes five pages, WordPress or rupees, because the client never said so.</p>
+              <h2 className="title text-[2.6rem] md:text-6xl">One short message. Sixteen things to agree before you start.</h2>
+              <p className="mt-5 text-lg text-olive">Hover any underlined words to see what they decided. Nothing on this page assumes five pages, WordPress or a price, because this client never said any of it.</p>
             </div>
-            <WipeLink href="/workspace?sample=bakery" className="btn btn-beige">Open this example</WipeLink>
+            <WipeLink href="/workspace?sample=bakery" className="btn btn-beige">Try this example</WipeLink>
           </div>
           <Example />
         </section>
@@ -53,7 +53,7 @@ export default function Home() {
       <footer className="relative overflow-hidden bg-[radial-gradient(120%_130%_at_0%_100%,#315f89_0%,#254c70_28%,#1f4262_54%,#1b2f45_84%)] px-5 text-beige [--logo-tick:var(--color-sage)] pb-8 pt-28 md:px-10">
         <p className="max-w-md text-2xl font-semibold tracking-tight">The reply you want before you start work:</p>
         <p className="said mt-6 text-balance text-[clamp(3.2rem,10.6vw,14rem)] leading-[0.95] tracking-[-0.04em]">“Yes, that’s exactly it.”</p>
-        <WipeLink href="/workspace" className="btn btn-beige mx-auto mt-12 flex w-fit">Review a request</WipeLink>
+        <WipeLink href="/workspace" className="btn btn-beige mx-auto mt-12 flex w-fit">Paste a client message</WipeLink>
         <div className="mt-24 flex flex-wrap justify-between gap-4 text-beige">
           <Logo />
           <p>Made by Team Codegasm</p>

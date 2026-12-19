@@ -21,7 +21,7 @@ test("the landing page leads to the workspace", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("make it modern");
   await check(page, "landing");
-  await page.getByRole("main").getByRole("link", { name: "Review a request" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Paste a client message" }).first().click();
   await expect(page.locator("#request")).toBeVisible();
 });
 
@@ -127,7 +127,7 @@ test("the client answers on their own page, and their link fills the brief", asy
   await finish.click();
   // Right where the freelancer lands after Finish, not only in All details, so a phone user finds it.
   await expect(page.getByRole("button", { name: /^Copy \d+ questions? for the client$/ })).toBeVisible();
-  await page.getByRole("button", { name: "Copy answer link" }).click();
+  await page.getByRole("button", { name: "Copy the link for your client" }).click();
   await expect(page.getByText("Answer link copied.")).toBeVisible();
   const ask = await page.evaluate(() => navigator.clipboard.readText());
   expect(ask).toMatch(/\/answer#BRQ1\.[\w-]+$/);
@@ -208,7 +208,7 @@ test("the AI's summary keeps what the client said and drops what they did not", 
   // The budget is said plainly. Mumbai and a Friday deadline appear nowhere in the message.
   await aiSays(page, { lines: [{ result: { summary: "The budget is ₹25,000. They are in Mumbai and need it by Friday.", picks: [] } }] });
   await toTheEnd(page);
-  await expect(page.getByText("An AI model wrote the summary, checked against the client’s words.")).toBeVisible();
+  await expect(page.getByText("The summary was written by an AI and checked against your client’s words.")).toBeVisible();
   await expect(page.getByText("The budget is ₹25,000.", { exact: true })).toBeVisible();
   for (const invented of ["Mumbai", "Friday"]) await expect(page.locator("main")).not.toContainText(invented);
 });

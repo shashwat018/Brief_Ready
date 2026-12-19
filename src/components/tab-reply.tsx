@@ -42,7 +42,7 @@ export function ReplyTab({ draft, update, notify, packages, terms, style, setSty
         <label className="min-w-0 max-w-full text-sm text-olive">
           Price in the reply
           <select value={price} onChange={(e) => rewrite({ quote: e.target.value })} className="field mt-1 block min-h-11 max-w-full text-base [&>option]:bg-linen">
-            <option value="none">No price yet</option>
+            <option value="none">No price yet. Settle the open questions first.</option>
             {picked && <option value="picked">{picked.label}, chosen by the client</option>}
             {packages.map((p, i) => <option key={i} value={i}>Package {packCode(i)}: {packLine(p)}</option>)}
             {packages.length > 1 && <option value="all">All my packages</option>}

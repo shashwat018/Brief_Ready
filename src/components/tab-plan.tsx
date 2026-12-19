@@ -16,7 +16,7 @@ export function PlanTab({ draft, guide, update, notify, terms, setTerms, shown, 
     <div className="max-w-4xl">
       <h2 className="title mb-4 hidden text-4xl print:block">Plan: {guide.title}</h2>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-md text-olive">Advice for you, suggested by BriefReady. The client has not agreed to any of it.</p>
+        <p className="max-w-md text-olive">Suggestions for you. Your client has not seen or agreed to any of this.</p>
         <Export name="Plan" draft={draft} terms={terms} notify={notify} text={planText} share={share} />
       </div>
 

@@ -160,6 +160,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
     <>
       <h1 id="step-title" tabIndex={-1} className="title text-[2.6rem] outline-none md:text-6xl">{guide?.title || `${TYPES[draft.type]} project`}</h1>
       <p className="mt-3 text-lg text-olive">{settled} of {total} decisions settled.</p>
+      <p className="mt-2 text-lg text-forest/85">Everything below came from your client’s own words or from you, and it says which. What is still open is listed as a question you can send them.</p>
       <div data-screen className="mt-6 flex flex-wrap gap-3">
         <button type="button" className="btn btn-beige" onClick={onChange}>Change the answers</button>
         <button type="button" className="btn btn-beige" onClick={onDetails}>All details</button>
@@ -190,7 +191,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
             <h2 className="flex items-center gap-2.5 text-2xl"><StatusIcon status="missing" className="size-5" />Still open</h2>
             {asking > 0 && (
               <span className="flex flex-wrap gap-3">
-                <button type="button" className="btn btn-beige" onClick={answerLink}>Copy answer link</button>
+                <button type="button" className="btn btn-beige" onClick={answerLink}>Copy the link for your client</button>
                 <button type="button" className="btn btn-beige" onClick={send}>Copy {asking} {asking === 1 ? "question" : "questions"} for the client</button>
               </span>
             )}
@@ -216,7 +217,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
             <h2 className="text-2xl">Your plan</h2>
             <button type="button" className="btn btn-beige" onClick={() => copy(planText(draft, terms), "Plan copied", notify)}>Copy plan</button>
           </div>
-          <p className="mt-2 text-olive">Advice for you. The client has not agreed to any of it.</p>
+          <p className="mt-2 text-olive">Suggestions for you. Your client has not seen or agreed to any of this.</p>
           <Advice guide={guide} shown={shown} />
           <div className="mt-9 grid gap-x-10 gap-y-7 md:grid-cols-3">
             <Short title="Get from the client" items={guide.needs} />

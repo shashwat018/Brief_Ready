@@ -140,6 +140,8 @@ export function notesOf(d: Draft): Note[] {
 export function freeWork(d: Draft) {
   const report = freshReport(d);
   if (!report?.proof) return "";
-  const did = [d.engine === "own" && report.guide.summary && "wrote the summary", report.used.length && "chose the advice at the end"].filter(Boolean).join(" and ");
-  return `An AI model ${did}, checked against the client’s words. BriefReady wrote the rest.`;
+  const summary = d.engine === "own" && !!report.guide.summary, advice = report.used.length > 0;
+  if (!summary && !advice) return "";
+  const did = summary && advice ? "The summary and the advice at the bottom were written by an AI" : summary ? "The summary was written by an AI" : "The advice at the bottom was chosen by an AI";
+  return `${did} and checked against your client’s words. Everything else was read from the message itself.`;
 }

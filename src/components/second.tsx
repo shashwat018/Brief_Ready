@@ -10,7 +10,7 @@ export function Disagree({ draft, shown, onPick, className = "" }: { draft: Draf
   return (
     <section aria-labelledby="disagree-title" data-screen className={`max-w-3xl border-l-2 border-ochre-line bg-ochre-bg px-4 py-3 ${className}`}>
       <h2 id="disagree-title" className="font-semibold">Where our reader and the AI disagree</h2>
-      <p className="mt-1 text-forest/85">Nobody can settle these from the message alone, so each one is Unclear and has a question for the client. The AI never marks anything Confirmed.</p>
+      <p className="mt-1 text-forest/85">Two readers looked at this message and disagreed. Anything they disagree on stays Unclear and goes to your client as a question. The AI can raise a doubt. It can never confirm anything.</p>
       <ul className="mt-2.5 space-y-1.5">
         {differ.map((x) => (
           <li key={x.id}>
