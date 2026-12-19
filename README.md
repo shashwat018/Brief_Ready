@@ -102,7 +102,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 | Tests | Vitest, Playwright, axe-core |
 | Fonts | Italiana, Hanken Grotesk, Newsreader (Google Fonts) |
 | Our own model | Trained in this project with `npm run train` on `training/phrases.txt` |
-| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan. This is the only AI service on the live site, and it writes only the short summary and picks the advice. Gemini 3.5 Flash-Lite (Google) is an optional third, with no key set on the live site |
+| AI service | GPT-OSS 120B and 20B (OpenAI) through Groq, free plan. This is the only AI service on the live site. It reads the masked message a second time, writes the short summary and picks the advice. Gemini 3.5 Flash-Lite (Google) is an optional third, with no key set on the live site |
 | Other AI it can use | Llama 3.1 8B (Meta) through Ollama, or Claude Haiku 5.5 and Sonnet 5.5 (Anthropic). These are optional settings in the code. None is used on the live site |
 | Dataset | 39 messages in `training/check.json`. No outside dataset |
 | 3D logo | Made in Blender with a script |

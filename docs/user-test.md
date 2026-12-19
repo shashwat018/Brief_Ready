@@ -48,7 +48,7 @@ She stopped at the three step form that stood between pasting a message and seei
 
 She also said the language was too complicated.
 
-That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. The table below says what followed: what shipped the same afternoon, what is written and not yet merged, and what we cut.
+That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. The table below says what followed: what shipped the same afternoon, and what we cut.
 
 **She has not seen any of them.** She was not available to look again before the deadline, so nothing here says the changes worked. Only that they were made, and why.
 

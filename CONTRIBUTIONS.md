@@ -163,7 +163,7 @@ Pasting a real request showed "The AI could not finish this" when nothing had fa
 
 The README said the three Round 3 improvements were planned and not built, and pointed at a branch that no longer existed; it now says what each one does, with a table routing a reader to every document. `AGENTS.md` was the generated Next.js block and nothing else, and now carries how we work here, so anyone's AI assistant reads the same rules. Added `ROADMAP.md`, `FEATURES.md` and `docs/README.md`. Removed `src/lib/contract.ts` and its five tests, which passed while certifying a specification the product had abandoned. Added the project type accuracy and the Hinglish greeting gap to the known limits, where neither had been written down.
 
-### Found by using the live site
+### Found by people outside the team
 
 Asked three people outside the team on 18 December, each writing their own client style message. Not all of them pasted their own message: for at least one I pasted it on the site and sent the result back, and we did not record which. All three reported finishing the three tasks, and all three got a wrong brief. A bullet the client typed with no space after it reached the requirement card and the reply we send the client, because masking uses runs of bullets so a lone bullet was allowed to start a quote; fixed in pull request 50 with accuracy unmoved. A whole requirement left the brief and the leftover text alike, because the reader filed it as an aside and the leftover check counted asides as used. Five requirements in a 331 character message with no full stops came out as one point, where the same words punctuated gave five. Written up in `docs/user-test.md` with what each one cost and what was done about it.
 
