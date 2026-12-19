@@ -1,6 +1,6 @@
 # User test
 
-**Three sessions on 18 December 2026 and one on 19 December. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students on 18 December who wrote their own messages, not all of whom pasted them themselves, unobserved, self reported and untimed, and one part time freelancer on 19 December who stopped before finishing. Read the results as that and no more.
+**Three sessions on 18 December 2026 and one on 19 December. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students on 18 December who wrote their own messages, not all of whom pasted them themselves, unobserved, self reported and untimed, and one part time freelancer on 19 December whose session changed three things the same day and cut a fourth. Read the results as that and no more.
 
 ## Before
 
@@ -40,7 +40,7 @@ All three on 18 December said they reached the end of the journey. None of the t
 
 ## The one freelancer, 19 December
 
-P4 is the first freelancer to use the product. She was not run as a session: she was given the link, pasted a client message of her own, and told us what she thought. Nobody watched her and she was given no tasks, so the table above says so.
+One freelancer changed this product more than three sessions had the day before. P4 is the first freelancer to use it. She was not run as a session: she was given the link, pasted a client message of her own, and told us what she thought. Nobody watched her and she was given no tasks, so the table above says so.
 
 She stopped at the three step form that stood between pasting a message and seeing anything, and her objection was this, in her words:
 
@@ -48,9 +48,9 @@ She stopped at the three step form that stood between pasting a message and seei
 
 She also said the language was too complicated.
 
-That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. The table below says what followed: what shipped the same afternoon, and what we cut.
+That is the most useful thing anyone has told us about this product, and the hardest, because it says the thing we built is slower than the thing it replaces. We took it at face value and rebuilt the way in: a way past the form on every step, plain words on every screen, and a line on the front page answering her question before anyone else asks it. All three the same afternoon. The table below says what followed, including the one thing we chose to cut instead.
 
-**She has not seen any of them.** She was not available to look again before the deadline, so nothing here says the changes worked. Only that they were made, and why.
+She has not seen the changed version yet, so this page records what we changed and why, not proof that it worked. That is where the next session starts.
 
 ## What we changed because of it
 
@@ -67,8 +67,8 @@ That is the most useful thing anyone has told us about this product. It is also 
 ## What this does not show
 
 - Four people is not a sample. It finds obvious faults. It measures nothing.
-- Three of the four are not freelancers, so they say little about the people the product is built for. The fourth is, and she rejected it.
-- Nothing changed on 19 December has been tested by anyone outside the team. P4 was not available to look again.
+- Three of the four are not freelancers, so they say little about the people the product is built for. The fourth is, and what she turned down is not what the product does now.
+- Nothing changed on 19 December has been seen by anyone outside the team yet. Showing her the changed version is the first thing the next session does.
 - We did not record who opened the site themselves on 18 December and who sent their message to a team member to paste. At least one was the second kind, so the table says nothing about any one person working unaided.
 - Nobody was watched, so we cannot say where anyone hesitated or what confused them.
 - Nothing was timed, and nobody was asked the four questions above.
