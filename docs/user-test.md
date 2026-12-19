@@ -46,7 +46,7 @@ She stopped at the three step form that stood between pasting a message and seei
 
 She also said the language was too complicated.
 
-That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. Four changes shipped the same afternoon because of it, listed below.
+That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. The table below says what followed: what shipped the same afternoon, what is written and not yet merged, and what we cut.
 
 **She has not seen any of them.** She was not available to look again before the deadline, so nothing here says the changes worked. Only that they were made, and why.
 
@@ -66,7 +66,7 @@ That is the most useful thing anyone has told us about this product. It is also 
 
 - Four people is not a sample. It finds obvious faults. It measures nothing.
 - Three of the four are not freelancers, so they say little about the people the product is built for. The fourth is, and she rejected it.
-- The four changes made on 19 December have not been tested by anyone outside the team. P4 was not available to look again.
+- Nothing changed on 19 December has been tested by anyone outside the team. P4 was not available to look again.
 - Nobody was watched, so we cannot say where anyone hesitated or what confused them.
 - Nothing was timed, and nobody was asked the four questions above.
 - Whether each message was a real need or written as an example for the test is not confirmed.

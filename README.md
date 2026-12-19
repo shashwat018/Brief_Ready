@@ -136,7 +136,7 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
   still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
   not. The same bug in the wording our own users are most likely to write.
 - The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
-- One freelancer has used it, on 19 December 2026. She stopped at the three step form and said she could paste the message into an AI instead. Four changes followed the same afternoon, and she has not seen any of them, so none of them is tested by anyone outside the team. Three students used it on 18 December: unobserved, self reported and untimed, with three faults, one fixed and two recorded in this list. See [docs/user-test.md](docs/user-test.md).
+- One freelancer has used it, on 19 December 2026. She stopped at the three step form and said she could paste the message into an AI instead. Changes followed the same afternoon, listed in that page, and she has not seen any of them, so nothing we changed is tested by anyone outside the team. Three students used it on 18 December: unobserved, self reported and untimed, with three faults, one fixed and two recorded in this list. See [docs/user-test.md](docs/user-test.md).
 - Typos are forgiven only in longer words, and in quotes of two words or more.
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
