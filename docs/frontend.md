@@ -96,7 +96,7 @@ One line each, for the "List of completed features" answer.
 
 - A landing page that shows the whole workflow on the bakery example, with a tree that grows as
   the page scrolls and uses the app's own counts, questions and answers.
-- A worked example where pointing at underlined words shows which points they support.
+- A worked example where tapping or hovering over underlined words shows which points they support.
 - A privacy section with the 3D logo, drawn live with three.js, with a still image when the
   live model cannot be drawn.
 - Page transitions and scroll effects that switch off when the user asks for reduced motion.
@@ -108,7 +108,7 @@ One line each, for the "List of completed features" answer.
 - The client's message beside the review, with every piece of evidence underlined in place.
 - Questions written for WhatsApp, Hinglish, email or plain text, opened in WhatsApp or email
   with one click. BriefReady itself sends nothing.
-- A "Paste the answers" section in the Questions tab that matches the client's answers to the questions by number, previews what
+- A "Paste their answers back" section in the Questions tab that matches the client's answers to the questions by number, previews what
   will change, and applies it with Undo.
 - Copy the questions, the brief, the plan and the reply. Download or print the brief and the plan.
 - A link that holds the whole brief, with an option to leave phone numbers, emails and links
