@@ -406,6 +406,6 @@ test("a brief that arrived as a PDF is read in the browser and fills the box", a
 test("a file we do not read says so, and the box is left alone", async ({ page }) => {
   await page.goto("/workspace");
   await page.setInputFiles("#brief-file", { name: "logo.png", mimeType: "image/png", buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) });
-  await expect(page.getByRole("alert")).toContainText("PDF and plain text");
+  await expect(page.locator("main").getByRole("alert")).toContainText("PDF and plain text");
   await expect(page.locator("#request")).toHaveValue("");
 });
