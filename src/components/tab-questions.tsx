@@ -31,19 +31,19 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, a
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Segmented label="Message style" value={style} options={STYLES} onChange={setStyle} />
             <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <a href="#answers" className="act" onClick={(e) => { e.preventDefault(); document.getElementById("reply")?.focus(); document.getElementById("answers")?.scrollIntoView(); }}>Paste the answers</a>
-              <button type="button" className="btn btn-beige" onClick={answerLink}>Copy answer link</button>
+              <a href="#answers" className="act" onClick={(e) => { e.preventDefault(); document.getElementById("reply")?.focus(); document.getElementById("answers")?.scrollIntoView(); }}>Paste their answers back</a>
+              <button type="button" className="btn btn-beige" onClick={answerLink}>Copy the link for your client</button>
               <button type="button" className="btn btn-sage" onClick={send}>Copy {list.length} {list.length === 1 ? "question" : "questions"}</button>
             </span>
           </div>
           {sendWith}
-          <p className="mt-4 text-olive">What affects the price comes first, then what blocks the start. Click a question to reword it.</p>
+          <p className="mt-4 text-olive">Questions that change your price come first, then the ones that stop you starting. Click any question to reword it.</p>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-7 gap-y-2">
             <Check checked={!!draft.assuming} onChange={(assuming) => update({ ...draft, assuming })} label="Assume unless told otherwise" />
             <Check checked={!!draft.offer} onChange={(offer) => update({ ...draft, offer })} label="Add my packages" />
             <button type="button" className="act" onClick={onSetup}>{packages.length ? `Edit my ${packages.length} ${packages.length === 1 ? "package" : "packages"}` : "Set up a package first"}</button>
           </div>
-          {draft.assuming && <p className="mt-2 text-sm text-olive">Proposes an answer where the client said nothing and one is safe. The client can accept them all with “Looks good”.</p>}
+          {draft.assuming && <p className="mt-2 text-sm text-olive">Where your client said nothing and a sensible default exists, the question goes out as “Unless you say otherwise: …”. They can accept the lot with “Looks good”.</p>}
           {draft.offer && <p className="mt-2 text-sm text-olive">The client can pick a ready offer, like “Package B”.</p>}
 
           <ol className="mt-5 divide-y divide-line border-y border-line">
@@ -106,7 +106,7 @@ export function QuestionsTab({ draft, update, packages, style, setStyle, send, a
 
       {rest.length > 0 && (
         <section className="mt-9">
-          <h2 className="text-lg">Left for later</h2>
+          <h2 className="text-lg">Not being asked</h2>
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {rest.map((q) => (
               <li key={q.id} className="flex items-center justify-between gap-5 py-2.5">

@@ -30,7 +30,7 @@ export function BriefTab({ draft, update, notify, terms, setTerms, shown, share 
 
       <section className={`mt-12 ${terms.trim() ? "" : "print:hidden"}`}>
         <h2 className="text-xl"><label htmlFor="brief-terms">My terms</label></h2>
-        <p data-screen className="mt-1 text-olive">One per line. Saved in this browser and added to the end of every brief, apart from what the client said.</p>
+        <p data-screen className="mt-1 text-olive">One per line. Saved on this device and added to every brief you make, kept separate from what the client said.</p>
         <textarea id="brief-terms" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={"2 rounds of changes included\n50% in advance\nHosting not included"} className="field mt-3 field-sizing-content min-h-28" />
       </section>
     </div>
@@ -53,7 +53,7 @@ function Scope({ draft, terms, shown }: Pick<Props, "draft" | "terms" | "shown">
               </li>
             ))}
           </ul>
-        ) : <p className="mt-2 text-olive">Nothing is confirmed yet, so nothing is included.</p>}
+        ) : <p className="mt-2 text-olive">Nothing is settled yet, so nothing is included. Send the questions first.</p>}
       </section>
       {added.length > 0 && (
         <section>

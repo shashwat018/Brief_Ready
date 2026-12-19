@@ -82,7 +82,7 @@ test("advice about an old website needs more than the word website", async () =>
   const fresh = await pick("I need a website for my bakery");
   assert.deepEqual(fresh.c.used, []);
   assert.deepEqual((await pick("Please redesign our old website for the bakery")).c.used, ["web-redesign"]);
-  assert.match(freeWork({ ...fresh.d, report: { ...fresh.c, key: factsKey(fresh.d), reply: "" } }), /model wrote the summary, checked/);
+  assert.match(freeWork({ ...fresh.d, report: { ...fresh.c, key: factsKey(fresh.d), reply: "" } }), /summary was written by an AI and checked/);
 });
 
 test("joining words such as featuring do not cost a true summary sentence", async () => {

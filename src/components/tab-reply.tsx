@@ -47,6 +47,7 @@ export function ReplyTab({ draft, update, notify, packages, terms, style, setSty
             {packages.map((p, i) => <option key={i} value={i}>Package {packCode(i)}: {packLine(p)}</option>)}
             {packages.length > 1 && <option value="all">All my packages</option>}
           </select>
+          {price === "none" && <span className="mt-1 block">Settle the open questions first.</span>}
         </label>
         <button type="button" className="act min-h-11" onClick={onSetup}>Edit my terms and packages</button>
       </div></>}
