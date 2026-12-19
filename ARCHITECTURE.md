@@ -56,7 +56,7 @@ On the live site an AI model reads the same message, with phone numbers, emails 
 - Its points pass the same evidence rules first, so only quotes really in the message count.
 - A Confirmed point it reads differently becomes Unclear, with a question for the client.
 - A detail only it found comes in as Unclear, at most 5 of them.
-- It may say a message asks for no work. It may never say that it does.
+- It may say a message asks for no work, but only where no word in the client's lines asks for any. It may never say that it does.
 - Where the two readers name different kinds of project, both are shown and the freelancer picks.
 - Points the freelancer changed, and the client's replies, are never touched.
 - The browser waits at most 9 seconds for it. With no answer, the brief stands as our reader made it.
