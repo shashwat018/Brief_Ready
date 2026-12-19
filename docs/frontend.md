@@ -36,7 +36,7 @@ freelancer or the client, and nothing is stored on a server.
 
 ### What it does
 
-The freelancer clicks **Copy answer link** on the Questions tab and sends one link instead of a
+The freelancer clicks **Copy the link for your client** on the Questions tab and sends one link instead of a
 list of questions. The client opens it on their phone and sees the same questions, with the same
 choices the freelancer sees. For each one they can tick a choice, write in their own words, or
 both, or choose **Not sure**, which is always offered and always leaves the point open.
