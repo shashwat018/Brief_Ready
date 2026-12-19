@@ -32,6 +32,9 @@ export function Phrases() {
 
 const bakery = createDraft(SAMPLES[0].text, SAMPLES[0].extraction);
 const all = [...bakery.points, ...missingPoints(bakery)];
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+/** How many things the example leaves the freelancer to check, counted from the example itself so the headline cannot drift. */
+export const toCheck = WORDS[all.length] ?? String(all.length);
 
 export function Example() {
   const [active, setActive] = useState<string[]>([]);

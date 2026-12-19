@@ -1,4 +1,4 @@
-import { Example, Phrases } from "@/components/landing";
+import { Example, Phrases, toCheck } from "@/components/landing";
 import { Logo } from "@/components/marks";
 import { WipeLink } from "@/components/page-wipe";
 import { Privacy } from "@/components/privacy";
@@ -42,7 +42,7 @@ export default function Home() {
         <section id="example" className="mx-auto max-w-[88rem] px-5 py-24 md:px-10 md:py-28">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
             <div className="max-w-2xl">
-              <h2 className="title text-[2.6rem] md:text-6xl">One short message. Sixteen things to agree before you start.</h2>
+              <h2 className="title text-[2.6rem] md:text-6xl">One short message. {toCheck} things to check before you start.</h2>
               <p className="mt-5 text-lg text-olive">Tap or hover over any underlined words to see what they decided. Nothing on this page assumes five pages, WordPress or a price, because this client never said any of it.</p>
             </div>
             <WipeLink href="/workspace?sample=bakery" className="btn btn-beige">Try this example</WipeLink>
