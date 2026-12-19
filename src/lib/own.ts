@@ -19,8 +19,12 @@ const SURE = 0.6;
 /** A whole message of one short sentence that plainly asks for something, such as "I need an advertisement for Coca Cola".
  *  Asking the freelancer whether that is what is being made would be asking the obvious. */
 const ASK_START = /^\s*(?:hi|hello|hey)?[\s,!.]*(?:i|we)?\s*(?:really\s+)?(?:need|want|would like|am looking for|are looking for|require)\b/i;
-const oneAsk = (message: string, sentence: string) =>
-  message.trim().replace(/[.!?\s]+$/, "") === sentence.trim().replace(/[.!?\s]+$/, "") && sentence.trim().split(/\s+/).length <= 12 && ASK_START.test(sentence);
+/** What follows the ask has to be a thing to make. "We need help" or "I need a developer" names no deliverable. */
+const NOT_A_THING = /^\s*(?:(?:some|a|an|the|your|you|to)\s+)*(?:help|someone|somebody|something|anything|assistance|support|advice|guidance|info|information|quotes?|prices?|rates?|freelancers?|developers?|designers?|writers?|editors?|persons?|people|team|talk|call|chat|meeting|work|job|details?|more)\b/i;
+const oneAsk = (message: string, sentence: string) => {
+  const ask = ASK_START.exec(sentence);
+  return !!ask && message.trim().replace(/[.!?\s]+$/, "") === sentence.trim().replace(/[.!?\s]+$/, "") && sentence.trim().split(/\s+/).length <= 12 && !NOT_A_THING.test(sentence.slice(ask[0].length));
+};
 /** Less sure than this, and the reader does not pretend to know the topic. */
 const LOST = 0.2;
 
