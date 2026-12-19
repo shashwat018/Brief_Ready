@@ -21,8 +21,8 @@ Owner: Shashwat (team leader). Every line here is checked by a test, by CI or by
 
 | Kind | What | Count |
 |---|---|---|
-| Unit tests | Vitest, in `src/lib` and `tests` | 166 tests in 19 files |
-| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 26 tests on each, one skipped on the phone because it has no Tab key |
+| Unit tests | Vitest, in `src/lib` and `tests` | 167 tests in 19 files |
+| Browser tests | Playwright, on a 1280 pixel screen and a 360 pixel phone | 29 tests on each, one skipped on the phone because it has no Tab key |
 | Accessibility | axe-core on every page the browser tests visit, against WCAG 2.1 A and AA | No violations allowed |
 | Reader score | `npm run check` on messages the reader has not seen | 73%, 136 of 187 parts |
 
