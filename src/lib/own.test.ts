@@ -234,3 +234,15 @@ test("a one sentence message that plainly asks for something is not asked back t
   const long = await analyse("Requirement: We need someone. Our team of five works on many things and the timing is open.");
   assert.ok(!long.points.some((p) => p.slot === "deliverable" && p.status === "confirmed" && /Requirement/.test(p.quotes[0])));
 });
+
+// Round 3, from Stuti's incognito pass on 19 December: "doctor profiles" was read as Accounts and login.
+test("a profile that is a page about people is not confirmed as a login", async () => {
+  const { readOwn } = await import("./own.ts");
+  const { createDraft } = await import("./review.ts");
+  const doctors = createDraft("Build a web app with doctor profiles.", await readOwn("Build a web app with doctor profiles."));
+  const asked = doctors.points.find((p) => p.slot === "accounts");
+  assert.equal(asked?.status, "unclear", "a page of people is a question, not a settled login");
+  const users = "We need user profiles so customers can edit their details.";
+  const real = createDraft(users, await readOwn(users)).points.find((p) => p.slot === "accounts");
+  assert.equal(real?.status, "confirmed", "a profile the user owns is still an account");
+});

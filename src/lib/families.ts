@@ -40,7 +40,7 @@ const FAMILIES: Record<string, string> = {
   can: "able allow* let option feature features functionality should function",
   dothing: "book order track search filter upload download view browse select choose reserve schedule cancel compare rate share save notify remind* alert* print calculate manage dekh",
   feature: "booking calendar cart gallery reminders notifications reports chat map wishlist reviews tracking attendance menu catalogue catalog itinerary list coupons",
-  account: "login log-in signup register otp password account accounts profile role roles admin permissions",
+  account: "login log-in signup register otp password account accounts role roles admin permissions",
   pay: "payment payments pay upi razorpay stripe paypal card cards checkout paytm cash donate donation donations refund* gateway",
   connect: "integrat* connect* sync* link* api tally zoho quickbooks clover hubspot mailchimp sheets import* export* compatible",
   page: "page pages section sections about home services faq testimonials header footer tab",
