@@ -196,6 +196,10 @@ Pull requests 33, 36, 40, 59 and 62
 
 Corrected README.md and ARCHITECTURE.md so they say how the live site really uses AI: our own reader reads every request, Groq writes only the short summary and picks the advice after emails, phone numbers and links are hidden, Gemini and Claude are optional settings not used on the live site, the accuracy is 73% (136 of 187) and the lexicon is 168 vague words and 73 hedges. Pull request 8. That was Round 2: the AI's second reading of the message, I2, came later, in Round 3. Updated the README Next list to the three Round 3 improvements. Put together the Round 2 submission document from the repository, with every member checking their own part.
 
+### Round 3
+
+Checked the documents against the product on a clean clone: the README's clone and run steps, with the build and the browser tests on my own laptop. Found that FEATURES.md and ARCHITECTURE.md still described the product before I2, a Hinglish sample that does not exist and an old screen count, and that the build needs internet for its fonts. Proposed the line on why not ChatGPT that Stuti placed on the landing page. Put together the Round 3 submission document from main, with every member checking their own part, and kept it in step with main until it was locked.
+
 ---
 
 How AI was used, and who reviewed each use, is in [AI_NOTES.md](AI_NOTES.md) and the README's AI disclosure.
