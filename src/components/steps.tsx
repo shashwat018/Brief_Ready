@@ -128,8 +128,8 @@ export function Writing({ writer: { on, busy, found, failed, retry, written, fre
   return (
     <div data-screen role="status" className={busy ? "mt-6 border-l-2 border-fern bg-haze/60 px-4 py-3" : "mt-6 text-sm text-olive"}>
       {busy ? (
-        <><p className="font-medium">The AI is writing your report{found.length > 0 && `: ${found.at(-1)!.toLowerCase()}`}</p><div aria-hidden className="reading mt-2 max-w-md" /><p className="mt-2 text-sm text-olive">You can already use the version below. It is replaced when the new one is ready.</p></>
-      ) : free ? <p>{free}</p> : written ? <p>The AI wrote this report from the client’s answers. Quotes and figures were checked. Read it once before you use it.</p> : (
+        <><p className="font-medium">The AI is writing your report{found.length > 0 && `: ${found.at(-1)!.toLowerCase()}`}</p><div aria-hidden className="reading mt-2 max-w-md" /><p className="mt-2 text-sm text-olive">The AI is still working. The brief below is ready to use now and will update by itself when the AI finishes.</p></>
+      ) : free ? <p>{free}</p> : written ? <p>The AI wrote this from your client’s answers. Every quote and figure was checked back against what they actually said. Read it once before you send it.</p> : (
         <p>{failed ? `${failed} BriefReady wrote this report by itself.` : "BriefReady wrote this report by itself. The AI can write one for these exact answers."}
           {/* Asking again cannot change some answers, such as a message with no sentences to quote. Offering it would waste the reader's click and suggest the report is unfinished, which it is not. */}
           {retry && <> <button type="button" className="min-h-6 font-medium text-forest underline underline-offset-4" onClick={run}>{failed ? "Try again" : "Write it with AI"}</button></>}
@@ -162,7 +162,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
       <p className="mt-3 text-lg text-olive">{settled} of {total} decisions settled.</p>
       <p className="mt-2 text-lg text-forest/85">Everything below came from your client’s own words or from you, and it says which. What is still open is listed as a question you can send them.</p>
       <div data-screen className="mt-6 flex flex-wrap gap-3">
-        <button type="button" className="btn btn-beige" onClick={onChange}>Change the answers</button>
+        <button type="button" className="btn btn-beige" onClick={onChange}>Change what you ticked</button>
         <button type="button" className="btn btn-beige" onClick={onDetails}>All details</button>
       </div>
       <Writing writer={writer} />
@@ -217,7 +217,7 @@ export function Result({ draft, update, notify, terms, packages, style, setStyle
             <h2 className="text-2xl">Your plan</h2>
             <button type="button" className="btn btn-beige" onClick={() => copy(planText(draft, terms), "Plan copied", notify)}>Copy plan</button>
           </div>
-          <p className="mt-2 text-olive">Suggestions for you. Your client has not seen or agreed to any of this.</p>
+          <p className="mt-2 text-olive">Advice for you. The client has not agreed to any of it.</p>
           <Advice guide={guide} shown={shown} />
           <div className="mt-9 grid gap-x-10 gap-y-7 md:grid-cols-3">
             <Short title="Get from the client" items={guide.needs} />
