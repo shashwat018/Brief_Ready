@@ -47,8 +47,8 @@ export function Steps({ draft, save, turn, onType, kept, shown, children }: Prop
         <p className="font-medium">Step {at + 1} of {steps.length}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">{steps.map((_, i) => <span key={i} className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= at ? "bg-fern" : "bg-linen"}`} />)}</div>
         <h1 id="step-title" tabIndex={-1} className="title mt-7 text-[2.6rem] outline-none md:text-6xl">{title}</h1>
-        <p className="mt-3 text-lg text-forest/85">Nothing here is for you to answer. These are the questions your client still has to answer. Tick only what the client already told you, or skip straight to the questions to send them.</p>
-        {!last && <button type="button" className="btn btn-sage mt-5" onClick={() => turn(steps.length, true)}>Skip to the questions for my client</button>}
+        <p className="mt-3 text-lg text-forest/85">Nothing here is for you to answer. These are the questions your client still has to answer. Tick only what the client already told you, or skip straight to the brief.</p>
+        {!last && <button type="button" className="btn btn-sage mt-5" onClick={() => turn(steps.length, true)}>Skip to the brief</button>}
         {draft.why && <p className="mt-4 border-l-2 border-ochre-line bg-ochre-bg px-4 py-3">{draft.why}</p>}
         {at === 0 && <Disagree draft={draft} shown={shown} className="mt-4" />}
         <details className="mt-4">

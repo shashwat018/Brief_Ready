@@ -183,13 +183,13 @@ async function toTheEnd(page: Page) {
   await finish.click();
 }
 
-test("the freelancer can skip every step and go straight to the questions for the client", async ({ page }) => {
+test("the freelancer can skip every step and go straight to the brief", async ({ page }) => {
   await review(page);
   await expect(page.getByText("Nothing here is for you to answer.")).toBeVisible();
-  await page.getByRole("button", { name: "Skip to the questions for my client" }).click();
+  await page.getByRole("button", { name: "Skip to the brief" }).click();
   await expect(page.getByRole("heading", { name: "Still open" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Copy \d+ questions? for the client$/ })).toBeVisible();
-  await check(page, "skipped to the questions");
+  await check(page, "skipped to the brief");
   // All the details open on the brief itself; the questions are one tab away.
   await page.getByRole("button", { name: "All details" }).click();
   await expect(page.getByRole("tab", { name: "Brief", selected: true })).toBeVisible();

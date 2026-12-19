@@ -52,7 +52,7 @@ Everything working in the live product. Nothing here is planned or partial.
 ## The checklist
 
 - A three-step form of what is still open, with the questions worded for the client. Nothing in it is for the freelancer to answer: they tick only what the client already told them.
-- One button skips every step and goes straight to the brief and the questions to send the client. The result opens on the brief.
+- One button, "Skip to the brief", skips every step: the result shows what the client said, in their words, and what is still open, with the questions ready to send.
 - A one sentence request that plainly asks for something, such as "I need an advertisement for Coca Cola", is known at once and is not asked back.
 - On a long message, the first 8 things found show and the rest fold under "Show more".
 - The questions change with the kind of project.
