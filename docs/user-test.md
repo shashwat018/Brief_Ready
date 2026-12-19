@@ -59,7 +59,7 @@ That is the most useful thing anyone has told us about this product. It is also 
 | Five requirements in one message of 331 characters with no full stops came out as a single point. The reader cuts a message at full stops before anything else, so one long line stays one thought. The same words with full stops gave five points | P3 | **Not fixed.** A cap on how far the segmenter merges was measured and changed nothing. Known limit and roadmap item 3. PR #58 |
 | Eighteen decisions stood between pasting a client message and seeing any result, and the screen read as though the product were interrogating the freelancer rather than her client | P4 | **Fixed the same day.** A "Skip to the brief" button on every step, and step 1 now opens "Nothing here is for you to answer. These are the questions your client still has to answer." The workspace opens on Brief rather than Questions. PR #68 |
 | Language too complicated across the product | P4 | **Fixed the same day.** Every user facing line rewritten in plain language, landing page to reply. PRs #70, #72, #73 |
-| Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Fixed the same day.** One line added saying it. PR by Siddhant and Stuti |
+| Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Written, not yet merged.** One line, Siddhant's wording, placed by Stuti on branch `stuti/why-not-chatgpt`. It is not on the live site as this is written |
 | A file upload was planned for 19 December | P4 | **Cut deliberately.** It answered nothing she raised, and a half working upload costs more than no upload. Roadmap item 15 |
 
 ## What this does not show
