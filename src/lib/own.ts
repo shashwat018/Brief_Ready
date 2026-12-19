@@ -16,6 +16,15 @@ export const loadWeights = () =>
 
 /** Surer than this, and a firm statement counts as Confirmed. Below it, the freelancer confirms with one click. */
 const SURE = 0.6;
+/** A whole message of one short sentence that plainly asks for something, such as "I need an advertisement for Coca Cola".
+ *  Asking the freelancer whether that is what is being made would be asking the obvious. */
+const ASK_START = /^\s*(?:hi|hello|hey)?[\s,!.]*(?:i|we)?\s*(?:really\s+)?(?:need|want|would like|am looking for|are looking for|require)\b/i;
+/** What follows the ask has to be a thing to make. "We need help" or "I need a developer" names no deliverable. */
+const NOT_A_THING = /^\s*(?:(?:some|a|an|the|your|you|to)\s+)*(?:help|someone|somebody|something|anything|assistance|support|advice|guidance|info|information|quotes?|prices?|rates?|freelancers?|developers?|designers?|writers?|editors?|persons?|people|team|talk|call|chat|meeting|work|job|details?|more)\b/i;
+const oneAsk = (message: string, sentence: string) => {
+  const ask = ASK_START.exec(sentence);
+  return !!ask && message.trim().replace(/[.!?\s]+$/, "") === sentence.trim().replace(/[.!?\s]+$/, "") && sentence.trim().split(/\s+/).length <= 12 && !NOT_A_THING.test(sentence.slice(ask[0].length));
+};
 /** Less sure than this, and the reader does not pretend to know the topic. */
 const LOST = 0.2;
 
@@ -181,7 +190,8 @@ export function readWith(whole: string, r: Reader, as?: ProjectType): Extraction
     const quotes = around(s.text, soft);
     if (!quotes.length) return out;
     const point: ExtractedPoint = { ...base, status: "confirmed", quotes: soft.length ? quotes : [s.text], value: soft.length && !FACT.test(s.topic) ? tidy(quotes.join(", "), true) : tidy(s.text, s.topic !== "avoid"), items: /^(?:pages|assets)$/.test(s.topic) ? listed(s.text) : undefined };
-    return [...out, s.sure >= (FACT.test(s.topic) ? 0.4 : SURE) ? point : { ...point, status: "unclear", plain: true, reason: "BriefReady is not sure it filed this in the right place." }];
+    const sure = s.sure >= (FACT.test(s.topic) ? 0.4 : SURE) || (s.topic === "deliverable" && oneAsk(text, s.text));
+    return [...out, sure ? point : { ...point, status: "unclear", plain: true, reason: "BriefReady is not sure it filed this in the right place." }];
   });
 
   // "We need a website with a menu page" is about pages, and also says what is being made.

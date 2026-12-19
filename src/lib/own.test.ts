@@ -217,3 +217,20 @@ test("the freelancer's dismissal still teaches the reader", async () => {
   // And it stays out of the leftover text, which is the whole point of separating the two.
   assert.deepEqual(unused(after), []);
 });
+
+test("a one sentence message that plainly asks for something is not asked back to the freelancer", async () => {
+  // Found on the live site: "What is being made" for "I need an advertisement for Coca Cola" waited for a tick.
+  for (const text of ["I need an advertisement for Coca Cola", "I need an advertisemenft for Coca-Cola.", "Hi, I want a poster for my shop"]) {
+    const made = (await analyse(text)).points.find((p) => p.slot === "deliverable");
+    assert.equal(made?.status, "confirmed", text);
+    assert.equal(made?.plain, undefined, text);
+  }
+  // An ask that names no thing to make keeps the reader's doubt (found by Stuti in review).
+  for (const text of ["We need help", "We need some help.", "I want something"]) {
+    const made = (await analyse(text)).points.find((p) => p.slot === "deliverable");
+    assert.ok(made?.status !== "confirmed" || made.plain, text);
+  }
+  // A longer message keeps the reader's own doubt: the rule is for one short ask, not for every sentence that starts with "we need".
+  const long = await analyse("Requirement: We need someone. Our team of five works on many things and the timing is open.");
+  assert.ok(!long.points.some((p) => p.slot === "deliverable" && p.status === "confirmed" && /Requirement/.test(p.quotes[0])));
+});
