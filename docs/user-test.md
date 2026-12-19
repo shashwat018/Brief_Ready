@@ -1,6 +1,6 @@
 # User test
 
-**Three sessions on 18 December 2026 and one on 19 December. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students on 18 December, unobserved, self reported and untimed, and one part time freelancer on 19 December who stopped before finishing. Read the results as that and no more.
+**Three sessions on 18 December 2026 and one on 19 December. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students on 18 December who wrote their own messages, not all of whom pasted them themselves, unobserved, self reported and untimed, and one part time freelancer on 19 December who stopped before finishing. Read the results as that and no more.
 
 ## Before
 
@@ -23,18 +23,20 @@ Say the task, then stay silent.
 
 ## How these three ran
 
-Each person was told what BriefReady does. Each then wrote their own client style message and used the live site on their own phone. Nobody was given a script and nobody was prompted. We were not with them and we did not time them, so every outcome in the table is what the person reported, not what we watched.
+Each person was told what BriefReady does, and each wrote their own client style message. Some of them opened the site themselves. For at least one, the message was sent to a team member, who pasted it and sent the result back. We did not record which person did which, so this page does not say. Nobody was given a script, nobody was prompted, nobody was watched and nothing was timed.
+
+That matters for the table. Each person said they got through the three tasks, but because we did not record who opened the site, no row is evidence that that person reached the end unaided. The three reader faults are different. They are in the output itself, and they stand whoever pasted the message.
 
 ## Results
 
-| Person | Kind of work | Finished alone (1, 2, 3) | Minutes | Wrong Confirmed points | Where they got stuck | Would use it |
+| Person | Kind of work | Said they finished the three tasks | Minutes | Wrong Confirmed points | Where they got stuck | Would use it |
 |---|---|---|---|---|---|---|
 | P1 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. A bullet the client typed reached a requirement card and the client reply | Not observed | Not asked |
 | P2 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. One requirement left the brief and the leftover text alike | Not observed | Not asked |
 | P3 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. Five requirements came out as a single point | Not observed | Not asked |
 | P4 | Part time freelancer, websites, work from companies | Not attempted. She was never given the three tasks | Not measured | Not reached. She stopped before any brief | The three step form, straight after pasting her message | No. She said she would use an AI model instead |
 
-All three on 18 December reached the end of the journey. None of the three got a correct brief. The interface held and the reading failed. That is the finding.
+All three on 18 December said they reached the end of the journey. None of the three got a correct brief, and that half is not a report: the three faults are in the output. The interface held and the reading failed. That is the finding.
 
 ## The one freelancer, 19 December
 
@@ -67,6 +69,7 @@ That is the most useful thing anyone has told us about this product. It is also 
 - Four people is not a sample. It finds obvious faults. It measures nothing.
 - Three of the four are not freelancers, so they say little about the people the product is built for. The fourth is, and she rejected it.
 - Nothing changed on 19 December has been tested by anyone outside the team. P4 was not available to look again.
+- We did not record who opened the site themselves on 18 December and who sent their message to a team member to paste. At least one was the second kind, so the table says nothing about any one person working unaided.
 - Nobody was watched, so we cannot say where anyone hesitated or what confused them.
 - Nothing was timed, and nobody was asked the four questions above.
 - Whether each message was a real need or written as an example for the test is not confirmed.
