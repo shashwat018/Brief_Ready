@@ -43,7 +43,7 @@ const STARTER: Package[] = [
   { name: "Pro", summary: "Custom design, editing dashboard and full SEO setup", price: "₹45,000" },
 ];
 const DAMAGED = "This brief code is damaged or incomplete. Copy it again from the start to the end.";
-const COPIED = "Questions copied. When your client replies, paste their answers back here and the brief fills itself in.";
+const COPIED = "Questions copied. When your client replies, paste their answers under All details and the brief fills itself in.";
 
 const read = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback; } catch { return fallback; }
