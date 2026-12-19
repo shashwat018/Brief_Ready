@@ -125,11 +125,18 @@ Any host that runs Next.js works. It needs no database. Set one secret in the ho
 - The kind of project is wrong on 4 of the 16 messages the reader has not seen. It decides the whole
   checklist, so it is the costliest mistake the reader makes. "Type of project" on the brief changes
   it at any time, and where our reader and the AI disagree the page asks rather than picking.
+- Random text or a forwarded advert that happens to contain words asking for work, such as "Need a
+  loan?", is read as a project. The AI's "not a request" counts only where no word in the client's
+  own lines asks for work, because a false stop on a real request costs the freelancer more than a
+  thin brief on something that was not one. Adverts are written in exactly those words: "Need a loan?
+  Lowest rates in Pune", "Want 50% off? Hire us today" and "Looking for the best deals this season"
+  all pass, where the AI could have stopped them before. None of the 20 non-request examples carries
+  an ask word, so the trade is untested in both directions.
 - A festival named in an English greeting is no longer read as a deadline, but the Hinglish forms
   still are: "Shubh Diwali" and "Diwali ki shubhkamnayein" become dates where "Happy Diwali" does
   not. The same bug in the wording our own users are most likely to write.
 - The check set has no messages confirmed as real clients' messages, and only an AI labelled it. We planned 50, of them 30 real, with two labellers.
-- No freelancer has used it yet. Three people outside the team used the live site on 18 December 2026: students, not freelancers, unobserved, self reported and untimed. Three faults came out of it, one fixed and two recorded in this list. See [docs/user-test.md](docs/user-test.md).
+- One freelancer has used it, on 19 December 2026. She stopped at the three step form and said she could paste the message into an AI instead. Changes followed the same afternoon, listed on the user test page, and she has not seen any of them, so nothing we changed is tested by anyone outside the team. Three students wrote messages for it on 18 December, though not all of them pasted their own: unobserved, self reported and untimed, with three faults, one fixed and two recorded in this list. See [docs/user-test.md](docs/user-test.md).
 - Typos are forgiven only in longer words, and in quotes of two words or more.
 - Our free AI plan allows 8,000 tokens a minute for each model, about 5 reports a minute. With both models that is about 10. After that the built-in report is shown.
 - The advice notes are general. They are not legal or tax advice.
