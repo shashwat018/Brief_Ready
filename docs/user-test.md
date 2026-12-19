@@ -1,6 +1,6 @@
 # User test
 
-**Three sessions done on 18 December 2026. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students, not freelancers, unobserved, self reported and untimed. Read the results as that and no more.
+**Three sessions on 18 December 2026 and one on 19 December. The standard below is not yet met.** The plan asks for 5 to 8 freelancers, about 15 minutes each, watched. What we have is 3 students on 18 December, unobserved, self reported and untimed, and one part time freelancer on 19 December who stopped before finishing. Read the results as that and no more.
 
 ## Before
 
@@ -32,8 +32,23 @@ Each person was told what BriefReady does. Each then wrote their own client styl
 | P1 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. A bullet the client typed reached a requirement card and the client reply | Not observed | Not asked |
 | P2 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. One requirement left the brief and the leftover text alike | Not observed | Not asked |
 | P3 | Student, not a freelancer | Yes, yes, yes. Self reported | Not measured | Not counted. Five requirements came out as a single point | Not observed | Not asked |
+| P4 | Part time freelancer, websites, work from companies | Not attempted. She was never given the three tasks | Not measured | Not reached. She stopped before any brief | The three step form, straight after pasting her message | No. She said she would use an AI model instead |
 
-All three reached the end of the journey. None of the three got a correct brief. The interface held and the reading failed. That is the finding.
+All three on 18 December reached the end of the journey. None of the three got a correct brief. The interface held and the reading failed. That is the finding.
+
+## The one freelancer, 19 December
+
+P4 is the first freelancer to use the product. She was not run as a session: she was given the link, pasted a client message of her own, and told us what she thought. Nobody watched her and she was given no tasks, so the table above says so.
+
+She stopped at the three step form that stood between pasting a message and seeing anything, and her objection was this, in her words:
+
+> "instead of doing all this I can just paste in AI and understand"
+
+She also said the language was too complicated.
+
+That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. Four changes shipped the same afternoon because of it, listed below.
+
+**She has not seen any of them.** She was not available to look again before the deadline, so nothing here says the changes worked. Only that they were made, and why.
 
 ## What we changed because of it
 
@@ -42,11 +57,16 @@ All three reached the end of the journey. None of the three got a correct brief.
 | A bullet character reached the requirement card and the reply we send the client. The client had typed a bullet with no space after it. A single bullet was allowed to start a quote, because masking replaces emails, phone numbers and links with runs of bullets | P1 | **Fixed.** A lone bullet can no longer start a quote. Accuracy on the check set did not move. PR #50 |
 | A whole requirement left the brief and the leftover text alike, and nothing showed that it had gone. The reader filed it as an aside, and the leftover text check counted asides as already used | P2 | **Half fixed.** PR #59 offers an aside worded as an ask back in the leftover text, though it still does not become a point. Two wider fixes were measured and both were worse: 37 of 39 check messages have asides, and 87 of 191 asides are six words or longer, almost all of them pleasantries. The rest is a known limit and roadmap item 6. PR #56 |
 | Five requirements in one message of 331 characters with no full stops came out as a single point. The reader cuts a message at full stops before anything else, so one long line stays one thought. The same words with full stops gave five points | P3 | **Not fixed.** A cap on how far the segmenter merges was measured and changed nothing. Known limit and roadmap item 3. PR #58 |
+| Eighteen decisions stood between pasting a client message and seeing any result, and the screen read as though the product were interrogating the freelancer rather than her client | P4 | **Fixed the same day.** A "Skip to the brief" button on every step, and step 1 now opens "Nothing here is for you to answer. These are the questions your client still has to answer." The workspace opens on Brief rather than Questions. PR #68 |
+| Language too complicated across the product | P4 | **Fixed the same day.** Every user facing line rewritten in plain language, landing page to reply. PRs #70, #72, #73 |
+| Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Fixed the same day.** One line added saying it. PR by Siddhant and Stuti |
+| A file upload was planned for 19 December | P4 | **Cut deliberately.** It answered nothing she raised, and a half working upload costs more than no upload. Roadmap item 15 |
 
 ## What this does not show
 
-- Three people is not a sample. It finds obvious faults. It measures nothing.
-- None of them is a freelancer, so it says nothing about the people the product is built for.
+- Four people is not a sample. It finds obvious faults. It measures nothing.
+- Three of the four are not freelancers, so they say little about the people the product is built for. The fourth is, and she rejected it.
+- The four changes made on 19 December have not been tested by anyone outside the team. P4 was not available to look again.
 - Nobody was watched, so we cannot say where anyone hesitated or what confused them.
 - Nothing was timed, and nobody was asked the four questions above.
 - Whether each message was a real need or written as an example for the test is not confirmed.
