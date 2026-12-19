@@ -87,7 +87,7 @@ client's page offers only "Copy the link", which always works.
 ### Not done yet
 
 The user test that times freelancers from sending the questions to a complete brief, against
-pasting the reply by hand, has not been run, because no freelancer sessions have happened yet.
+pasting the reply by hand, has not been run: the one freelancer session, on 19 December, stopped before any questions were sent.
 The test sheet is in `docs/user-test.md`.
 
 ## Completed features, frontend
