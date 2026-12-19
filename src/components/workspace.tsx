@@ -564,8 +564,9 @@ function Composer({ onOpen, lessons }: { onOpen: (d: Draft, packed?: boolean) =>
           {busy ? <Progress {...reader} /> : (
             <>
               <button className="btn btn-sage max-sm:w-full" disabled={over || reading}>Review this request</button>
-              <label htmlFor="brief-file" className={`btn btn-beige max-sm:w-full ${reading ? "pointer-events-none opacity-60" : ""}`}>{reading ? "Reading the file\u2026" : "Client sent a PDF? Open it"}</label>
-              <input id="brief-file" type="file" accept={FILE_ACCEPT} disabled={reading} className="sr-only" onChange={(e) => open(e.target.files?.[0], e.target)} />
+              {/* The input comes first so the label can carry the focus ring the hidden input receives. */}
+              <input id="brief-file" type="file" accept={FILE_ACCEPT} disabled={reading} className="peer sr-only" onChange={(e) => open(e.target.files?.[0], e.target)} />
+              <label htmlFor="brief-file" className={`btn btn-beige max-sm:w-full peer-focus-visible:[outline:2px_solid_var(--color-sea)] peer-focus-visible:[outline-offset:3px] ${reading ? "pointer-events-none opacity-60" : ""}`}>{reading ? "Reading the file\u2026" : "Client sent a PDF? Open it"}</label>
             </>
           )}
         </div>

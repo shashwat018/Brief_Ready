@@ -48,7 +48,7 @@ She stopped at the three step form that stood between pasting a message and seei
 
 She also said the language was too complicated, and that her own briefs arrive as PDFs: long instructions she does not want to read, which she had no way to open here and would not retype. A chatbot takes the file. We did not.
 
-That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. Everything she raised was fixed the same afternoon, and the table below says how.
+That is the most useful thing anyone has told us about this product. It is also the hardest, because it says the thing we built is slower than the thing it replaces. Everything she raised was answered the same day. The table below says how, and where an answer only goes part of the way.
 
 **She has not seen any of them.** She was not available to look again before the deadline, so nothing here says the changes worked. Only that they were made, and why.
 
@@ -61,8 +61,8 @@ That is the most useful thing anyone has told us about this product. It is also 
 | Five requirements in one message of 331 characters with no full stops came out as a single point. The reader cuts a message at full stops before anything else, so one long line stays one thought. The same words with full stops gave five points | P3 | **Not fixed.** A cap on how far the segmenter merges was measured and changed nothing. Known limit and roadmap item 3. PR #58 |
 | The three step form stood between pasting a client message and seeing any result, and the screen read as though the product were interrogating the freelancer rather than her client | P4 | **Fixed the same day.** A "Skip to the brief" button on every step, and step 1 now opens "Nothing here is for you to answer. These are the questions your client still has to answer." The workspace opens on Brief rather than Questions. PR #68 |
 | Language too complicated across the product | P4 | **Fixed the same day.** Every user facing line rewritten in plain language, landing page to reply. PRs #70, #72, #73 |
-| Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Fixed the same day.** One line, Siddhant's wording, placed by Stuti. PR #74 |
-| Her briefs arrive as PDFs and there was no way to open one here, so the product lost to a chatbot before she had typed anything | P4 | **Fixed the same day.** A PDF or text file is opened on the paste screen and read in the browser, so the file is never uploaded anywhere. A PDF with no text in it, a scan or a photo, says so instead of pasting nothing. Two browser tests and seven unit tests |
+| Nothing on the landing page said why this beats pasting the message into a chatbot | P4 | **Fixed the same day.** One line by Siddhant, placed by Stuti, with the brand name taken out of it afterwards. PR #74 |
+| Her briefs arrive as PDFs and there was no way to open one here, so the product lost to a chatbot before she had typed anything | P4 | **Fixed the same day.** A PDF or text file is opened on the paste screen and read in the browser, so the file is never uploaded anywhere. A PDF with no text in it, a scan or a photo, says so instead of pasting nothing, and reading those is roadmap item 15. Two browser tests and seven unit tests. PR #82 |
 
 ## What this does not show
 
